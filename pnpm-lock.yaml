@@ -211,6 +211,16 @@ importers:
         specifier: workspace:*
         version: link:../../schema
 
+  engine/build/steps/audio:
+    dependencies:
+      '@gamestudio/audio':
+        specifier: workspace:*
+        version: link:../../audio
+    devDependencies:
+      '@gamestudio/schema':
+        specifier: workspace:*
+        version: link:../../../schema
+
   engine/build/steps/navmesh:
     devDependencies:
       '@gamestudio/schema':

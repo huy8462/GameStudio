@@ -1,5 +1,6 @@
-// T-0007, T-0008, T-0010: bước thật world.fetch, world.heightfield, terrain.erode (python), terrain.mesh (node), terrain.splat, navmesh (T-0019) qua engine build
+// T-0007, T-0008, T-0010, T-0031 (audio): bước thật world.fetch, world.heightfield, terrain.erode (python), terrain.mesh (node), terrain.splat, navmesh (T-0019) qua engine build
 // (EP-WLD-01…04; DTO-WLD-02, 10; TC-WLD-02). terrain.mesh cần dist/ (pnpm -r build trước pnpm test).
+import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -19,7 +20,7 @@ afterEach(() => {
 });
 
 /** Game thủ tục từ games/_template (procedural 'doi', playArea 500×500 m), brief đã xác nhận. */
-function game(worldPatch: Record<string, unknown> = {}): string {
+function game(worldPatch: Record<string, unknown> = {}, audio = false): string {
   const dir = mkdtempSync(join(tmpdir(), 'gs-world-'));
   dirs.push(dir);
   cpSync(join(ROOT, 'games/_template/data'), join(dir, 'data'), { recursive: true });
@@ -33,6 +34,23 @@ function game(worldPatch: Record<string, unknown> = {}): string {
     join(dir, 'assets/materials/_settings.json'),
     JSON.stringify({ size: 64, hdri: { equirectWidth: 128, face: 16, mips: 3, samples: 8, skyFace: 16 } }),
   );
+  // T-0031: âm nền thử (nhiễu nâu lọc thấp 3 s, seed cố định) cho bước audio; world.ambience trỏ nó ở zone z1.
+  if (audio) {
+    mkdirSync(join(dir, 'assets/audio'), { recursive: true });
+    const r = spawnSync(
+      'ffmpeg',
+      [
+        ...['-hide_banner', '-nostdin', '-y', '-f', 'lavfi'],
+        ...['-i', 'anoisesrc=d=3:c=brown:r=48000:a=0.2:s=31,lowpass=f=1200'],
+        ...['-fflags', '+bitexact', '-flags:a', '+bitexact', join(dir, 'assets/audio/gio.wav')],
+      ],
+      { windowsHide: true },
+    );
+    if (r.status !== 0) throw new Error('ffmpeg không tạo được gio.wav');
+    const wp2 = join(dir, 'data/world.json');
+    const w = JSON.parse(readFileSync(wp2, 'utf8')) as Record<string, unknown>;
+    writeFileSync(wp2, JSON.stringify({ ...w, ambience: [{ zoneId: 'z1', todIds: [], ref: 'gio', volume: 0.6 }] }));
+  }
   mkdirSync(join(dir, 'brief/v1'), { recursive: true });
   writeFileSync(join(dir, 'brief/v1/hash.txt'), `sha256:${'d'.repeat(64)}\n`);
   return dir;
@@ -53,10 +71,11 @@ describe(
   { timeout: 180_000 },
   () => {
     it('sinh bundle DTO-WLD-02; lần 2 toàn cache; hai thư mục sạch cache cùng outputHash (TC-WLD-02)', async () => {
-      const a = game();
+      const a = game({}, true);
       const r1 = await build(a);
       expect(r1.exit, r1.report.warnings.join('\n')).toBe(EXIT.OK);
       expect(r1.report.checks.map((c) => `${c.id}:${c.message ?? ''}`)).toEqual([
+        'audio@-:ran',
         'materials@-:ran',
         'world.fetch@-:ran',
         'world.heightfield@-:ran',
@@ -125,6 +144,7 @@ describe(
           parts: Record<string, { core: { path: string; bytes: number }[]; full: { path: string }[] }>;
         }[];
         environment: { hdri: { id: string }[]; materials: { path: string }[] };
+        audio: { ambience: { zone: string; ref: string; loopPoints: { startS: number }; file: { path: string } }[] };
       };
       expect(man).toMatchObject({ schema: 'manifest/1', startZone: 'z1', tiers: ['thap', 'vua', 'cao', 'toi_da'] });
       const vua = man.zones[0]?.parts['vua'];
@@ -140,9 +160,16 @@ describe(
       expect(JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString('utf8'))).toMatchObject({ scene: 0 });
       expect(man.environment.hdri.map((h) => h.id)).toEqual(['troi-thu-tuc']);
       expect(man.environment.materials).toHaveLength(4);
+      // T-0031: âm nền zone xuất phát nằm trong core, manifest.audio mang loopPoints.
+      expect(core).toContain('audio/gio.m4a');
+      expect(core).toContain('audio/gio.audio.json');
+      expect(man.audio.ambience).toHaveLength(1);
+      expect(man.audio.ambience[0]).toMatchObject({ zone: 'z1', ref: 'gio', file: { path: 'audio/gio.m4a' } });
+      expect(man.audio.ambience[0]?.loopPoints.startS).toBeCloseTo(0.1, 2);
+      expect(existsSync(join(pk, 'audio/gio.m4a'))).toBe(true);
 
       expect((await build(a)).report.cached).toBe(true);
-      const r3 = await build(game());
+      const r3 = await build(game({}, true));
       expect(r3.outcome.steps.map((s) => s.outputHash)).toEqual(r1.outcome.steps.map((s) => s.outputHash));
     });
 
@@ -154,6 +181,7 @@ describe(
       writeFileSync(wp, JSON.stringify({ ...w, procedural: { ...w.procedural, roughness: 0.9 } }));
       const r = await build(a);
       expect(r.report.checks.map((c) => c.message)).toEqual([
+        'cached',
         'cached',
         'cached',
         'ran',
@@ -194,6 +222,7 @@ describe(
       const w = JSON.parse(readFileSync(wp, 'utf8')) as Record<string, unknown>;
       writeFileSync(wp, JSON.stringify({ ...w, erosion: { iterations: 20, strength: 0.5 } }));
       expect((await build(a)).report.checks.map((c) => c.message)).toEqual([
+        'cached',
         'cached',
         'cached',
         'cached',

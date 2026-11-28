@@ -34,6 +34,10 @@ namespace GameStudio
         public float SpawnYaw;
         public readonly List<ZoneEntry> Zones = new List<ZoneEntry>();
         public readonly HashSet<string> Modules = new HashSet<string>();
+        /// <summary>T-0031: manifest.audio.ambience (ngoài DTO-RTM-01, chờ CR); AudioManifest.Read điền.</summary>
+        public readonly List<AmbienceEntry> Ambience = new List<AmbienceEntry>();
+        /// <summary>T-0030: manifest.environment.hdri[0].sh/envRaw (ngoài DTO-RTM-01, chờ CR); null khi không có.</summary>
+        public string EnvShPath, EnvRawPath;
 
         public ZoneEntry Zone(string id)
         {
@@ -94,6 +98,8 @@ namespace GameStudio
 
             var mods = MiniJson.Obj(o.TryGetValue("modules", out var mv) ? mv : null);
             if (mods != null) foreach (var kv in mods) if (kv.Value is bool b && b) m.Modules.Add(kv.Key);
+            AudioManifest.Read(o, m); // T-0031
+            ReadEnvironment(o, m); // T-0030
             return m;
         }
 
@@ -168,6 +174,17 @@ namespace GameStudio
             var a = MiniJson.Arr(o.TryGetValue(key, out var v) ? v : null);
             if (a == null || a.Count != 3 || !(a[0] is double) || !(a[1] is double) || !(a[2] is double)) throw Bad($"{at}/{key}", "cần [x, y, z]");
             return new Vector3((float)(double)a[0], (float)(double)a[1], (float)(double)a[2]);
+        }
+
+        static void ReadEnvironment(Dictionary<string, object> o, Manifest m)
+        {
+            var env = MiniJson.Obj(o.TryGetValue("environment", out var ev) ? ev : null);
+            var hdri = MiniJson.Arr(env != null && env.TryGetValue("hdri", out var hv) ? hv : null);
+            var h = hdri != null && hdri.Count > 0 ? MiniJson.Obj(hdri[0]) : null;
+            if (h == null) return;
+            string PathOf(string key) { var f = MiniJson.Obj(h.TryGetValue(key, out var fv) ? fv : null); return f != null ? MiniJson.Str(f, "path") : null; }
+            m.EnvShPath = PathOf("sh");
+            m.EnvRawPath = PathOf("envRaw");
         }
 
         static ManifestException Bad(string path, string msg) => new ManifestException("ERR-RTM-03", path, $"{path}: {msg}");

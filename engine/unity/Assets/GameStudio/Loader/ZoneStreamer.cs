@@ -81,7 +81,8 @@ namespace GameStudio
                 throw;
             }
 
-            ApplyBaseLayer(files);
+            // T-0029: vật liệu splat 4 lớp; dữ liệu thiếu splat/vật liệu thì dùng lớp nền như T-0028.
+            if (!ApplySplat(zoneId, zone.Bounds, files, go.transform)) ApplyBaseLayer(files);
             if (!BuildTerrainCollider(zoneId, files, go.transform))
             {
                 // Dữ liệu không có collider LOD1: collider từ lưới hiển thị (như POC, T-0022).
@@ -94,6 +95,17 @@ namespace GameStudio
             loaded[zoneId] = lz;
             states[zoneId] = ZoneState.CoreSanSang;
             engine.NotifyZoneLoaded(lz);
+        }
+
+        bool ApplySplat(string zoneId, Bounds bounds, FileRef[] files, Transform zoneRoot)
+        {
+            for (int i = 0; i < files.Length; i++)
+            {
+                if (!files[i].Path.EndsWith("layers.json", StringComparison.Ordinal) || !texts.TryGetValue(files[i].Path, out var json)) continue;
+                var layers = TerrainMaterialBinder.ParseLayers(json);
+                return TerrainMaterialBinder.Apply(engine.Ctx.TerrainSplatMaterial, zoneId, bounds, layers, textures, zoneRoot, engine.Ctx.Log);
+            }
+            return false;
         }
 
         /// <summary>
@@ -211,6 +223,8 @@ namespace GameStudio
                 binaries[f.Path] = req.downloadHandler.data;
                 return true;
             }
+            // T-0031: âm thanh do AudioSystem tự tải theo manifest.audio, không nạp ở đây.
+            if (f.Path.EndsWith(".m4a", StringComparison.OrdinalIgnoreCase)) return true;
             engine.Ctx.Log.Warn("Bỏ qua tệp core chưa hỗ trợ: " + f.Path);
             return true;
         }

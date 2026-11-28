@@ -1,5 +1,6 @@
-// T-0020, T-0026 (MOD-CLI-04): API công khai của @gamestudio/packager: texture (PSC-CLI-02 bước 5, 7, 9), glb scene
+// T-0020, T-0026, T-0031 (MOD-CLI-04): API công khai của @gamestudio/packager: texture (PSC-CLI-02 bước 5, 7, 9), glb scene
 // mặc định (bước 6), đóng gói zone × tier và manifest/1 cho Unity player (bước 1, 7, 8, 10).
+export { type AmbienceEntry, ambienceZone, packAudio, type PackedAudio } from './audio.js';
 export { PackToolError } from './exec.js';
 export { type TextureBudget, type TextureCheck, type TextureReport, textureReport } from './metrics.js';
 export {

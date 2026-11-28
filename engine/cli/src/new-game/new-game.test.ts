@@ -1,4 +1,4 @@
-// T-0013: engine new-game (EP-INT-01, 02; TC-INT-12; AC-01-04): handoff từng bước → xác nhận → game build được 8 bước (T-0019 thêm navmesh, T-0025 materials, T-0026 packager).
+// T-0013: engine new-game (EP-INT-01, 02; TC-INT-12; AC-01-04): handoff từng bước → xác nhận → game build được 8 bước (T-0019 thêm navmesh, T-0025 materials, T-0026 packager, T-0031 audio).
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -166,6 +166,7 @@ describe('engine new-game', { timeout: 240_000 }, () => {
     });
     expect(b.exit, b.report.warnings.join('\n')).toBe(EXIT.OK);
     expect(b.report.checks.map((c) => c.id)).toEqual([
+      'audio@-',
       'materials@-',
       'world.fetch@-',
       'world.heightfield@-',

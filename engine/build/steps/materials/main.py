@@ -109,6 +109,9 @@ def do_hdri(spec: dict[str, Any], ctx: dict[str, Any], ktx: str, out: Path) -> d
     tmp = Path(ctx["tmpDir"]) / f"hdri-{hid}"
     tmp.mkdir(parents=True, exist_ok=True)
     ktx_cube(ktx, tmp, "env", env, d / "env.ktx2")
+    # T-0030: bản thô RGBM cho player (KTX for Unity chưa nạp cubemap): mức → mặt → hàng (trên xuống) → cột, RGBA8.
+    raw = b"".join(prefilter.rgbm(level[f]).tobytes() for level in env for f in range(6))
+    (d / "env-rgbm.bin").write_bytes(raw)
     ktx_cube(ktx, tmp, "sky", [sky_cube], d / "sky.ktx2")
     small = img
     while small.shape[1] > 512:
@@ -121,7 +124,9 @@ def do_hdri(spec: dict[str, Any], ctx: dict[str, Any], ktx: str, out: Path) -> d
             "id": hid,
             "basis": list(prefilter.SH_BASIS),
             "kind": "radiance",
-            "coefficients": prefilter.sh9(env[0]),
+            "coefficients": prefilter.sh9(env[0], float(spec.get("shClamp", 2.0))),
+            "shClamp": float(spec.get("shClamp", 2.0)),
+            "envRaw": {"file": "env-rgbm.bin", "layout": "level,face(+X,-X,+Y,-Y,+Z,-Z),row-top-down,col"},
             "env": {
                 "file": "env.ktx2",
                 "face": face,

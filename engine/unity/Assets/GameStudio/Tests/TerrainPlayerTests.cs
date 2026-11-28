@@ -144,6 +144,26 @@ namespace GameStudio.Tests
         }
 
         [Test]
+        public void Splat_DocLayersVaTimTexture()
+        {
+            var layers = TerrainMaterialBinder.ParseLayers(
+                "{\"layers\":[{\"id\":\"co\",\"materialRef\":\"asset:dat-co@1\",\"tiling\":4,\"material\":\"materials/dat-co\"}," +
+                "{\"id\":\"da\",\"tiling\":6}],\"rules\":[]}");
+            Assert.AreEqual(2, layers.Count);
+            Assert.AreEqual("dat-co", TerrainMaterialBinder.MaterialId(layers[0].Material));
+            Assert.IsNull(TerrainMaterialBinder.MaterialId(layers[1].Material));
+            Assert.AreEqual(6f, layers[1].Tiling);
+            var tex = new System.Collections.Generic.Dictionary<string, Texture2D> { ["tex/t2048-1024/core/dat-co-basecolor.ktx2"] = Texture2D.whiteTexture };
+            Assert.IsNotNull(TerrainMaterialBinder.Find(tex, "/core/dat-co-basecolor.ktx2"));
+            Assert.IsNull(TerrainMaterialBinder.Find(tex, "/core/dat-co-orm.ktx2"));
+            // Không có splat-0 → không áp (ZoneStreamer dùng lớp nền).
+            Assert.IsFalse(TerrainMaterialBinder.Apply(new Material(Shader.Find("Hidden/InternalErrorShader")), "z1", new Bounds(), layers, tex, root.transform, null));
+            var sh = Shader.Find("GameStudio/TerrainSplat");
+            Assert.IsNotNull(sh, "shader GameStudio/TerrainSplat");
+            Assert.IsTrue(sh.isSupported || Application.isBatchMode, "shader biên dịch được");
+        }
+
+        [Test]
         public void Camera_KeoGanKhiCoVatChan()
         {
             var g = Grid(33, 33, 4, -64, -64, (x, z) => 0f);

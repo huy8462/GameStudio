@@ -17,3 +17,12 @@ ShaderVariantCollection:
         passType: 13
       - keywords: _MAIN_LIGHT_SHADOWS_CASCADE
         passType: 13
+  - first: {fileID: 4800000, guid: 35d8e2a2d1c803446bd47c8e34a6ba5b, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 8
+      - keywords: 
+        passType: 13
+      - keywords: _MAIN_LIGHT_SHADOWS_CASCADE
+        passType: 13

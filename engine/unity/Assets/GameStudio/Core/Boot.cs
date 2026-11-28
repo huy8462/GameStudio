@@ -22,6 +22,7 @@ namespace GameStudio
                 Input = new InputState(),
                 Perf = host.Perf,
                 TerrainMaterial = host.terrainMaterial,
+                TerrainSplatMaterial = host.splatMaterial,
             };
             var engine = new Engine(ctx);
             host.Attach(engine);
@@ -43,6 +44,7 @@ namespace GameStudio
                 engine.Register(new PlayerSystem());
                 engine.Register(new NavSystem()); // T-0019: NavMesh theo ô lúc nạp zone
                 engine.Register(new RenderSystem());
+                engine.Register(new AudioSystem(opt.manifestUrl, engine)); // T-0031: âm nền zone xuất phát (M4A, loopPoints)
                 foreach (var m in manifest.Modules) engine.EnableModule(m);
 
                 engine.BeginLoad();
@@ -50,6 +52,7 @@ namespace GameStudio
                 zones.Progress += (done, total) => GsBridge.Progress("core", done, total);
                 ctx.Zones = zones;
                 await zones.LoadStart(manifest.StartZone);
+                await EnvironmentLighting.Load(opt.manifestUrl, manifest, ctx.Log); // T-0030: SH + cubemap phản chiếu
 
                 // T-0021 (PSC-RTM-01): làm ấm shader của tier đã chọn, xong mới MarkReady (trang mới hiện nút "Chơi").
                 GsBridge.Progress("warmup", 0, 1);

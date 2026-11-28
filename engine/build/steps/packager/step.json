@@ -1,8 +1,8 @@
 {
   "id": "packager",
-  "version": "2",
-  "description": "T-0026 (MOD-CLI-04, PSC-CLI-02 bước 1, 5–10, DTO-RTM-01): đóng gói zone × tier cho Unity player: core (địa hình LOD1, collider, nav, layers, texture lõi ≤ coreTextureMax ETC1S), full (LOD0, 2, 3, texture full), glb có scene mặc định, modules, manifest.json. Cần ktx, ffmpeg, ffprobe.",
-  "deps": ["materials", "terrain.erode", "terrain.mesh", "terrain.splat", "navmesh"],
+  "version": "4",
+  "description": "T-0026, T-0031, T-0030 (MOD-CLI-04, PSC-CLI-02 bước 1, 5–10, DTO-RTM-01): đóng gói zone × tier cho Unity player: core (địa hình LOD1, collider, nav, layers, texture lõi ≤ coreTextureMax ETC1S), full (LOD0, 2, 3, texture full), glb có scene mặc định, modules, manifest.json; T-0031: âm thanh M4A của bước audio (âm nền zone xuất phát vào core, còn lại full) và manifest.audio.ambience; T-0030: env-rgbm.bin của HDRI. Cần ktx, ffmpeg, ffprobe.",
+  "deps": ["audio", "materials", "terrain.erode", "terrain.mesh", "terrain.splat", "navmesh"],
   "inputs": {
     "dataPointers": ["/game.json", "/world.json/zones", "/world.json/regions", "/budgets.json/tiers"],
     "files": [],
@@ -11,7 +11,7 @@
   "runner": "node",
   "entry": "dist/index.js",
   "perZone": false,
-  "outputs": ["manifest.json", "zones/<zone>/**", "tex/<nhóm>/**", "materials/*.json", "env/<hdri>/**"],
+  "outputs": ["manifest.json", "zones/<zone>/**", "tex/<nhóm>/**", "materials/*.json", "env/<hdri>/**", "audio/*"],
   "tools": ["node", "ktx", "ffmpeg"],
   "timeoutS": 3600
 }

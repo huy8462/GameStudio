@@ -13,6 +13,8 @@ namespace GameStudio.Build
     {
         public const string Path = "Assets/GameStudio/Scenes/Boot.unity";
         public const string TerrainMaterialPath = "Assets/GameStudio/Render/Materials/Terrain.mat";
+        public const string SplatMaterialPath = "Assets/GameStudio/Render/Materials/TerrainSplat.mat"; // T-0029
+        public const string SplatShaderPath = "Assets/GameStudio/Render/Shaders/TerrainSplat.shader";
         public const string TierTablePath = "Assets/GameStudio/Tier/tier-table.json";
 
         public static void Create(RenderPipelineAsset[] urpByTier)
@@ -41,12 +43,28 @@ namespace GameStudio.Build
             runner.mainCamera = cam;
             runner.urpByTier = urpByTier;
             runner.terrainMaterial = TerrainMaterial();
+            runner.splatMaterial = SplatMaterial();
             runner.tierTable = AssetDatabase.LoadAssetAtPath<TextAsset>(TierTablePath);
             if (runner.tierTable == null) throw new FileNotFoundException("Thiếu " + TierTablePath);
 
             Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Path));
             EditorSceneManager.SaveScene(scene, Path);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Path, true) };
+        }
+
+        /// <summary>T-0029: vật liệu splat (shader GameStudio/TerrainSplat) nằm trong Render/Materials để WarmupBuild làm ấm.</summary>
+        static Material SplatMaterial()
+        {
+            var shader = AssetDatabase.LoadAssetAtPath<Shader>(SplatShaderPath) ?? throw new FileNotFoundException("Thiếu " + SplatShaderPath);
+            var m = AssetDatabase.LoadAssetAtPath<Material>(SplatMaterialPath);
+            if (m == null)
+            {
+                m = new Material(shader);
+                AssetDatabase.CreateAsset(m, SplatMaterialPath);
+            }
+            m.shader = shader;
+            EditorUtility.SetDirty(m);
+            return m;
         }
 
         /// <summary>Vật liệu Lit tạo trong editor để shader không bị loại khi build (POC-U1). Tạm cho tới bước materials.</summary>

@@ -1,4 +1,4 @@
-// T-0026 (MOD-CLI-04 manifest.ts, modules.ts; DTO-RTM-01 manifest/1, SCH-RTM-04; PSC-CLI-02 bước 8, 10).
+// T-0026, T-0031 (MOD-CLI-04 manifest.ts, modules.ts; DTO-RTM-01 manifest/1, SCH-RTM-04; PSC-CLI-02 bước 8, 10).
 // Kiểu manifest cho Unity player (engine/unity Loader/Manifest.cs đọc) và các phép tính thuần: bounds, spawn, module.
 import { createHash } from 'node:crypto';
 
@@ -31,8 +31,25 @@ export interface Manifest {
   zones: ZoneEntry[];
   modules: { combat?: true };
   fallbacks: { texture: 'png' | 'jpg' };
-  /** Ngoài DTO-RTM-01 (T-0026, chờ CR): HDRI và vật liệu dùng chung; player hiện bỏ qua. */
-  environment: { hdri: { id: string; env: FileRef; sky: FileRef; sh: FileRef }[]; materials: FileRef[] };
+  /** Ngoài DTO-RTM-01 (T-0026, chờ CR): HDRI và vật liệu dùng chung. T-0030: player đọc hdri[0].sh, envRaw. */
+  environment: {
+    hdri: { id: string; env: FileRef; envRaw: FileRef; sky: FileRef; sh: FileRef }[];
+    materials: FileRef[];
+  };
+  /** Ngoài DTO-RTM-01 (T-0031, chờ CR): âm nền theo zone (PSC-AST-11); Unity AudioSystem đọc. */
+  audio: {
+    ambience: {
+      zone: string;
+      todIds: string[];
+      ref: string;
+      volume: number;
+      loop: boolean;
+      loopPoints?: { startS: number; endS: number };
+      durationS: number;
+      file: FileRef;
+      sidecar: FileRef;
+    }[];
+  };
   credits: unknown[];
 }
 

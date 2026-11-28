@@ -1,5 +1,5 @@
-// Bước packager (T-0026; MOD-CLI-04, PSC-CLI-02, DTO-RTM-01, FR-CLI-04). Bước node: export run(ctx) (IF-CLI-02).
-// Gom đầu ra materials, terrain.erode và các bước theo zone (terrain.mesh, terrain.splat, navmesh) rồi gọi packGame.
+// Bước packager (T-0026, T-0031; MOD-CLI-04, PSC-CLI-02, DTO-RTM-01, FR-CLI-04). Bước node: export run(ctx) (IF-CLI-02).
+// Gom đầu ra audio (T-0031), materials, terrain.erode và các bước theo zone (terrain.mesh, terrain.splat, navmesh) rồi gọi packGame.
 // Bước toàn game sau bước theo zone: upstream có khoá '<bước>' (một zone) hoặc '<bước>@<zone>' (nhiều zone).
 import { join } from 'node:path';
 
@@ -64,6 +64,7 @@ export async function run(ctx: PackagerCtx): Promise<{
   });
   const erode = ctx.upstream['terrain.erode'];
   const mats = ctx.upstream['materials'];
+  const audio = ctx.upstream['audio'];
   ctx.progress?.(5, 'đóng gói texture');
   const r = await packGame({
     game: { ...game, id: game.id ?? ctx.gameId },
@@ -72,6 +73,7 @@ export async function run(ctx: PackagerCtx): Promise<{
     ...(ctx.tier ? { tiers: [ctx.tier] } : {}),
     zones,
     ...(mats ? { materialsDir: mats.outDir } : {}),
+    ...(audio ? { audioDir: audio.outDir } : {}),
     ...(erode ? { heightDir: join(erode.outDir, 'hf') } : {}),
     dataHash: `sha256:${jsonHash(d)}`,
     outDir: ctx.outDir,

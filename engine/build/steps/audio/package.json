@@ -1,0 +1,27 @@
+{
+  "name": "@gamestudio/step-audio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Buoc build audio (MOD-AST-13, PSC-AST-11, DTO-AST-05, ADR-037): assets/audio/* -> audio/<id>.m4a + sidecar audio/1 + chi muc audio.json (am nen theo world.ambience).",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "step.json"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@gamestudio/audio": "workspace:*"
+  },
+  "devDependencies": {
+    "@gamestudio/schema": "workspace:*"
+  }
+}

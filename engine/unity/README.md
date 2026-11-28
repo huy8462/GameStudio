@@ -12,6 +12,8 @@ Unity player dùng chung cho mọi game (CR-02, ADR-036; DDD-04 §2.1 MOD-RTM-01
 | `Render/` | `RenderSystem`, `UrpTierAssets/` và `Materials/` (do build sinh) | MOD-RTM-06 |
 | `Input/` | `InputState` từ bàn phím/chuột/cảm ứng | MOD-RTM-08 |
 | `CameraPlayer/` | `PlayerSystem`, `PlayerController` (CharacterController, STM-CHR-01), `ThirdPersonCamera` (SphereCast) | MOD-CHR-01, 02 |
+| `Render/Shaders/`, `Render/EnvironmentLighting.cs` | `TerrainSplat.shader` (trộn 4 lớp theo splat, T-0029); SH → ambientProbe, cubemap GGX → phản chiếu (T-0030) | MOD-WLD-13, MOD-AST-12 |
+| `Audio/` | `AudioSystem`, `AmbienceLoop` (âm nền M4A lặp theo `loopPoints`, T-0031) | ADR-037, MOD-AST-13 |
 | `World/Terrain/` | `HeightGrid`/`TerrainHeights` (heightAt, normalAt; `ctx.Terrain`), `TerrainColliderBuilder` (MeshCollider LOD1 theo ô 64 m) | MOD-WLD-13 |
 | `Perf/` | `PerfMonitor` (`?perf=1`), `Histogram`, `RenderStats` | MOD-RTM-13 |
 | `Bridge/`, `Plugins/WebGL/` | `GsBridge` + `gs-bridge.jslib`, `gs-device.jslib` | IF-RTM-01 |
@@ -48,4 +50,4 @@ Tham số trang: `?manifest=<url>`, `?navslice=<m>` (lát dựng NavMesh, T-0019
 
 ## Chưa có (phiếu sau)
 
-Prefetch/giải phóng zone, phần `full`, lightmap; `TierMonitor`; tìm đường, crowd, kẹt của NPC (E6); UI Toolkit, âm thanh, lưu, tương tác; `EditorBridge` và `ApplyRuntimeData`; `window.__gsTest`; vật liệu splat và HDRI lúc chạy; `Ngoi`/`Boi`, camera ngôi một, nút hành động trên màn hình. Dữ liệu thật: build game bằng `engine build` (bước `packager`, T-0026) rồi mở `?manifest=<đường dẫn>/manifest.json`.
+Prefetch/giải phóng zone, phần `full`, lightmap; `TierMonitor`; tìm đường, crowd, kẹt của NPC (E6); UI Toolkit, SFX, lưu, tương tác; `EditorBridge` và `ApplyRuntimeData`; `window.__gsTest`; bầu trời từ HDRI, normal map lớp splat, âm nền đổi theo zone/mốc giờ; `Ngoi`/`Boi`, camera ngôi một, nút hành động trên màn hình. Dữ liệu thật: build game bằng `engine build` (bước `packager`, T-0026) rồi mở `?manifest=<đường dẫn>/manifest.json`.

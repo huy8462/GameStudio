@@ -1,0 +1,23 @@
+{
+  "id": "audio",
+  "version": "1",
+  "description": "T-0031 (MOD-AST-13, PSC-AST-11, DTO-AST-05, ADR-037; PSC-CLI-02 bước 1): assets/audio/*.{wav,flac,ogg,mp3} (+ <id>.json tuỳ chọn) → audio/<id>.m4a AAC-LC −16 LUFS, sidecar audio/1 có loopPoints, chỉ mục audio.json kèm world.ambience. Không có tệp nào thì chỉ mục rỗng. Cần ffmpeg, ffprobe.",
+  "deps": [],
+  "inputs": {
+    "dataPointers": ["/world.json/ambience"],
+    "files": [
+      "assets/audio/*.wav",
+      "assets/audio/*.flac",
+      "assets/audio/*.ogg",
+      "assets/audio/*.mp3",
+      "assets/audio/*.json"
+    ],
+    "params": {}
+  },
+  "runner": "node",
+  "entry": "dist/index.js",
+  "perZone": false,
+  "outputs": ["audio.json", "audio/*.m4a", "audio/*.audio.json"],
+  "tools": ["node", "ffmpeg"],
+  "timeoutS": 1800
+}

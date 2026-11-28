@@ -31,4 +31,4 @@ node engine/cli/dist/main.js validate out/amb-rung.audio.json --schema engine/sc
 
 ## Chưa có
 
-Gán âm nền theo `world.ambience[]` (`ambience.ts`), bước chân theo bề mặt, bước build `audio` có `step.json`, âm thanh ElevenLabs (E6).
+Bước chân theo bề mặt, âm thanh ElevenLabs (E6). Bước build `audio` và chuẩn hoá `world.ambience[]` nằm ở `engine/build/steps/audio` (T-0031); chọn âm nền theo zone lúc chạy ở `engine/unity/Assets/GameStudio/Audio`.

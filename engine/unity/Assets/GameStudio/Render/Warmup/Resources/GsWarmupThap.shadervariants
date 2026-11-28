@@ -13,3 +13,8 @@ ShaderVariantCollection:
       variants:
       - keywords: 
         passType: 13
+  - first: {fileID: 4800000, guid: 35d8e2a2d1c803446bd47c8e34a6ba5b, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 13

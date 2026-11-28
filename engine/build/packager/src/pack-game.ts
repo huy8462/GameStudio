@@ -1,16 +1,17 @@
-// T-0026 (MOD-CLI-04 collect.ts, split-core.ts, manifest.ts; PSC-CLI-02 bước 1, 5, 6, 7, 9, 10; DTO-RTM-01; FR-CLI-04).
+// T-0026, T-0031 (MOD-CLI-04 collect.ts, split-core.ts, manifest.ts; PSC-CLI-02 bước 1, 5, 6, 7, 9, 10; DTO-RTM-01; FR-CLI-04).
 // Đóng gói một game cho Unity player: zone × tier, phần core/full, glb có scene mặc định, texture lõi ≤ coreTextureMax
 // ETC1S (dùng packTextures, T-0020), module, manifest.json. Chưa có: kiểm asset/provenance (bước 2), gộp mesh và vật
-// liệu (3, 4), Meshopt lại (6, glb của terrain.mesh đã nén), credits (10).
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+// liệu (3, 4), Meshopt lại (6, glb của terrain.mesh đã nén), credits (10). Âm thanh M4A (bước 1): audio.ts (T-0031).
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { type BudgetCheck, type CheckResult, evaluate } from '@gamestudio/schema';
 
+import { packAudio } from './audio.js';
 import { withDefaultScene } from './glb.js';
+import { put, spawnHeight } from './io.js';
 import {
   type FileRef,
-  fileRef,
   type GameLike,
   type Manifest,
   modulesOf,
@@ -51,6 +52,8 @@ export interface PackGameInput {
   zones: PackZoneInput[];
   /** Đầu ra bước materials (materials.json, materials/, hdri/). */
   materialsDir?: string;
+  /** Đầu ra bước audio (audio.json, audio/), T-0031. */
+  audioDir?: string;
   /** hf/ của terrain.erode để lấy độ cao điểm spawn. */
   heightDir?: string;
   dataHash: string;
@@ -76,28 +79,6 @@ const MAP_KEYS = ['baseColor', 'normal', 'orm', 'height'] as const;
 interface MaterialsIndex {
   materials?: { id: string; dir: string }[];
   hdri?: { id: string; dir: string }[];
-}
-
-/** Ghi tệp vào gói và trả FileRef (đường dẫn tương đối manifest). */
-function put(outDir: string, rel: string, buf: Buffer): FileRef {
-  const dst = join(outDir, rel);
-  mkdirSync(dirname(dst), { recursive: true });
-  writeFileSync(dst, buf);
-  return fileRef(rel, buf);
-}
-
-function spawnHeight(heightDir: string | undefined, x: number, z: number): number {
-  if (!heightDir || !existsSync(join(heightDir, 'height.meta.json'))) return 0;
-  const meta = JSON.parse(readFileSync(join(heightDir, 'height.meta.json'), 'utf8')) as {
-    width: number;
-    height: number;
-    cellM: number;
-    originLocal: [number, number];
-  };
-  const col = Math.min(meta.width - 1, Math.max(0, Math.round((x - meta.originLocal[0]) / meta.cellM)));
-  const row = Math.min(meta.height - 1, Math.max(0, Math.round((z - meta.originLocal[1]) / meta.cellM)));
-  const buf = readFileSync(join(heightDir, 'height.r32'));
-  return round(buf.readFloatLE((row * meta.width + col) * 4));
 }
 
 function textureInputs(input: PackGameInput): { inputs: TextureInput[]; materials: FileRef[]; mats: string[] } {
@@ -148,7 +129,7 @@ function copyHdri(input: PackGameInput): Manifest['environment']['hdri'] {
   return (index.hdri ?? []).map((h) => {
     const f = (name: string): FileRef =>
       put(input.outDir, `env/${h.id}/${name}`, readFileSync(join(mdir, h.dir, name)));
-    return { id: h.id, env: f('env.ktx2'), sky: f('sky.ktx2'), sh: f('sh.json') };
+    return { id: h.id, env: f('env.ktx2'), envRaw: f('env-rgbm.bin'), sky: f('sky.ktx2'), sh: f('sh.json') };
   });
 }
 
@@ -224,6 +205,8 @@ export async function packGame(input: PackGameInput): Promise<PackGameResult> {
 
   const sp = spawnOf(input.world);
   const zonesDef = new Map((input.world.zones ?? []).map((z) => [z.id, z]));
+  const audio = packAudio(input.audioDir, input.outDir, input.world, sp.zone);
+  warnings.push(...audio.warnings);
   let patched = 0;
   const zones: ZoneEntry[] = [];
   for (const z of [...input.zones].sort((a, b) => (a.id < b.id ? -1 : 1))) {
@@ -231,6 +214,8 @@ export async function packGame(input: PackGameInput): Promise<PackGameResult> {
     if (!def) throw new Error(`zone '${z.id}' không có trong world.json`);
     const files = zoneFiles(input, z);
     patched += files.patched;
+    files.core.push(...(audio.byZone.get(z.id)?.core ?? []));
+    files.full.push(...(audio.byZone.get(z.id)?.full ?? []));
     if (files.core.length === 0) warnings.push(`zone ${z.id}: không có tệp lõi (thiếu chunk địa hình?)`);
     const entry: ZoneEntry = {
       id: z.id,
@@ -278,6 +263,7 @@ export async function packGame(input: PackGameInput): Promise<PackGameResult> {
     modules: modulesOf(input.game),
     fallbacks: { texture: 'jpg' },
     environment,
+    audio: { ambience: audio.ambience },
     credits: [],
   };
   writeManifest(input.outDir, manifest);
@@ -292,6 +278,7 @@ export async function packGame(input: PackGameInput): Promise<PackGameResult> {
     tiers: tiers.length,
     textures: inputs.length,
     glbPatched: patched,
+    audioClips: audio.clips,
   };
   for (const t of tiers) metrics[`${t}.startCoreMB`] = round((start?.bytes[t]?.core ?? 0) / MB);
   return { manifest, result, metrics, checks, warnings };

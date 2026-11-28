@@ -1,6 +1,6 @@
 {
   "id": "materials",
-  "version": "1",
+  "version": "3",
   "description": "T-0025 (MOD-AST-11, 12, PSC-AST-09, 10, FR-AST-14, 15, 18): vật liệu thủ tục numpy (baseColor, normal, ORM, material.json) và HDRI cubemap GGX + SH. Công thức mặc định cho 4 lớp splat; game ghi đè bằng assets/materials/*.json.",
   "deps": [],
   "inputs": {
@@ -113,7 +113,14 @@
   "runner": "python",
   "entry": "main.py",
   "perZone": false,
-  "outputs": ["materials.json", "materials/*/material.json", "hdri/*/env.ktx2", "hdri/*/sky.ktx2", "hdri/*/sh.json"],
+  "outputs": [
+    "materials.json",
+    "materials/*/material.json",
+    "hdri/*/env.ktx2",
+    "hdri/*/sky.ktx2",
+    "hdri/*/sh.json",
+    "hdri/*/env-rgbm.bin"
+  ],
   "tools": ["python", "numpy", "ktx"],
   "timeoutS": 1800
 }

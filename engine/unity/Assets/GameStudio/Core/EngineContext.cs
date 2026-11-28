@@ -25,6 +25,8 @@ namespace GameStudio
         public TerrainHeights Terrain;
         /// <summary>Vật liệu địa hình tạm (tới khi có bước materials).</summary>
         public Material TerrainMaterial;
+        /// <summary>Vật liệu splat 4 lớp (T-0029); ZoneStreamer tạo bản sao cho mỗi zone.</summary>
+        public Material TerrainSplatMaterial;
     }
 
     [System.Serializable]

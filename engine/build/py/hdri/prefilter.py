@@ -79,8 +79,14 @@ def rgbm(c: F64) -> U8:
     return out
 
 
-def sh9(cubemap: F64) -> list[list[float]]:
-    """9 hệ số SH bậc 2 (radiance, cơ sở thực chuẩn hoá) từ cubemap (6, n, n, 3), trọng số góc khối."""
+def sh9(cubemap: F64, clamp: float | None = None) -> list[list[float]]:
+    """9 hệ số SH bậc 2 (radiance, cơ sở thực chuẩn hoá) từ cubemap (6, n, n, 3), trọng số góc khối.
+
+    clamp: kẹp radiance trước khi chiếu (T-0030): mặt trời đã có đèn hướng riêng, để nguyên thì SH bậc 2 rung
+    (giá trị âm ở phía đối diện, vật bị viền đen).
+    """
+    if clamp is not None:
+        cubemap = np.minimum(cubemap, clamp)
     n = cubemap.shape[1]
     d = cube.face_dirs(n)
     w = np.broadcast_to(cube.texel_solid_angle(n), (6, n, n))
