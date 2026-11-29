@@ -8,6 +8,15 @@ namespace GameStudio.Tests
     public class AtmosphereGrassTests
     {
         [Test]
+        public void ImpostorTheoTierTangDan()
+        {
+            Assert.AreEqual(20f, VegetationSystem.ImpostorMaxM(Tier.Vua));
+            Assert.Less(VegetationSystem.ImpostorMaxM(Tier.Thap), VegetationSystem.ImpostorMaxM(Tier.Vua));
+            Assert.Less(VegetationSystem.ImpostorMaxM(Tier.Vua), VegetationSystem.ImpostorMaxM(Tier.Cao));
+            Assert.Greater(VegetationSystem.ImpostorMaxM(Tier.Thap), VegetationSystem.Lod0M);
+        }
+
+        [Test]
         public void ChonMocMatTroiCaoDauTien()
         {
             var tod = MiniJson.Arr(MiniJson.Parse(

@@ -11,6 +11,16 @@ namespace GameStudio
     public sealed class VegetationSystem : SystemBase
     {
         public const float Lod0M = 12f, ClassifyS = 0.1f;
+
+        /// <summary>FR-WLD-23 impostorDistance theo tier (trần trên giá trị của lớp). A56 lần 2 (30/11/2026): Vừa với 30 m
+        /// còn 767k tam giác vì LOD1 loài tán rộng 4,5k tam giác; 20 m giảm vành LOD1 ~3 lần.</summary>
+        public static float ImpostorMaxM(Tier tier) => tier switch
+        {
+            Tier.Thap => 16f,
+            Tier.Vua => 20f,
+            Tier.Cao => 30f,
+            _ => 40f,
+        };
         const int Batch = 1023;
 
         public override string Id => "vegetation";
@@ -124,7 +134,8 @@ namespace GameStudio
             for (int li = 0; li < layers.Count; li++)
             {
                 var l = layers[li];
-                float far2 = l.ImpostorDistance * l.ImpostorDistance, near2 = Lod0M * Lod0M;
+                float far = Mathf.Min(l.ImpostorDistance, ImpostorMaxM(ctx.Tier));
+                float far2 = far * far, near2 = Lod0M * Lod0M;
                 for (int c = 0; c < l.ChunkStart.Length; c++)
                 {
                 TotalChunks++;

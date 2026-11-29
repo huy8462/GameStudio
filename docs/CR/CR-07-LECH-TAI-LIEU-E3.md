@@ -43,7 +43,7 @@ E3 làm nước, cây, thực vật, gió, cỏ, bầu trời, visual regression
 
 | Chỗ | Thay đổi | Phiếu |
 |---|---|---|
-| FR-WLD-23 | **[Mã]** khoảng impostor mặc định 30 m; cỏ bán kính 20/35/60 m (Thấp/Vừa/Cao) đúng đề xuất | T-0035, T-0036 |
+| FR-WLD-23 | **[Mã]** khoảng impostor của lớp mặc định 30 m, player chặn trên theo tier (Thấp 16, Vừa 20, Cao 30, Tối đa 40 m; sau đo A56); cỏ bán kính 20/35/60 m (Thấp/Vừa/Cao) đúng đề xuất | T-0035, T-0036 |
 | FR-WLD-34 | **[Hoãn]** chỉ có sương theo khoảng cách và gió; mây, mưa, sương theo độ cao, sương sớm → E5 | T-0037 |
 | FR-WLD-35 | **[Hoãn]** chỉnh màu theo style bible → E5 | T-0037 |
 | FR-WLD-40 | **[Hoãn]** vật liệu và HDRI hiện sinh bằng mã (chưa dùng CC0); ghi nguồn qua `manifest.credits` khi có bước credits (E4 asset) | — |
