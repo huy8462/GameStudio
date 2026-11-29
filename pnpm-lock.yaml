@@ -283,6 +283,9 @@ importers:
       '@gamestudio/packager':
         specifier: workspace:*
         version: link:../build/packager
+      '@gamestudio/qa':
+        specifier: workspace:*
+        version: link:../qa
       '@gamestudio/rng':
         specifier: workspace:*
         version: link:../shared/rng
@@ -304,6 +307,12 @@ importers:
       '@gamestudio/schema':
         specifier: workspace:*
         version: link:../schema
+
+  engine/qa:
+    dependencies:
+      '@playwright/test':
+        specifier: 1.65.1
+        version: 1.65.1
 
   engine/schema:
     dependencies:

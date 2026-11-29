@@ -97,6 +97,8 @@ namespace GameStudio
                         imp.SetFloat("_Views", t.Views);
                     }
                 }
+                foreach (var lod in new[] { lod0, lod1 })
+                    foreach (var mat in lod.Materials) mat.SetFloat("_TreeHeight", t.HeightM > 0 ? t.HeightM : 10f); // T-0036 gió
                 r[t.Id] = new TreeModel { Id = t.Id, Lod0 = lod0, Lod1 = lod1, Impostor = imp, SpanM = t.SpanM > 0 ? t.SpanM : t.HeightM };
             }
             return r;

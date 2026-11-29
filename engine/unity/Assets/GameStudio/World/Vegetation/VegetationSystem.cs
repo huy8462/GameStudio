@@ -27,9 +27,44 @@ namespace GameStudio
         readonly Plane[] planes = new Plane[6];
         public int VisibleChunks, TotalChunks;
         float nextPerf;
+        Vector3 lastCam = new Vector3(float.MaxValue, 0, 0);
+        Quaternion lastRot = Quaternion.identity;
         public int DrawnLod0, DrawnLod1, DrawnImpostor;
 
-        public override void Init(EngineContext c) { ctx = c; quad = Quad(); }
+        // T-0036: va chạm thân cây gần (pool CapsuleCollider đặt lại khi phân loại, chỉ cây LOD0 < Lod0M).
+        public const int ColliderPool = 48;
+        readonly CapsuleCollider[] trunks = new CapsuleCollider[ColliderPool];
+        int trunkN;
+
+        public override void Init(EngineContext c)
+        {
+            ctx = c;
+            quad = Quad();
+            var root = new GameObject("tree-colliders");
+            for (int i = 0; i < ColliderPool; i++)
+            {
+                var go = new GameObject("trunk");
+                go.transform.SetParent(root.transform, false);
+                var cc = go.AddComponent<CapsuleCollider>();
+                cc.direction = 1; // trục Y
+                go.SetActive(false);
+                trunks[i] = cc;
+            }
+            // T-0036 (FR-WLD-24): gió toàn cục cho shader TreeWind; tier Thấp tắt.
+            Shader.SetGlobalFloat("_GsWind", ctx.Tier == Tier.Thap ? 0f : ctx.Wind);
+            Shader.SetGlobalVector("_GsWindDir", new Vector4(1f, 0.35f, 0, 0));
+        }
+
+        void PlaceTrunk(Vector3 p, float scale)
+        {
+            if (trunkN >= ColliderPool) return;
+            var cc = trunks[trunkN++];
+            cc.radius = 0.3f * scale;
+            cc.height = 3f * scale;
+            cc.center = new Vector3(0, cc.height * 0.5f, 0);
+            cc.transform.position = p;
+            if (!cc.gameObject.activeSelf) cc.gameObject.SetActive(true);
+        }
 
         /// <summary>Quad đơn vị gốc ở chân: x −0,5..0,5, y 0..1, uv 0..1.</summary>
         public static Mesh Quad()
@@ -85,6 +120,7 @@ namespace GameStudio
             var cam = camera.transform.position;
             GeometryUtility.CalculateFrustumPlanes(camera, planes);
             VisibleChunks = TotalChunks = 0;
+            trunkN = 0;
             for (int li = 0; li < layers.Count; li++)
             {
                 var l = layers[li];
@@ -102,6 +138,7 @@ namespace GameStudio
                     var p = l.Pos[i];
                     float dx = p.x - cam.x, dz = p.z - cam.z, d2 = dx * dx + dz * dz;
                     int lod = d2 < near2 ? 0 : d2 < far2 ? 1 : 2;
+                    if (lod == 0) PlaceTrunk(p, l.Scale[i]);
                     if (lod == 2 && model.Impostor == null) continue;
                     var rot = Quaternion.Euler(0, l.Yaw[i] * Mathf.Rad2Deg, 0);
                     float sc = l.Scale[i] * (lod == 2 ? model.SpanM : 1f);
@@ -114,7 +151,22 @@ namespace GameStudio
         public override void Tick(float dt, float t)
         {
             if (layers.Count == 0 || ctx.Trees == null || ctx.Camera == null) return;
-            if (t >= nextClassify) { Classify(ctx.Camera); nextClassify = t + ClassifyS; }
+            var camPos = ctx.Camera.transform.position;
+            var camRot = ctx.Camera.transform.rotation;
+            // Phân loại lại theo nhịp, khi camera nhảy xa hoặc quay mạnh; khi ?view= (thời gian dừng, T-0038) thì mọi
+            // thay đổi tư thế, để ảnh chụp luôn phân loại đúng tư thế cuối.
+            float moveSq = ctx.CameraOverride ? 1e-6f : 4f;
+            float turnDeg = ctx.CameraOverride ? 0.01f : 10f;
+            bool classified = false;
+            if (t >= nextClassify || (camPos - lastCam).sqrMagnitude > moveSq || Quaternion.Angle(camRot, lastRot) > turnDeg)
+            {
+                classified = true;
+                lastCam = camPos;
+                lastRot = camRot;
+                Classify(ctx.Camera);
+                for (int k = trunkN; k < ColliderPool; k++) if (trunks[k].gameObject.activeSelf) trunks[k].gameObject.SetActive(false);
+                nextClassify = t + ClassifyS;
+            }
             DrawnLod0 = DrawnLod1 = DrawnImpostor = 0;
             foreach (var kv in buckets)
             {
@@ -123,7 +175,7 @@ namespace GameStudio
                 Draw(model.Lod1, kv.Value[1], ShadowCastingMode.Off); DrawnLod1 += kv.Value[1].N;
                 if (model.Impostor != null) { DrawQuad(model.Impostor, kv.Value[2]); DrawnImpostor += kv.Value[2].N; }
             }
-            if (ctx.Perf != null && t >= nextPerf)
+            if (ctx.Perf != null && (t >= nextPerf || classified && ctx.CameraOverride))
             {
                 // Số đo cho ?perf=1, ghi 2 s một lần (chuỗi nhỏ, không mỗi khung).
                 ctx.Perf.Extra["vegetationView"] = $"{{\"lod0\":{DrawnLod0},\"lod1\":{DrawnLod1},\"impostor\":{DrawnImpostor},\"chunks\":{VisibleChunks},\"chunksTotal\":{TotalChunks}}}";

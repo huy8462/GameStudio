@@ -81,6 +81,12 @@ export async function run(ctx: PackagerCtx): Promise<{
     ...(mats ? { materialsDir: mats.outDir } : {}),
     ...(audio ? { audioDir: audio.outDir } : {}),
     ...(ctx.upstream['trees'] ? { treesDir: ctx.upstream['trees'].outDir } : {}),
+    runtime: {
+      timeOfDay: d['/world.json/timeOfDay'] ?? [],
+      atmosphere: d['/world.json/atmosphere'] ?? {},
+      postFx: d['/world.json/postFx'] ?? {},
+      weather: d['/world.json/weather'] ?? {},
+    },
     ...(erode ? { heightDir: join(erode.outDir, 'hf') } : {}),
     dataHash: `sha256:${jsonHash(d)}`,
     outDir: ctx.outDir,

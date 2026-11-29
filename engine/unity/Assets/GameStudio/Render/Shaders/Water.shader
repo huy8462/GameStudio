@@ -46,6 +46,7 @@ Shader "GameStudio/Water"
                 float _DeepAt, _FoamDepth, _Quality;
                 float4 _Flow;
             CBUFFER_END
+            float _GsTime; // T-0038: thời gian shader do EngineRunner đặt (0 khi chụp ?view= cho visual regression)
 
             struct Attributes { float4 positionOS : POSITION; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; float fogFactor : TEXCOORD1; };
@@ -83,7 +84,7 @@ Shader "GameStudio/Water"
                 float depth = SAMPLE_TEXTURE2D(_DepthTex, sampler_DepthTex, (xz - _DepthRect.xy) / _DepthRect.zw).r * 25.5;
                 half4 col = lerp(_Shallow, _Deep, saturate(depth / _DeepAt));
 
-                float3 n = WaveNormal(xz, _Time.y);
+                float3 n = WaveNormal(xz, _GsTime);
                 float3 v = GetWorldSpaceNormalizeViewDir(i.positionWS);
                 Light sun = GetMainLight();
                 half diff = saturate(dot(n, sun.direction)) * 0.6 + 0.4;
@@ -97,7 +98,7 @@ Shader "GameStudio/Water"
                     half fres = 0.02 + 0.98 * pow(1 - saturate(dot(n, v)), 5);
                     half3 refl = GlossyEnvironmentReflection(reflect(-v, n), 0.05h, 1.0h);
                     rgb = lerp(rgb, refl, fres * 0.8);
-                    half foam = saturate(1 - depth / _FoamDepth) * (0.6 + 0.4 * sin(_Time.y * 2 + xz.x * 1.7 + xz.y * 1.3));
+                    half foam = saturate(1 - depth / _FoamDepth) * (0.6 + 0.4 * sin(_GsTime * 2 + xz.x * 1.7 + xz.y * 1.3));
                     rgb = lerp(rgb, half3(0.92, 0.95, 0.95), foam * 0.7);
                     col.a = max(col.a, foam);
                 }

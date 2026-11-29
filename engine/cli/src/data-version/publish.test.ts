@@ -71,7 +71,7 @@ describe('phiên bản dữ liệu, impact, xuất bản lần hai', { timeout: 
     expect(p1.publish?.previousVersion).toBeUndefined();
     const m1 = readFileSync(join(g, 'publish/1/manifest.json'));
 
-    // Đổi 3 đối tượng: tiêu đề game, giờ mốc 'sang', hậu kỳ (chỉ runtime).
+    // Đổi 3 đối tượng: tiêu đề game, giờ mốc 'sang', hậu kỳ.
     patch(g, 'game.json', (d) => ({ ...d, title: 'Game mẫu 2' }));
     patch(g, 'world.json', (d) => ({
       ...d,
@@ -85,9 +85,11 @@ describe('phiên bản dữ liệu, impact, xuất bản lần hai', { timeout: 
       dataVersion: 1,
       nextVersion: 2,
       changed: ['/game.json/title', '/world.json/postFx/bloom', '/world.json/timeOfDay/0/hour'],
-      pointersRuntime: ['/world.json/postFx/bloom'],
+      // T-0037 (CR-07): packager v7 chép timeOfDay/atmosphere/postFx/weather vào manifest.runtime → đổi hậu kỳ cần
+      // đóng gói lại (chỉ packager, ~giây), không còn "chỉ runtime".
+      pointersRuntime: [],
     });
-    // Chưa có bước lighting.bake (E5): thời điểm chưa bước nào đọc → đóng gói lại (an toàn), không zone.
+    // Chưa có bước lighting.bake (E5): chỉ packager đọc thời điểm/hậu kỳ → đóng gói lại, không zone.
     expect(imp.ok && imp.report.buildSteps).toEqual(['packager']);
 
     expect(publish(g).exit).toBe(EXIT.NEEDS_CONFIRM); // build chưa hiện hành (game.json đổi)

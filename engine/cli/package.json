@@ -18,6 +18,7 @@
   "dependencies": {
     "@gamestudio/intake": "workspace:*",
     "@gamestudio/packager": "workspace:*",
+    "@gamestudio/qa": "workspace:*",
     "@gamestudio/rng": "workspace:*",
     "@gamestudio/schema": "workspace:*",
     "@gamestudio/status": "workspace:*",

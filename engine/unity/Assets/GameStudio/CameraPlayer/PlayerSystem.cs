@@ -62,7 +62,7 @@ namespace GameStudio
 
         void PlaceCamera(float dt)
         {
-            if (ctx.Camera == null || ctx.Perf != null && ctx.Perf.DrivingCamera) return;
+            if (ctx.Camera == null || ctx.CameraOverride || ctx.Perf != null && ctx.Perf.DrivingCamera) return;
             cam.Place(ctx.Camera, ctx.Player, ctx.Terrain, dt, self);
         }
 

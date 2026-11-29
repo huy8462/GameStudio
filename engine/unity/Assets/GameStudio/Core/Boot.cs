@@ -27,6 +27,8 @@ namespace GameStudio
                 TreeBarkMaterial = host.treeBarkMaterial,
                 TreeLeafMaterial = host.treeLeafMaterial,
                 ImpostorMaterial = host.impostorMaterial,
+                GrassMaterial = host.grassMaterial,
+                SkyMaterial = host.skyMaterial,
             };
             var engine = new Engine(ctx);
             host.Attach(engine);
@@ -44,9 +46,11 @@ namespace GameStudio
                 ApplyTier.Apply(tier, host.urpByTier, engine);
                 ctx.Log.Info($"tier={TierNames.Key(tier)} reason={choice.Reason} manual={choice.Manual}");
 
+                Atmosphere.Apply(manifest, ctx, ctx.SkyMaterial); // T-0037: mốc thời điểm, trời, sương, gió, hậu kỳ (trước các hệ thống dùng gió)
                 engine.Register(new InputSystemGs());
                 engine.Register(new PlayerSystem());
                 engine.Register(new NavSystem()); // T-0019: NavMesh theo ô lúc nạp zone
+                engine.Register(new GrassSystem()); // T-0036
                 engine.Register(new VegetationSystem()); // T-0035
                 engine.Register(new RenderSystem());
                 engine.Register(new AudioSystem(opt.manifestUrl, engine)); // T-0031: âm nền zone xuất phát (M4A, loopPoints)

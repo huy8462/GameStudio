@@ -8,6 +8,8 @@ import { registerDoctor } from './commands/doctor.js';
 import { registerImport } from './commands/import.js';
 import { registerNewGame } from './commands/new-game.js';
 import { registerImpact, registerPublish } from './commands/publish.js';
+import { registerQa } from './commands/qa.js';
+import { registerUpgrade } from './commands/upgrade.js';
 import { registerStatus } from './commands/status.js';
 import { registerValidate } from './commands/validate.js';
 import { EXIT } from './exit-codes.js';
@@ -27,6 +29,8 @@ registerImport(program, setExit);
 registerBrief(program, setExit);
 registerImpact(program, setExit);
 registerPublish(program, setExit);
+registerQa(program, setExit);
+registerUpgrade(program, setExit);
 
 try {
   await program.parseAsync(process.argv);

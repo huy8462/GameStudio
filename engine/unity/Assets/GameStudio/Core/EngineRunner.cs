@@ -15,6 +15,8 @@ namespace GameStudio
         public Material splatMaterial; // T-0029
         public Material waterMaterial; // T-0033
         public Material treeBarkMaterial, treeLeafMaterial, impostorMaterial; // T-0035
+        public Material grassMaterial; // T-0036
+        public Material skyMaterial; // T-0037
 
         public Engine Engine { get; private set; }
         public PerfMonitor Perf { get; private set; }
@@ -29,7 +31,11 @@ namespace GameStudio
             bool perf = GsBridge.QueryHas("perf=1");
             overlay = perf || GsBridge.QueryHas("dev=1");
             Perf = new PerfMonitor(perf);
+            View = new ViewPose(GsBridge.Query()); // T-0038
         }
+
+        /// <summary>T-0038: tư thế camera cố định cho visual regression (?view=).</summary>
+        public ViewPose View { get; private set; }
 
         /// <summary>IF-RTM-01. json là BootOptions.</summary>
         public async void Boot(string json)
@@ -60,7 +66,16 @@ namespace GameStudio
         {
             var state = Engine != null ? Engine.State : EngineState.KhoiTao;
             if (Engine != null) Perf.OnFrame(Time.unscaledDeltaTime, state, Engine.Ctx);
+            // T-0038: thời gian cho shader nước, gió; ?view= giữ 0 ngay từ Update (trước mọi lần vẽ của khung).
+            bool frozen = View != null && View.Enabled && state == EngineState.DangChay;
+            Shader.SetGlobalFloat("_GsTime", frozen ? 0f : Time.timeSinceLevelLoad);
+            if (frozen) Shader.SetGlobalFloat("_GsWind", 0f);
             Engine?.Tick(Time.deltaTime);
+        }
+
+        void LateUpdate()
+        {
+            if (Engine != null && View != null && View.Enabled) View.Apply(Engine.State, Engine.Ctx); // sau PlayerSystem đặt camera
         }
 
         void OnApplicationFocus(bool focus)

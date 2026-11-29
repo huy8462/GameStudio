@@ -13,25 +13,7 @@ ShaderVariantCollection:
       variants:
       - keywords: 
         passType: 8
-      - keywords: INSTANCING_ON
-        passType: 8
-      - keywords: INSTANCING_ON _ALPHATEST_ON
-        passType: 8
-      - keywords: _ALPHATEST_ON
-        passType: 8
       - keywords: 
-        passType: 13
-      - keywords: INSTANCING_ON
-        passType: 13
-      - keywords: INSTANCING_ON _ALPHATEST_ON
-        passType: 13
-      - keywords: INSTANCING_ON _ALPHATEST_ON _MAIN_LIGHT_SHADOWS
-        passType: 13
-      - keywords: INSTANCING_ON _MAIN_LIGHT_SHADOWS
-        passType: 13
-      - keywords: _ALPHATEST_ON
-        passType: 13
-      - keywords: _ALPHATEST_ON _MAIN_LIGHT_SHADOWS
         passType: 13
       - keywords: _MAIN_LIGHT_SHADOWS
         passType: 13
@@ -55,4 +37,38 @@ ShaderVariantCollection:
       - keywords: 
         passType: 13
       - keywords: INSTANCING_ON
+        passType: 13
+  - first: {fileID: 4800000, guid: 76781e76ba0faa54892563b959f1d23a, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 13
+      - keywords: INSTANCING_ON
+        passType: 13
+  - first: {fileID: 4800000, guid: 97484825871f4e046bf8cafbe6b76bf8, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 8
+      - keywords: INSTANCING_ON
+        passType: 8
+      - keywords: INSTANCING_ON _ALPHATEST_ON
+        passType: 8
+      - keywords: _ALPHATEST_ON
+        passType: 8
+      - keywords: 
+        passType: 13
+      - keywords: INSTANCING_ON
+        passType: 13
+      - keywords: INSTANCING_ON _ALPHATEST_ON
+        passType: 13
+      - keywords: INSTANCING_ON _ALPHATEST_ON _MAIN_LIGHT_SHADOWS
+        passType: 13
+      - keywords: INSTANCING_ON _MAIN_LIGHT_SHADOWS
+        passType: 13
+      - keywords: _ALPHATEST_ON
+        passType: 13
+      - keywords: _ALPHATEST_ON _MAIN_LIGHT_SHADOWS
+        passType: 13
+      - keywords: _MAIN_LIGHT_SHADOWS
         passType: 13

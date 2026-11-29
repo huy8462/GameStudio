@@ -59,6 +59,8 @@ export interface PackGameInput {
   materialsDir?: string;
   /** Đầu ra bước audio (audio.json, audio/), T-0031. */
   audioDir?: string;
+  /** T-0037: phần chỉ runtime của world.json (DTO-RTM-02 RuntimeData: timeOfDay, atmosphere, postFx, weather). */
+  runtime?: Record<string, unknown>;
   /** Đầu ra bước trees (trees.json, trees/<id>/), T-0035. */
   treesDir?: string;
   /** hf/ của terrain.erode để lấy độ cao điểm spawn. */
@@ -275,6 +277,7 @@ export async function packGame(input: PackGameInput): Promise<PackGameResult> {
     fallbacks: { texture: 'jpg' },
     environment,
     audio: { ambience: audio.ambience },
+    runtime: input.runtime ?? {},
     vegetation: { trees: packTrees(input.treesDir, input.outDir, usedSpecies(input.zones.map((z) => z.vegDir))) },
     credits: [],
   };

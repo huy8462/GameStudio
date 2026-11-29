@@ -33,6 +33,7 @@ interface VegLayer {
   scale?: [number, number];
   seed: number;
   impostorDistance?: number;
+  grass?: { densityPerM2?: number; heightM?: number; colorJitter?: number };
 }
 
 export class StepDataError extends Error {
@@ -146,7 +147,8 @@ export function run(ctx: VegetationCtx): { metrics: Record<string, number>; warn
       file: `instances-${layer.id}.bin`,
       count: list.length,
       species,
-      impostorDistance: layer.impostorDistance ?? num(ctx.inputs.params['impostorDistance'], 60),
+      impostorDistance: layer.impostorDistance ?? num(ctx.inputs.params['impostorDistance'], 30),
+      ...(layer.grass ? { grass: layer.grass } : {}), // T-0036: cỏ sinh lúc chạy (PSC-WLD-10), chỉ chuyển tham số
       chunks: enc.chunks,
     });
   });

@@ -34,6 +34,14 @@ namespace GameStudio
         /// <summary>T-0035: vật liệu mẫu cây (URP Lit, instancing), impostor; cây đã nạp theo id.</summary>
         public Material TreeBarkMaterial, TreeLeafMaterial, ImpostorMaterial;
         public System.Collections.Generic.Dictionary<string, TreeModel> Trees;
+        /// <summary>T-0036: cường độ gió 0..1 (world.weather.wind; T-0037 đọc từ manifest.runtime).</summary>
+        public float Wind = 0.3f;
+        /// <summary>T-0036: vật liệu mẫu cỏ.</summary>
+        public Material GrassMaterial;
+        /// <summary>T-0037: vật liệu mẫu bầu trời thủ tục (Skybox/Procedural).</summary>
+        public Material SkyMaterial;
+        /// <summary>T-0038: camera do ?view= giữ (PlayerSystem không đặt camera).</summary>
+        public bool CameraOverride;
     }
 
     [System.Serializable]

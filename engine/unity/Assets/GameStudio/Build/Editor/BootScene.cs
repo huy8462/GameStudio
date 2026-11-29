@@ -48,10 +48,14 @@ namespace GameStudio.Build
             runner.splatMaterial = ShaderMaterial(SplatShaderPath, SplatMaterialPath);
             runner.waterMaterial = ShaderMaterial(WaterShaderPath, WaterMaterialPath); // T-0033
             // T-0035: cây vẽ instancing: vỏ (Lit), lá (Lit alpha clip, hai mặt), impostor.
-            runner.treeBarkMaterial = LitMaterial("Assets/GameStudio/Render/Materials/TreeBark.mat", false);
-            runner.treeLeafMaterial = LitMaterial("Assets/GameStudio/Render/Materials/TreeLeaf.mat", true);
+            runner.treeBarkMaterial = TreeMaterial("Assets/GameStudio/Render/Materials/TreeBark.mat", false);
+            runner.treeLeafMaterial = TreeMaterial("Assets/GameStudio/Render/Materials/TreeLeaf.mat", true);
             runner.impostorMaterial = ShaderMaterial("Assets/GameStudio/Render/Shaders/Impostor.shader", "Assets/GameStudio/Render/Materials/Impostor.mat");
             runner.impostorMaterial.enableInstancing = true;
+            runner.grassMaterial = ShaderMaterial("Assets/GameStudio/Render/Shaders/Grass.shader", "Assets/GameStudio/Render/Materials/Grass.mat"); // T-0036
+            runner.grassMaterial.enableInstancing = true;
+            EditorUtility.SetDirty(runner.grassMaterial);
+            runner.skyMaterial = SkyMaterial(); // T-0037
             EditorUtility.SetDirty(runner.impostorMaterial);
             runner.tierTable = AssetDatabase.LoadAssetAtPath<TextAsset>(TierTablePath);
             if (runner.tierTable == null) throw new FileNotFoundException("Thiếu " + TierTablePath);
@@ -76,25 +80,39 @@ namespace GameStudio.Build
             return m;
         }
 
-        /// <summary>T-0035: vật liệu URP Lit cho cây, bật GPU instancing; lá: alpha clip 0,5, hai mặt.</summary>
-        static Material LitMaterial(string path, bool alphaClip)
+        /// <summary>T-0035, T-0036: vật liệu cây (shader GameStudio/TreeWind, gió ở vertex), bật GPU instancing; lá: alpha clip
+        /// 0,5 (_ALPHATEST_ON chỉ giữ cho khớp bộ làm ấm; shader cắt theo _AlphaClip), rung lá.</summary>
+        static Material TreeMaterial(string path, bool leaf)
         {
+            var shader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/GameStudio/Render/Shaders/TreeWind.shader")
+                ?? throw new FileNotFoundException("Thiếu TreeWind.shader");
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (m == null)
             {
-                m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                m = new Material(shader);
                 AssetDatabase.CreateAsset(m, path);
             }
+            m.shader = shader;
             m.enableInstancing = true;
-            m.SetFloat("_Smoothness", 0.1f);
-            if (alphaClip)
+            m.SetFloat("_AlphaClip", leaf ? 1f : 0f);
+            m.SetFloat("_Leaf", leaf ? 1f : 0f);
+            m.SetFloat("_Cutoff", 0.5f);
+            if (leaf) m.EnableKeyword("_ALPHATEST_ON"); else m.DisableKeyword("_ALPHATEST_ON");
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        /// <summary>T-0037: bầu trời thủ tục Skybox/Procedural (theo RenderSettings.sun), nằm trong Render/Materials để có trong bản build.</summary>
+        static Material SkyMaterial()
+        {
+            const string path = "Assets/GameStudio/Render/Materials/Sky.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null)
             {
-                m.SetFloat("_AlphaClip", 1f);
-                m.SetFloat("_Cutoff", 0.5f);
-                m.SetFloat("_Cull", 0f);
-                m.EnableKeyword("_ALPHATEST_ON");
-                m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+                m = new Material(Shader.Find("Skybox/Procedural"));
+                AssetDatabase.CreateAsset(m, path);
             }
+            m.SetFloat("_SunDisk", 2f); // chất lượng cao
             EditorUtility.SetDirty(m);
             return m;
         }

@@ -1,6 +1,6 @@
 {
   "id": "vegetation",
-  "version": "1",
+  "version": "2",
   "description": "T-0035 (EP-WLD-07, MOD-WLD-10, PSC-WLD-10, DTO-WLD-04, DTO-WLD-09; FR-WLD-22, 23): rải cây theo lớp world.vegetation (mask forest/farm hoặc đa giác) bằng Poisson Bridson, lọc dốc, nước; instances-<lớp>.bin (GSIN) + vegetation.json theo chunk 64 m.",
   "deps": ["terrain.erode", "trees", "water"],
   "inputs": {

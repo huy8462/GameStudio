@@ -33,6 +33,8 @@ export interface BuildCommandOptions {
   stale?: boolean;
   /** --dry-run (với --stale): chỉ liệt kê, không chạy, không ghi báo cáo. */
   dryRun?: boolean;
+  /** T-0039: false khi build bản sao thử (engine upgrade) để không ghi phiên bản dữ liệu. */
+  recordVersion?: boolean;
 }
 
 export interface BuildCommandResult {
@@ -131,7 +133,7 @@ export async function runBuildCommand(o: BuildCommandOptions): Promise<BuildComm
   });
   // T-0032: build đủ (không lọc zone/bước) thành công → ghi phiên bản dữ liệu (FR-INT-19, FR-CLI-12 dataVersion).
   const dataVersion =
-    outcome.exit === EXIT.OK && o.zone === undefined && o.step === undefined
+    outcome.exit === EXIT.OK && o.zone === undefined && o.step === undefined && o.recordVersion !== false
       ? recordDataVersion(buildDir, data, new Date(o.clock.now()).toISOString()).n
       : undefined;
   return {

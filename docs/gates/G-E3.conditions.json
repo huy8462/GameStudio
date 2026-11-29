@@ -1,0 +1,10 @@
+[
+  { "id": "c1", "desc": "engine build game thử đủ bước E3 (water, trees, vegetation, packager v7) thoát 0; hai thư mục sạch cùng outputHash (TC-WLD-02)", "kind": "auto" },
+  { "id": "c2", "desc": "Gói player: lõi zone xuất phát ≤ 8 MB, player ≤ 10 MB Brotli (SRS-04 §6.3)", "kind": "auto" },
+  { "id": "c3", "desc": "pnpm test, lint, tsc, depcruise, format:check; Unity EditMode đạt", "kind": "auto" },
+  { "id": "c4", "desc": "Baseline visual regression đầu tiên của game thử: engine qa --visual --accept-baseline all có lý do; chạy lại khớp baseline (FR-QA-05, 09)", "kind": "auto" },
+  { "id": "c5", "desc": "engine upgrade: migrate lỗi giữ nguyên, --no-apply để ứng viên, áp thật giữ data.bak (FR-CLI-10)", "kind": "auto" },
+  { "id": "c6", "desc": "A56, tier Vừa, rừng 10.107 cây: draw call ≤ 120, tam giác ≤ 650k, fps ≥ 30 (AC-02-04, NFR-WLD-05)", "kind": "manual", "check": "a56" },
+  { "id": "c7", "desc": "A56: thấy nước, cây đung đưa, cỏ quanh người chơi, bầu trời và sương; không đi xuyên thân cây gần", "kind": "manual", "check": "a56" },
+  { "id": "m1", "desc": "Huy duyệt CR-07 (lệch tài liệu T-0033…T-0039) và các phần hoãn (FR-WLD-34 mây/mưa, FR-WLD-35 chỉnh màu, FR-WLD-40 credits)", "kind": "manual" }
+]

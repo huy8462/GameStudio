@@ -40,6 +40,8 @@ namespace GameStudio
         public string EnvShPath, EnvRawPath;
         /// <summary>T-0035: manifest.vegetation.trees (ngoài DTO-RTM-01, chờ CR).</summary>
         public List<TreeEntry> Trees = new List<TreeEntry>();
+        /// <summary>T-0037: manifest.runtime (timeOfDay, atmosphere, postFx, weather); null khi không có.</summary>
+        public Dictionary<string, object> Runtime;
 
         public ZoneEntry Zone(string id)
         {
@@ -103,6 +105,7 @@ namespace GameStudio
             AudioManifest.Read(o, m); // T-0031
             ReadEnvironment(o, m); // T-0030
             m.Trees = VegetationData.ReadTrees(o); // T-0035
+            m.Runtime = MiniJson.Obj(o.TryGetValue("runtime", out var rtv) ? rtv : null); // T-0037
             return m;
         }
 

@@ -15,7 +15,9 @@ Unity player dùng chung cho mọi game (CR-02, ADR-036; DDD-04 §2.1 MOD-RTM-01
 | `Render/Shaders/`, `Render/EnvironmentLighting.cs` | `TerrainSplat.shader` (trộn 4 lớp theo splat, T-0029); SH → ambientProbe, cubemap GGX → phản chiếu (T-0030) | MOD-WLD-13, MOD-AST-12 |
 | `Audio/` | `AudioSystem`, `AmbienceLoop` (âm nền M4A lặp theo `loopPoints`, T-0031) | ADR-037, MOD-AST-13 |
 | `World/Terrain/` | `HeightGrid`/`TerrainHeights` (heightAt, normalAt; `ctx.Terrain`), `TerrainColliderBuilder` (MeshCollider LOD1 theo ô 64 m) | MOD-WLD-13 |
-| `Perf/` | `PerfMonitor` (`?perf=1`), `Histogram`, `RenderStats` | MOD-RTM-13 |
+| `World/Water/`, `World/Vegetation/` | `WaterZone` (mặt nước, độ sâu chặn người chơi); `VegetationSystem` (instancing LOD0/LOD1/impostor, cull theo khối chunk, capsule thân cây), `GrassSystem` (cỏ theo ô 4 m quanh camera); shader `Water`, `TreeWind`, `Impostor`, `Grass` | MOD-WLD-14, 15 |
+| `Render/Atmosphere.cs` | `manifest.runtime`: mặt trời theo mốc, Skybox/Procedural, sương, URP Volume (tone mapping, bloom) | MOD-WLD-16 |
+| `Perf/` | `PerfMonitor` (`?perf=1`), `Histogram`, `RenderStats`, `ViewPose` (`?view=` cho visual regression, T-0038) | MOD-RTM-13, MOD-QA-02 |
 | `Bridge/`, `Plugins/WebGL/` | `GsBridge` + `gs-bridge.jslib`, `gs-device.jslib` | IF-RTM-01 |
 | `Shared/Json/` | `MiniJson` (đọc JSON có bảng theo khoá) | |
 | `Shared/Rng/` | `Pcg32` (PCG32 XSH-RR, `DeriveSeed`, `Fork`), khớp từng bit với `@gamestudio/rng` | MOD-GEN-01, 02 |
@@ -46,8 +48,8 @@ node engine/unity/dev/make-dev-data.mjs
 node engine/unity/dev/check-local.mjs
 ```
 
-Tham số trang: `?manifest=<url>`, `?navslice=<m>` (lát dựng NavMesh, T-0019), `?tier=thap|vua|cao|toi_da`, `?perf=1`, `?autoplay=1`, `?dev=1`, `?dpr=<trần>`, `?mode=play|preview|test`. Máy dev không có GPU nên fps cục bộ chỉ để biết chạy được; số thật đo trên A56. Đưa bản build lên máy chủ poc là gửi ra ngoài: hỏi Huy trước. Xuất bản: `dev/publish-poc.ps1 -Src <build> -Name gamestudio-<tên>` chép vào `C:\poc-gamestudio\<tên>`, Caddy phục vụ riêng (`dev/caddy-gamestudio.txt`), không chung thư mục `split` của chuaonline.
+Tham số trang: `?manifest=<url>`, `?navslice=<m>` (lát dựng NavMesh, T-0019), `?tier=thap|vua|cao|toi_da`, `?perf=1`, `?autoplay=1`, `?dev=1`, `?dpr=<trần>`, `?mode=play|preview|test`, `?view=x,y,z,yaw,pitch` (camera cố định, thời gian dừng; `engine qa --visual` dùng). Shader động đọc `_GsTime` (EngineRunner đặt), không dùng `_Time`. Máy dev không có GPU nên fps cục bộ chỉ để biết chạy được; số thật đo trên A56. Đưa bản build lên máy chủ poc là gửi ra ngoài: hỏi Huy trước. Xuất bản: `dev/publish-poc.ps1 -Src <build> -Name gamestudio-<tên>` chép vào `C:\poc-gamestudio\<tên>`, Caddy phục vụ riêng (`dev/caddy-gamestudio.txt`), không chung thư mục `split` của chuaonline.
 
 ## Chưa có (phiếu sau)
 
-Prefetch/giải phóng zone, phần `full`, lightmap; `TierMonitor`; tìm đường, crowd, kẹt của NPC (E6); UI Toolkit, SFX, lưu, tương tác; `EditorBridge` và `ApplyRuntimeData`; `window.__gsTest`; bầu trời từ HDRI, normal map lớp splat, âm nền đổi theo zone/mốc giờ; `Ngoi`/`Boi`, camera ngôi một, nút hành động trên màn hình. Dữ liệu thật: build game bằng `engine build` (bước `packager`, T-0026) rồi mở `?manifest=<đường dẫn>/manifest.json`.
+Prefetch/giải phóng zone, phần `full`, lightmap; `TierMonitor`; tìm đường, crowd, kẹt của NPC (E6); UI Toolkit, SFX, lưu, tương tác; `EditorBridge` và `ApplyRuntimeData`; `window.__gsTest`; đổi mốc giờ lúc chạy, mây, mưa, normal map lớp splat, âm nền đổi theo zone/mốc giờ; `Ngoi`/`Boi`, camera ngôi một, nút hành động trên màn hình. Dữ liệu thật: build game bằng `engine build` (bước `packager`, T-0026) rồi mở `?manifest=<đường dẫn>/manifest.json`.

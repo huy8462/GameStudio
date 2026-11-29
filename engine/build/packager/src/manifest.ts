@@ -38,6 +38,8 @@ export interface Manifest {
     hdri: { id: string; env: FileRef; envRaw: FileRef; sky: FileRef; sh: FileRef }[];
     materials: FileRef[];
   };
+  /** T-0037: DTO-RTM-01 runtimeData (phần world: timeOfDay, atmosphere, postFx, weather); AtmosphereSystem đọc. */
+  runtime: Record<string, unknown>;
   /** Ngoài DTO-RTM-01 (T-0035, chờ CR): loài cây (LOD0, LOD1, impostor); VegetationSystem đọc. */
   vegetation: { trees: TreeEntry[] };
   /** Ngoài DTO-RTM-01 (T-0031, chờ CR): âm nền theo zone (PSC-AST-11); Unity AudioSystem đọc. */
