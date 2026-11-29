@@ -35,3 +35,13 @@ export {
   type PackTierBudget,
   type PackZoneInput,
 } from './pack-game.js';
+export { diffPublish, objectsOf, type PublishChange } from './publish-diff.js';
+export {
+  latestPublish,
+  MAX_CHANGES,
+  publishGame,
+  type PublishInput,
+  type PublishJson,
+  readSnapshot,
+  SOURCE_SNAPSHOT,
+} from './publish.js';

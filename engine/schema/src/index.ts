@@ -35,3 +35,15 @@ export {
   type JsonPatchOp,
   type PatchResult,
 } from './patch.js';
+export {
+  DEFAULT_MIN,
+  diffPointers,
+  downstreamClosure,
+  impact,
+  type ImpactContext,
+  type ImpactResult,
+  type ImpactStep,
+  isPrefixOrEqual,
+  normalizePointer,
+  RUNTIME_ONLY_PATTERNS,
+} from './impact.js';

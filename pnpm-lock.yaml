@@ -253,6 +253,9 @@ importers:
       '@gamestudio/intake':
         specifier: workspace:*
         version: link:../intake
+      '@gamestudio/packager':
+        specifier: workspace:*
+        version: link:../build/packager
       '@gamestudio/rng':
         specifier: workspace:*
         version: link:../shared/rng

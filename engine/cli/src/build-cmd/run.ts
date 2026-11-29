@@ -2,6 +2,7 @@
 import { existsSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
+import { recordDataVersion } from '../data-version/versions.js';
 import { EXIT } from '../exit-codes.js';
 import { gameIdOf, loadGameData, type GameDataFiles } from '../orchestrator/game-data.js';
 import { buildGraph } from '../orchestrator/graph.js';
@@ -43,6 +44,8 @@ export interface BuildCommandResult {
   noSteps: boolean;
   /** Kế hoạch --stale (có khi stale; dryRun thì chỉ có kế hoạch). */
   stalePlan?: { items: StaleItem[]; estimateS: number };
+  /** Phiên bản dữ liệu sau build đủ thành công (T-0032). */
+  dataVersion?: number;
 }
 
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
@@ -126,5 +129,14 @@ export async function runBuildCommand(o: BuildCommandOptions): Promise<BuildComm
     ...(o.runners ? { runners: o.runners } : {}),
     ...(o.onProgress ? { onProgress: o.onProgress } : {}),
   });
-  return { ...finish(outcome, gameId), ...(stalePlan ? { stalePlan } : {}) };
+  // T-0032: build đủ (không lọc zone/bước) thành công → ghi phiên bản dữ liệu (FR-INT-19, FR-CLI-12 dataVersion).
+  const dataVersion =
+    outcome.exit === EXIT.OK && o.zone === undefined && o.step === undefined
+      ? recordDataVersion(buildDir, data, new Date(o.clock.now()).toISOString()).n
+      : undefined;
+  return {
+    ...finish(outcome, gameId),
+    ...(stalePlan ? { stalePlan } : {}),
+    ...(dataVersion !== undefined ? { dataVersion } : {}),
+  };
 }

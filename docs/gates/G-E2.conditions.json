@@ -7,6 +7,6 @@
   { "id": "c6", "desc": "A56: fps trung bình ≥ 30, ≤ 5 khung > 33 ms và 0 khung > 100 ms mỗi lần nạp zone (OIT-CHR-01, fpsTarget)", "kind": "manual", "check": "a56" },
   { "id": "c7", "desc": "A56: đi lại được một zone: đi, chạy, nhảy, leo dốc, trượt dốc > 45°, không lún đất, camera không xuyên địa hình (FR-CHR-01…09)", "kind": "manual", "check": "a56" },
   { "id": "c8", "desc": "A56: thấy vật liệu splat 4 lớp, ánh sáng môi trường HDRI, nghe âm nền lặp liền (FR-AST-14…18, ADR-037)", "kind": "manual", "check": "a56" },
-  { "id": "c9", "desc": "AC hoãn từ E1: AC-01-05 (đổi thời điểm → v2 + ảnh hưởng lighting) và AC-CR01-06 (xuất bản lần hai) — chưa làm (kế hoạch E2 hạng mục 11)", "kind": "auto" },
+  { "id": "c9", "desc": "AC hoãn từ E1: AC-CR01-06 xuất bản lần hai (T-0032); AC-01-05 đổi thời điểm → v2 + impact (phần lighting chờ bước lighting.bake E5)", "kind": "auto" },
   { "id": "m1", "desc": "Huy chấp nhận các lệch tài liệu ghi trong T-0023…T-0031 (gom thành change request) hoặc yêu cầu sửa", "kind": "manual" }
 ]
