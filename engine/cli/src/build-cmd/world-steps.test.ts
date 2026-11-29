@@ -77,6 +77,7 @@ describe(
       expect(r1.report.checks.map((c) => `${c.id}:${c.message ?? ''}`)).toEqual([
         'audio@-:ran',
         'materials@-:ran',
+        'trees@-:ran',
         'world.fetch@-:ran',
         'world.heightfield@-:ran',
         'terrain.erode@-:ran',
@@ -185,6 +186,7 @@ describe(
         'cached',
         'cached',
         'cached',
+        'cached',
         'ran',
         'ran',
         'ran',
@@ -224,6 +226,7 @@ describe(
       const w = JSON.parse(readFileSync(wp, 'utf8')) as Record<string, unknown>;
       writeFileSync(wp, JSON.stringify({ ...w, erosion: { iterations: 20, strength: 0.5 } }));
       expect((await build(a)).report.checks.map((c) => c.message)).toEqual([
+        'cached',
         'cached',
         'cached',
         'cached',

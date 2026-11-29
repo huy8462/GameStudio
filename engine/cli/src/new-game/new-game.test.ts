@@ -168,6 +168,7 @@ describe('engine new-game', { timeout: 240_000 }, () => {
     expect(b.report.checks.map((c) => c.id)).toEqual([
       'audio@-',
       'materials@-',
+      'trees@-',
       'world.fetch@-',
       'world.heightfield@-',
       'terrain.erode@-',

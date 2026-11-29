@@ -1,0 +1,73 @@
+{
+  "id": "trees",
+  "version": "1",
+  "description": "T-0034 (MOD-WLD-10, PSC-WLD-11, FR-WLD-21): sinh cây theo công thức (assets/recipes/tree-*.json, ghi đè/thêm vào bộ mặc định) bằng Blender 5.2 + Sapling Tree Gen: trees/<id>/{lod0.glb, lod1.glb, leaf.png, meta.json}. Cache theo nội dung công thức (inputHash).",
+  "deps": [],
+  "inputs": {
+    "dataPointers": [],
+    "files": ["assets/recipes/tree-*.json"],
+    "params": {
+      "recipes": [
+        {
+          "id": "tree-tan-rong",
+          "family": "tree",
+          "generatorVersion": "^1",
+          "seed": 11,
+          "params": {
+            "levels": 3,
+            "branches": [0, 40, 25, 8],
+            "length": [1, 0.45, 0.55, 0.4],
+            "baseSize": 0.35,
+            "shape": "7",
+            "ratio": 0.025,
+            "leaves": 28,
+            "leafScale": 0.35,
+            "leafShape": "rect",
+            "downAngle": [90, 60, 45, 45],
+            "heightM": 9,
+            "barkColor": [0.3, 0.23, 0.16],
+            "leafColor": [0.3, 0.5, 0.2],
+            "lod0Tris": 8000
+          },
+          "tags": ["cay", "tan-rong"]
+        },
+        {
+          "id": "tree-cao",
+          "family": "tree",
+          "generatorVersion": "^1",
+          "seed": 23,
+          "params": {
+            "levels": 2,
+            "branches": [0, 60, 20, 10],
+            "length": [1, 0.35, 0.5, 0.4],
+            "baseSize": 0.45,
+            "shape": "0",
+            "ratio": 0.02,
+            "leaves": 40,
+            "leafScale": 0.4,
+            "leafShape": "rect",
+            "downAngle": [90, 110, 45, 45],
+            "curve": [0, -20, 0, 0],
+            "heightM": 12,
+            "barkColor": [0.35, 0.28, 0.2],
+            "leafColor": [0.24, 0.42, 0.16],
+            "lod0Tris": 8000
+          },
+          "tags": ["cay", "cao"]
+        }
+      ]
+    }
+  },
+  "runner": "node",
+  "entry": "dist/index.js",
+  "perZone": false,
+  "outputs": [
+    "trees/<id>/lod0.glb",
+    "trees/<id>/lod1.glb",
+    "trees/<id>/leaf.png",
+    "trees/<id>/meta.json",
+    "trees.json"
+  ],
+  "tools": ["node", "blender"],
+  "timeoutS": 1800
+}
