@@ -1,0 +1,26 @@
+{
+  "name": "@gamestudio/step-vegetation",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Buoc build vegetation (EP-WLD-07, MOD-WLD-10, PSC-WLD-10, DTO-WLD-04): rai cay theo mask va luat (Poisson), instance nhi phan GSIN.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "step.json"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@gamestudio/rng": "workspace:*",
+    "@gamestudio/step-terrain-mesh": "workspace:*",
+    "@gamestudio/step-water": "workspace:*"
+  }
+}

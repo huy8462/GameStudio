@@ -38,6 +38,8 @@ namespace GameStudio
         public readonly List<AmbienceEntry> Ambience = new List<AmbienceEntry>();
         /// <summary>T-0030: manifest.environment.hdri[0].sh/envRaw (ngoài DTO-RTM-01, chờ CR); null khi không có.</summary>
         public string EnvShPath, EnvRawPath;
+        /// <summary>T-0035: manifest.vegetation.trees (ngoài DTO-RTM-01, chờ CR).</summary>
+        public List<TreeEntry> Trees = new List<TreeEntry>();
 
         public ZoneEntry Zone(string id)
         {
@@ -100,6 +102,7 @@ namespace GameStudio
             if (mods != null) foreach (var kv in mods) if (kv.Value is bool b && b) m.Modules.Add(kv.Key);
             AudioManifest.Read(o, m); // T-0031
             ReadEnvironment(o, m); // T-0030
+            m.Trees = VegetationData.ReadTrees(o); // T-0035
             return m;
         }
 

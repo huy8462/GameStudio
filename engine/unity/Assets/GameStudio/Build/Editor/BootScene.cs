@@ -47,6 +47,12 @@ namespace GameStudio.Build
             runner.terrainMaterial = TerrainMaterial();
             runner.splatMaterial = ShaderMaterial(SplatShaderPath, SplatMaterialPath);
             runner.waterMaterial = ShaderMaterial(WaterShaderPath, WaterMaterialPath); // T-0033
+            // T-0035: cây vẽ instancing: vỏ (Lit), lá (Lit alpha clip, hai mặt), impostor.
+            runner.treeBarkMaterial = LitMaterial("Assets/GameStudio/Render/Materials/TreeBark.mat", false);
+            runner.treeLeafMaterial = LitMaterial("Assets/GameStudio/Render/Materials/TreeLeaf.mat", true);
+            runner.impostorMaterial = ShaderMaterial("Assets/GameStudio/Render/Shaders/Impostor.shader", "Assets/GameStudio/Render/Materials/Impostor.mat");
+            runner.impostorMaterial.enableInstancing = true;
+            EditorUtility.SetDirty(runner.impostorMaterial);
             runner.tierTable = AssetDatabase.LoadAssetAtPath<TextAsset>(TierTablePath);
             if (runner.tierTable == null) throw new FileNotFoundException("Thiếu " + TierTablePath);
 
@@ -66,6 +72,29 @@ namespace GameStudio.Build
                 AssetDatabase.CreateAsset(m, materialPath);
             }
             m.shader = shader;
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        /// <summary>T-0035: vật liệu URP Lit cho cây, bật GPU instancing; lá: alpha clip 0,5, hai mặt.</summary>
+        static Material LitMaterial(string path, bool alphaClip)
+        {
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null)
+            {
+                m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(m, path);
+            }
+            m.enableInstancing = true;
+            m.SetFloat("_Smoothness", 0.1f);
+            if (alphaClip)
+            {
+                m.SetFloat("_AlphaClip", 1f);
+                m.SetFloat("_Cutoff", 0.5f);
+                m.SetFloat("_Cull", 0f);
+                m.EnableKeyword("_ALPHATEST_ON");
+                m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+            }
             EditorUtility.SetDirty(m);
             return m;
         }

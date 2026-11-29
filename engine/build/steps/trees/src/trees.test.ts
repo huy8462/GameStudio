@@ -62,7 +62,7 @@ describe.skipIf(!hasBlender)('run (Blender thật)', { timeout: 120_000 }, () =>
       return out;
     };
     const a = once();
-    for (const f of ['lod0.glb', 'lod1.glb', 'leaf.png', 'meta.json'])
+    for (const f of ['lod0.glb', 'lod1.glb', 'leaf.png', 'impostor.png', 'meta.json'])
       expect(existsSync(join(a, 'trees/tree-nho', f)), f).toBe(true);
     const meta = JSON.parse(readFileSync(join(a, 'trees/tree-nho/meta.json'), 'utf8')) as {
       lod0Tris: number;

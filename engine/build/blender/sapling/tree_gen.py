@@ -21,12 +21,13 @@ import bmesh  # type: ignore[import-not-found]
 import bpy  # type: ignore[import-not-found]
 
 SAPLING = "bl_ext.blender_org.sapling_tree_gen"
-OURS = {"heightM", "barkColor", "leafColor", "lod0Tris", "leafLod1Keep"}
+OURS = {"heightM", "barkColor", "leafColor", "lod0Tris", "leafLod1Keep", "impostor", "twigMinFrac"}
 FORBIDDEN = {"do_update", "seed", "showLeaves", "useArm", "armAnim", "leafAnim", "windAnim", "makeMesh", "presetName"}
 
 
-def leaf_texture(path: Path, seed: int, size: int = 128) -> None:
-    """Cụm lá (elip có gân) RGBA tất định theo seed; alpha 0 ngoài lá. Màu xám để vật liệu nhân màu lá."""
+def leaf_texture(path: Path, seed: int, color: list[float], size: int = 128) -> None:
+    """Cụm lá (elip có gân) RGBA tất định theo seed, đã nhân màu lá (exporter glTF không xuất nút nhân màu); alpha 0
+    ngoài lá."""
     rng = random.Random(seed)  # noqa: S311 (texture, không phải bảo mật)
     leaves = []
     for _ in range(7):
@@ -54,7 +55,7 @@ def leaf_texture(path: Path, seed: int, size: int = 128) -> None:
                     vein = 0.85 if abs(q) < 0.006 else 1.0
                     g = tone * vein * (0.85 + 0.15 * (1 - abs(p) / a))
                     i = (y * size + x) * 4
-                    px[i : i + 4] = [g, g, g, 1.0]
+                    px[i : i + 4] = [g * color[0], g * color[1], g * color[2], 1.0]
     img = bpy.data.images.new("leaf", size, size, alpha=True)
     img.pixels.foreach_set(px)
     img.filepath_raw = str(path)
@@ -84,6 +85,44 @@ def material(name: str, color: list[float], image: bpy.types.Image | None) -> bp
         m.node_tree.links.new(tex.outputs["Alpha"], rnd.inputs[0])
         m.node_tree.links.new(rnd.outputs["Value"], bsdf.inputs["Alpha"])
     return m
+
+
+def trunk_mesh(curves: bpy.types.Curves, min_frac: float) -> bpy.types.Mesh:
+    """Ống thân/cành tự dựng từ điểm điều khiển của Sapling (T-0035): số cạnh theo bán kính (7 thân, 4 cành, 3 nhánh),
+    bỏ nhánh có bán kính lớn nhất < min_frac · bán kính thân (lá che), để LOD0 vừa trần tam giác."""
+    pts = curves.points
+    rmax = max((p.radius for p in pts), default=0.0) or 1.0
+    verts: list[tuple[float, float, float]] = []
+    faces: list[tuple[int, ...]] = []
+    for cu in curves.curves:
+        idx = range(cu.first_point_index, cu.first_point_index + cu.points_length)
+        ps = [pts[i].position.copy() for i in idx]
+        rs = [pts[i].radius for i in idx]
+        if len(ps) < 2 or max(rs) < min_frac * rmax:
+            continue
+        sides = 7 if max(rs) >= 0.5 * rmax else 4 if max(rs) >= 0.15 * rmax else 3
+        tang0 = (ps[1] - ps[0]).normalized()
+        ref = tang0.orthogonal().normalized()
+        base = len(verts)
+        for k, (pc, r) in enumerate(zip(ps, rs, strict=True)):
+            tg = (ps[min(k + 1, len(ps) - 1)] - ps[max(k - 1, 0)]).normalized()
+            n = (ref - tg * ref.dot(tg)).normalized()  # vận chuyển song song gần đúng
+            ref = n
+            b = tg.cross(n)
+            rr = max(r, 1e-4)
+            for j in range(sides):
+                a = 2 * math.pi * j / sides
+                v = pc + (n * math.cos(a) + b * math.sin(a)) * rr
+                verts.append((v.x, v.y, v.z))
+        for k in range(len(ps) - 1):
+            for j in range(sides):
+                a0 = base + k * sides + j
+                a1 = base + k * sides + (j + 1) % sides
+                faces.append((a0, a1, a1 + sides, a0 + sides))
+    me = bpy.data.meshes.new("trunk")
+    me.from_pydata(verts, [], faces)
+    me.update()
+    return me
 
 
 def tris(obj: bpy.types.Object) -> int:
@@ -127,6 +166,64 @@ def export(path: Path, objs: list[bpy.types.Object]) -> None:
     )
 
 
+def bake_impostor(path: Path, objs: list[bpy.types.Object], views: int = 8, size: int = 256) -> dict[str, float]:
+    """T-0035: nướng impostor `views` hướng quanh trục đứng (Cycles CPU: EEVEE không chạy headless không GPU).
+
+    Camera trực giao nhìn ngang, khung vừa hộp bao; ảnh RGBA nền trong suốt, ghép thành atlas views × 1.
+    Hướng i nhìn từ góc phương vị i·360°/views quanh +Z (Blender), tức từ phía (sin a, −cos a) theo trục X, Y.
+    """
+    sc = bpy.context.scene
+    xs = [v.co.x for o in objs for v in o.data.vertices]
+    ys = [v.co.y for o in objs for v in o.data.vertices]
+    zs = [v.co.z for o in objs for v in o.data.vertices]
+    rad = max(*(abs(x) for x in xs), *(abs(y) for y in ys), 0.1)
+    top = max(zs)
+    span = max(2 * rad, top) * 1.04
+    cam = bpy.data.objects.new("imp-cam", bpy.data.cameras.new("imp-cam"))
+    cam.data.type = "ORTHO"
+    cam.data.ortho_scale = span
+    sc.collection.objects.link(cam)
+    sun = bpy.data.objects.new("imp-sun", bpy.data.lights.new("imp-sun", "SUN"))
+    sun.data.energy = 3.0
+    sun.rotation_euler = (math.radians(40), 0, math.radians(30))
+    sc.collection.objects.link(sun)
+    sc.world = bpy.data.worlds.new("imp-world")
+    sc.world.color = (0.55, 0.6, 0.65)
+    sc.camera = cam
+    sc.render.engine = "CYCLES"
+    sc.cycles.device = "CPU"
+    sc.cycles.samples = 16
+    sc.cycles.use_denoising = False
+    sc.cycles.seed = 0
+    sc.render.film_transparent = True
+    sc.render.resolution_x = sc.render.resolution_y = size
+    sc.render.image_settings.file_format = "PNG"
+    sc.render.image_settings.color_mode = "RGBA"
+    atlas = [0.0] * (views * size * size * 4)
+    tmp = path.parent / "imp-view.png"
+    for i in range(views):
+        a = 2 * math.pi * i / views
+        d = span * 2
+        cam.location = (math.sin(a) * d, -math.cos(a) * d, span / 2)
+        cam.rotation_euler = (math.radians(90), 0, a)
+        sc.render.filepath = str(tmp)
+        bpy.ops.render.render(write_still=True)
+        img = bpy.data.images.load(str(tmp), check_existing=False)
+        px = list(img.pixels)
+        bpy.data.images.remove(img)
+        for y in range(size):
+            row = px[y * size * 4 : (y + 1) * size * 4]
+            o = (y * views * size + i * size) * 4
+            atlas[o : o + size * 4] = row
+    tmp.unlink(missing_ok=True)
+    out = bpy.data.images.new("impostor", views * size, size, alpha=True)
+    out.pixels.foreach_set(atlas)
+    out.filepath_raw = str(path)
+    out.file_format = "PNG"
+    out.save()
+    return {"views": views, "sizePx": size, "spanM": round(span, 3), "pivotY": round(span / 2, 3)}
+
+
 def main() -> int:  # noqa: PLR0915 (một luồng sinh cây)
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     ap = argparse.ArgumentParser()
@@ -146,13 +243,14 @@ def main() -> int:  # noqa: PLR0915 (một luồng sinh cây)
     sap = {k: (tuple(v) if isinstance(v, list) else v) for k, v in params.items() if k in known and k not in FORBIDDEN}
     unknown = sorted(k for k in params if k not in known and k not in OURS)
     if unknown:
-        print("GSTREE " + json.dumps({"ok": False, "error": f"tham số Sapling lạ: {unknown}"}), flush=True)
+        err = {"ok": False, "error": f"tham số Sapling lạ: {unknown}"}
+        print("GSTREE " + json.dumps(err), flush=True)
         return 4
     bpy.ops.curve.tree_add(do_update=True, seed=a.seed % 2147483647, showLeaves=True, bevel=True, **sap)
 
-    dg = bpy.context.evaluated_depsgraph_get()
-    src = bpy.data.objects["tree"]
-    trunk = bpy.data.objects.new("trunk", bpy.data.meshes.new_from_object(src.evaluated_get(dg)))
+    trunk = bpy.data.objects.new(
+        "trunk", trunk_mesh(bpy.data.objects["tree_curves"].data, float(params.get("twigMinFrac", 0.12)))
+    )
     bpy.context.scene.collection.objects.link(trunk)
     leaves = bpy.data.objects["leaves"]
     leaves.parent = None
@@ -169,10 +267,11 @@ def main() -> int:  # noqa: PLR0915 (một luồng sinh cây)
             bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
 
     leaf_png = out / "leaf.png"
-    leaf_texture(leaf_png, a.seed)
+    leaf_color = params.get("leafColor", [0.30, 0.48, 0.18])
+    leaf_texture(leaf_png, a.seed, leaf_color)
     img = bpy.data.images.load(str(leaf_png))
     trunk.data.materials.append(material("bark", params.get("barkColor", [0.32, 0.24, 0.17]), None))
-    leaves.data.materials.append(material("leaf", params.get("leafColor", [0.30, 0.48, 0.18]), img))
+    leaves.data.materials.append(material("leaf", [1.0, 1.0, 1.0], img))
 
     cap = int(params.get("lod0Tris", 8000))
     if tris(leaves) > cap * 0.6:  # lá chiếm tối đa 60 % trần LOD0 (CFG-AST-02 cây 8k)
@@ -182,6 +281,7 @@ def main() -> int:  # noqa: PLR0915 (một luồng sinh cây)
     if tris(trunk) > budget:
         decimate(trunk, budget / tris(trunk))
     export(out / "lod0.glb", [trunk, leaves])
+    impostor = bake_impostor(out / "impostor.png", [trunk, leaves]) if params.get("impostor", True) else None
     lod0 = {"trunk": tris(trunk), "leaves": tris(leaves)}
 
     decimate(trunk, 0.4)
@@ -199,7 +299,13 @@ def main() -> int:  # noqa: PLR0915 (một luồng sinh cây)
         "lod0Tris": lod0["trunk"] + lod0["leaves"],
         "lod1Tris": lod1["trunk"] + lod1["leaves"],
         "leafTris": lod0["leaves"],
-        "files": {"lod0": "lod0.glb", "lod1": "lod1.glb", "leaf": "leaf.png"},
+        "files": {
+            "lod0": "lod0.glb",
+            "lod1": "lod1.glb",
+            "leaf": "leaf.png",
+            **({"impostor": "impostor.png"} if impostor else {}),
+        },
+        **({"impostor": impostor} if impostor else {}),
     }
     (out / "meta.json").write_text(
         json.dumps(meta, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"

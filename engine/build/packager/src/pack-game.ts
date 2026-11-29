@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { type BudgetCheck, type CheckResult, evaluate } from '@gamestudio/schema';
 
 import { packAudio } from './audio.js';
+import { packTrees, usedSpecies, vegetationFiles } from './vegetation.js';
 import { withDefaultScene } from './glb.js';
 import { put, spawnHeight } from './io.js';
 import {
@@ -43,6 +44,8 @@ export interface PackZoneInput {
   navDir?: string;
   /** Đầu ra water (T-0033: water/water.glb, depth.r8, water.json). */
   waterDir?: string;
+  /** Đầu ra vegetation (T-0035: vegetation/vegetation.json, instances-*.bin). */
+  vegDir?: string;
 }
 
 export interface PackGameInput {
@@ -56,6 +59,8 @@ export interface PackGameInput {
   materialsDir?: string;
   /** Đầu ra bước audio (audio.json, audio/), T-0031. */
   audioDir?: string;
+  /** Đầu ra bước trees (trees.json, trees/<id>/), T-0035. */
+  treesDir?: string;
   /** hf/ của terrain.erode để lấy độ cao điểm spawn. */
   heightDir?: string;
   dataHash: string;
@@ -158,6 +163,7 @@ function zoneFiles(input: PackGameInput, z: PackZoneInput): { core: FileRef[]; f
     [z.waterDir, 'water/water.glb'],
     [z.waterDir, 'water/depth.r8'],
     [z.waterDir, 'water/water.json'],
+    ...vegetationFiles(z.vegDir).map((rel): [string | undefined, string] => [z.vegDir, rel]),
   ];
   for (const [dir, rel] of extra) {
     if (dir && existsSync(join(dir, rel)))
@@ -269,6 +275,7 @@ export async function packGame(input: PackGameInput): Promise<PackGameResult> {
     fallbacks: { texture: 'jpg' },
     environment,
     audio: { ambience: audio.ambience },
+    vegetation: { trees: packTrees(input.treesDir, input.outDir, usedSpecies(input.zones.map((z) => z.vegDir))) },
     credits: [],
   };
   writeManifest(input.outDir, manifest);

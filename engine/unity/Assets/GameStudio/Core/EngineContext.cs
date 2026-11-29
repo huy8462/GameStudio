@@ -31,6 +31,9 @@ namespace GameStudio
         public Material WaterMaterial;
         public TerrainHeights Water;
         public float WaterDeepM = 1.2f;
+        /// <summary>T-0035: vật liệu mẫu cây (URP Lit, instancing), impostor; cây đã nạp theo id.</summary>
+        public Material TreeBarkMaterial, TreeLeafMaterial, ImpostorMaterial;
+        public System.Collections.Generic.Dictionary<string, TreeModel> Trees;
     }
 
     [System.Serializable]

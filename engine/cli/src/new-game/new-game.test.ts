@@ -176,6 +176,7 @@ describe('engine new-game', { timeout: 240_000 }, () => {
       'navmesh@z1',
       'terrain.splat@z1',
       'water@z1',
+      'vegetation@z1',
       'packager@-',
     ]);
   });

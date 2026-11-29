@@ -43,6 +43,8 @@ namespace GameStudio
         public Texture2D Texture(string path) => textures.TryGetValue(path, out var t) ? t : null;
         /// <summary>Tệp .json của phần core (vd. nav/sources.json, T-0019); null nếu không có.</summary>
         public string Text(string path) => texts.TryGetValue(path, out var t) ? t : null;
+        /// <summary>Tệp nhị phân của phần core (.bin instance cây, T-0035); null nếu không có.</summary>
+        public byte[] Binary(string path) => binaries.TryGetValue(path, out var b) ? b : null;
 
         /// <summary>Nạp parts[tier].core của zone; xong thì CoreSanSang và phát OnZoneLoaded. Lỗi → ném, zone về ChuaNap.</summary>
         public async Task LoadStart(string zoneId)
@@ -248,7 +250,7 @@ namespace GameStudio
                 texts[f.Path] = req.downloadHandler.text;
                 return true;
             }
-            if (f.Path.EndsWith(".r32", StringComparison.OrdinalIgnoreCase) || f.Path.EndsWith(".r8", StringComparison.OrdinalIgnoreCase))
+            if (f.Path.EndsWith(".r32", StringComparison.OrdinalIgnoreCase) || f.Path.EndsWith(".r8", StringComparison.OrdinalIgnoreCase) || f.Path.EndsWith(".bin", StringComparison.OrdinalIgnoreCase))
             {
                 using var req = UnityEngine.Networking.UnityWebRequest.Get(url);
                 await req.SendWebRequest();

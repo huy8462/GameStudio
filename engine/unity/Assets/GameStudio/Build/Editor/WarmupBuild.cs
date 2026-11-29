@@ -45,8 +45,13 @@ namespace GameStudio.Build
                 {
                     var local = m.shaderKeywords;
                     foreach (var g in GlobalSets(tier))
+                    {
                         TryAdd(svc, m.shader, PassType.ScriptableRenderPipeline, Concat(local, g));
+                        // T-0035: vật liệu vẽ bằng Graphics.RenderMeshInstanced (cây, impostor) dùng biến thể INSTANCING_ON.
+                        if (m.enableInstancing) TryAdd(svc, m.shader, PassType.ScriptableRenderPipeline, Concat(Concat(local, g), new[] { "INSTANCING_ON" }));
+                    }
                     if (shadows) TryAdd(svc, m.shader, PassType.ShadowCaster, local);
+                    if (shadows && m.enableInstancing) TryAdd(svc, m.shader, PassType.ShadowCaster, Concat(local, new[] { "INSTANCING_ON" }));
                 }
                 if (svc.variantCount == 0) throw new InvalidOperationException($"GS_BUILD warmup: tập biến thể rỗng cho tier {tier}");
                 string path = $"{OutDir}/{ShaderWarmup.ResourceName(tier)}.shadervariants";

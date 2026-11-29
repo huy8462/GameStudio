@@ -14,6 +14,7 @@ namespace GameStudio
         public Material terrainMaterial;
         public Material splatMaterial; // T-0029
         public Material waterMaterial; // T-0033
+        public Material treeBarkMaterial, treeLeafMaterial, impostorMaterial; // T-0035
 
         public Engine Engine { get; private set; }
         public PerfMonitor Perf { get; private set; }

@@ -58,6 +58,7 @@ export function run(ctx: TreesCtx): { metrics: Record<string, number>; warnings:
     lod0Tris: number;
     lod1Tris: number;
     tags: string[];
+    impostor?: Record<string, number>;
   }[] = [];
   const warnings: string[] = [];
   recipes.forEach((r, i) => {
@@ -105,6 +106,7 @@ export function run(ctx: TreesCtx): { metrics: Record<string, number>; warnings:
       lod0Tris: t('lod0Tris'),
       lod1Tris: t('lod1Tris'),
       tags: r.tags ?? [],
+      ...(res['impostor'] ? { impostor: res['impostor'] as Record<string, number> } : {}),
     });
   });
   writeFileSync(join(ctx.outDir, 'trees.json'), `${JSON.stringify({ schema: 'trees/1', trees: index }, null, 2)}\n`);

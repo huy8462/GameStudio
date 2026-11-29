@@ -2,6 +2,8 @@
 // Kiểu manifest cho Unity player (engine/unity Loader/Manifest.cs đọc) và các phép tính thuần: bounds, spawn, module.
 import { createHash } from 'node:crypto';
 
+import type { TreeEntry } from './vegetation.js';
+
 export type TierKey = 'thap' | 'vua' | 'cao' | 'toi_da';
 export const TIER_ORDER: readonly TierKey[] = ['thap', 'vua', 'cao', 'toi_da'];
 
@@ -36,6 +38,8 @@ export interface Manifest {
     hdri: { id: string; env: FileRef; envRaw: FileRef; sky: FileRef; sh: FileRef }[];
     materials: FileRef[];
   };
+  /** Ngoài DTO-RTM-01 (T-0035, chờ CR): loài cây (LOD0, LOD1, impostor); VegetationSystem đọc. */
+  vegetation: { trees: TreeEntry[] };
   /** Ngoài DTO-RTM-01 (T-0031, chờ CR): âm nền theo zone (PSC-AST-11); Unity AudioSystem đọc. */
   audio: {
     ambience: {

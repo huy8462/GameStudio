@@ -254,6 +254,18 @@ importers:
         specifier: workspace:*
         version: link:../../../shared/rng
 
+  engine/build/steps/vegetation:
+    dependencies:
+      '@gamestudio/rng':
+        specifier: workspace:*
+        version: link:../../../shared/rng
+      '@gamestudio/step-terrain-mesh':
+        specifier: workspace:*
+        version: link:../terrain-mesh
+      '@gamestudio/step-water':
+        specifier: workspace:*
+        version: link:../water
+
   engine/build/steps/water:
     dependencies:
       '@gamestudio/step-terrain-mesh':

@@ -115,6 +115,7 @@ Bốn thư mục Blender 5.2.4, ktx, ffmpeg, gitleaks đã được thêm vào *
 
 - **T-0033** (xong 29/11/2026, `docs/tickets/T-0033.md`): bước `water` (mặt nước theo ô ở level, `depth.r8` trên lưới collider LOD1, `water.json`), packager v5 đưa vào core; shader `GameStudio/Water` (màu theo độ sâu, sóng, Vừa+: phản chiếu trời + bọt bờ); người chơi dừng ở mép nước sâu > 1,2 m. EditMode 79/79.
 - **T-0034** (xong 29/11/2026): `engine/build/blender/sapling/tree_gen.py` (Blender headless + Sapling: thân + thẻ lá alpha, LOD0 ≤ 8k, LOD1) và bước `trees` (công thức mặc định + `assets/recipes/tree-*.json`), tất định. Blender headless: EEVEE lỗi, Cycles CPU chạy được.
+- **T-0035** (xong 29/11/2026): impostor 8 hướng (Cycles CPU) + ống thân tự dựng trong `tree_gen.py`; bước `vegetation` (Poisson, GSIN theo chunk); packager v6 (`manifest.vegetation.trees`); player `World/Vegetation` vẽ instancing LOD0 < 12 m, LOD1 < 30 m, impostor xa. Game thử 10.107 cây, chờ đo A56 (AC-02-04).
 
 ### 6.1 E0 (đã qua G-E0 ngày 24/11/2026)
 Điều kiện qua G-E0 (SRS-00 §4.3; BRD-00 §9): ADR-001…015 đã viết; `engine doctor` đạt; scaffold gốc chạy trên A56 và baseline ghi vào `budgets.json`; hook, template, `project.yaml`, `CLAUDE.md` sẵn sàng. Phạm vi FR: SRS-09 toàn bộ FR-DEV trừ 06, 25; SRS-04 FR-RTM-12, 13, FR-QA-07.

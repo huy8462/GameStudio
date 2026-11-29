@@ -24,6 +24,9 @@ namespace GameStudio
                 TerrainMaterial = host.terrainMaterial,
                 TerrainSplatMaterial = host.splatMaterial,
                 WaterMaterial = host.waterMaterial,
+                TreeBarkMaterial = host.treeBarkMaterial,
+                TreeLeafMaterial = host.treeLeafMaterial,
+                ImpostorMaterial = host.impostorMaterial,
             };
             var engine = new Engine(ctx);
             host.Attach(engine);
@@ -44,6 +47,7 @@ namespace GameStudio
                 engine.Register(new InputSystemGs());
                 engine.Register(new PlayerSystem());
                 engine.Register(new NavSystem()); // T-0019: NavMesh theo ô lúc nạp zone
+                engine.Register(new VegetationSystem()); // T-0035
                 engine.Register(new RenderSystem());
                 engine.Register(new AudioSystem(opt.manifestUrl, engine)); // T-0031: âm nền zone xuất phát (M4A, loopPoints)
                 foreach (var m in manifest.Modules) engine.EnableModule(m);
@@ -54,6 +58,12 @@ namespace GameStudio
                 ctx.Zones = zones;
                 await zones.LoadStart(manifest.StartZone);
                 await EnvironmentLighting.Load(opt.manifestUrl, manifest, ctx.Log); // T-0030: SH + cubemap phản chiếu
+                var hidden = new GameObject("trees-src"); // T-0035: cảnh glTF của cây chỉ để lấy mesh, không vẽ
+                hidden.transform.SetParent(host.transform, false);
+                hidden.SetActive(false);
+                GsBridge.Progress("trees", 0, 1);
+                ctx.Trees = await TreeAssets.LoadAll(opt.manifestUrl, manifest, ctx, hidden.transform);
+                GsBridge.Progress("trees", 1, 1);
 
                 // T-0021 (PSC-RTM-01): làm ấm shader của tier đã chọn, xong mới MarkReady (trang mới hiện nút "Chơi").
                 GsBridge.Progress("warmup", 0, 1);

@@ -85,6 +85,7 @@ describe(
         'navmesh@z1:ran',
         'terrain.splat@z1:ran',
         'water@z1:ran',
+        'vegetation@z1:ran',
         'packager@-:ran',
       ]);
       const splat = r1.outcome.steps.find((s) => s.step === 'terrain.splat')?.outDir ?? '';
@@ -194,6 +195,7 @@ describe(
         'ran',
         'ran',
         'ran',
+        'ran',
       ]);
       const ant = await build(game({ procedural: { preset: 'ant', maxHeight: 40, roughness: 0.5, features: [] } }));
       expect(ant.exit).toBe(EXIT.ENVIRONMENT);
@@ -231,6 +233,7 @@ describe(
         'cached',
         'cached',
         'cached',
+        'ran',
         'ran',
         'ran',
         'ran',

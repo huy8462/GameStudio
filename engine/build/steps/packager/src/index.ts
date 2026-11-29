@@ -53,6 +53,7 @@ export async function run(ctx: PackagerCtx): Promise<{
   const splat = zoneDirs(ctx.upstream, 'terrain.splat', ids);
   const nav = zoneDirs(ctx.upstream, 'navmesh', ids);
   const water = zoneDirs(ctx.upstream, 'water', ids);
+  const veg = zoneDirs(ctx.upstream, 'vegetation', ids);
   const zones: PackZoneInput[] = ids.map((id) => {
     const meshDir = mesh.get(id);
     if (!meshDir) throw new StepDataError(`packager: thiếu terrain.mesh của zone '${id}'`);
@@ -63,6 +64,8 @@ export async function run(ctx: PackagerCtx): Promise<{
     if (n) z.navDir = n;
     const w = water.get(id);
     if (w) z.waterDir = w;
+    const v = veg.get(id);
+    if (v) z.vegDir = v;
     return z;
   });
   const erode = ctx.upstream['terrain.erode'];
@@ -77,6 +80,7 @@ export async function run(ctx: PackagerCtx): Promise<{
     zones,
     ...(mats ? { materialsDir: mats.outDir } : {}),
     ...(audio ? { audioDir: audio.outDir } : {}),
+    ...(ctx.upstream['trees'] ? { treesDir: ctx.upstream['trees'].outDir } : {}),
     ...(erode ? { heightDir: join(erode.outDir, 'hf') } : {}),
     dataHash: `sha256:${jsonHash(d)}`,
     outDir: ctx.outDir,
