@@ -21,10 +21,11 @@ risks:
   - "Lỗi WebGL headless 'texture format và sampler type' có từ T-0022, chưa rõ nguồn (không thấy trên A56)."
   - "Nhiều lệch tài liệu tích luỹ (manifest.environment, manifest.audio, LOD1 lõi, tên module) cần một change request gom."
 proposal: "Đề xuất QUA G-E2: mọi điều kiện tự kiểm và đo A56 đạt (lần đầu 11,8 s / 20, đã cache 4,9 s / 10, ~60 fps). Cần Huy xác nhận m1 (lệch tài liệu T-0023…T-0032 gom thành CR; AC-01-05 phần lighting kiểm lại ở E5) và việc đo bằng Samsung Internet. Sau đó bắt đầu E3 (water, vegetation, fx)."
-status: cho_xac_nhan
+huyConfirm: { by: Huy, at: 2026-11-29T14:12, note: "Đồng ý qua G-E2: chấp nhận đo bằng Samsung Internet, AC-01-05 phần lighting kiểm lại ở E5, lệch tài liệu T-0023…T-0032 gom thành change request" }
+status: da_qua
 ---
 
-# Báo cáo cổng G-E2 (chờ Huy xác nhận)
+# Báo cáo cổng G-E2 (đã qua 29/11/2026)
 
 Đích (SRS-00 §4.3): đi lại được một zone trên A56 trong ngân sách; cộng hai AC hoãn từ E1.
 
