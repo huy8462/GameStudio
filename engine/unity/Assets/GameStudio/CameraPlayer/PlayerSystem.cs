@@ -44,6 +44,8 @@ namespace GameStudio
             if (!float.IsNaN(g)) p.y = g + 0.05f;
             else if (Physics.Raycast(new Vector3(p.x, p.y + 2000f, p.z), Vector3.down, out var hit, 5000f)) p.y = hit.point.y + 0.05f;
             controller.Terrain = ctx.Terrain; // tạo khi zone nạp (sau Init)
+            controller.Water = ctx.Water; // T-0033
+            controller.DeepM = ctx.WaterDeepM;
             controller.Teleport(p, ctx.Manifest.SpawnYaw);
             controller.Enable(true);
             placed = true;

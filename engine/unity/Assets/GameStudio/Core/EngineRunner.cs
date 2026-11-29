@@ -13,6 +13,7 @@ namespace GameStudio
         public RenderPipelineAsset[] urpByTier = new RenderPipelineAsset[0];
         public Material terrainMaterial;
         public Material splatMaterial; // T-0029
+        public Material waterMaterial; // T-0033
 
         public Engine Engine { get; private set; }
         public PerfMonitor Perf { get; private set; }

@@ -10,6 +10,10 @@ import { chunkMesh } from './grid-mesh.js';
 import { readHf, sampleH, type Hf } from './heightfield.js';
 
 /** Phần StepCtx (DTO-CLI-01) bước này dùng; không import @gamestudio/cli để bước độc lập với CLI. */
+// T-0033: bước water dùng lại lưới chunk và heightfield (không đổi thuật toán terrain.mesh).
+export { chunksForZone, type Chunk } from './chunker.js';
+export { type Hf, hfExtent, readHf, sampleH } from './heightfield.js';
+
 export interface TerrainMeshCtx {
   zone: string | null;
   inputs: { data: Record<string, unknown>; params: Record<string, unknown> };

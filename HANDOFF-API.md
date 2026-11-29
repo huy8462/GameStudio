@@ -113,6 +113,8 @@ Bốn thư mục Blender 5.2.4, ktx, ffmpeg, gitleaks đã được thêm vào *
 
 **E3 đề xuất (SRS-00 §4.3: nước, thực vật, hiệu ứng; đích G-E3 baseline visual regression, AC-02-04 10.000 cây):** T-0033 nước (bước `water`, shader theo tier, độ sâu chặn người chơi; FR-WLD-17…19); T-0034 cây bằng Blender Sapling theo công thức (FR-WLD-21); T-0035 rải thực vật + instancing + impostor + bán kính cỏ (FR-WLD-22, 23, AC-02-04); T-0036 gió (FR-WLD-24); T-0037 bầu trời theo mốc, sương, hậu kỳ URP Volume, ghi nguồn CC0 (FR-WLD-33…35, 40); T-0038 visual regression qua player + accept-baseline (FR-QA-05, 09); T-0039 `engine upgrade` (FR-CLI-10); áp CR-06.
 
+- **T-0033** (xong 29/11/2026, `docs/tickets/T-0033.md`): bước `water` (mặt nước theo ô ở level, `depth.r8` trên lưới collider LOD1, `water.json`), packager v5 đưa vào core; shader `GameStudio/Water` (màu theo độ sâu, sóng, Vừa+: phản chiếu trời + bọt bờ); người chơi dừng ở mép nước sâu > 1,2 m. EditMode 79/79.
+
 ### 6.1 E0 (đã qua G-E0 ngày 24/11/2026)
 Điều kiện qua G-E0 (SRS-00 §4.3; BRD-00 §9): ADR-001…015 đã viết; `engine doctor` đạt; scaffold gốc chạy trên A56 và baseline ghi vào `budgets.json`; hook, template, `project.yaml`, `CLAUDE.md` sẵn sàng. Phạm vi FR: SRS-09 toàn bộ FR-DEV trừ 06, 25; SRS-04 FR-RTM-12, 13, FR-QA-07.
 

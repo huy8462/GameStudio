@@ -41,6 +41,8 @@ export interface PackZoneInput {
   splatDir?: string;
   /** Đầu ra navmesh (nav/sources.json). */
   navDir?: string;
+  /** Đầu ra water (T-0033: water/water.glb, depth.r8, water.json). */
+  waterDir?: string;
 }
 
 export interface PackGameInput {
@@ -153,6 +155,9 @@ function zoneFiles(input: PackGameInput, z: PackZoneInput): { core: FileRef[]; f
     [z.meshDir, 'collider/height-lod1.meta.json'],
     [z.navDir, 'nav/sources.json'],
     [z.splatDir, 'layers.json'],
+    [z.waterDir, 'water/water.glb'],
+    [z.waterDir, 'water/depth.r8'],
+    [z.waterDir, 'water/water.json'],
   ];
   for (const [dir, rel] of extra) {
     if (dir && existsSync(join(dir, rel)))

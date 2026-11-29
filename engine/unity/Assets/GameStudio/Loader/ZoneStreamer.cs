@@ -83,6 +83,7 @@ namespace GameStudio
 
             // T-0029: vật liệu splat 4 lớp; dữ liệu thiếu splat/vật liệu thì dùng lớp nền như T-0028.
             if (!ApplySplat(zoneId, zone.Bounds, files, go.transform)) ApplyBaseLayer(files);
+            ApplyWater(zoneId, files, go.transform); // T-0033: sau splat để vật liệu nước đè lên lưới nước
             if (!BuildTerrainCollider(zoneId, files, go.transform))
             {
                 // Dữ liệu không có collider LOD1: collider từ lưới hiển thị (như POC, T-0022).
@@ -146,7 +147,7 @@ namespace GameStudio
             foreach (var mf in zoneRoot.GetComponentsInChildren<MeshFilter>())
             {
                 var mesh = mf.sharedMesh;
-                if (mesh == null || !mesh.isReadable) continue;
+                if (mesh == null || !mesh.isReadable || PathOf(mf.transform).Contains("/water/")) continue; // T-0033: bỏ mặt nước
                 var v = mesh.vertices;
                 int stride = Mathf.Max(1, v.Length / 64);
                 for (int i = 0; i < v.Length; i += stride)
@@ -159,6 +160,38 @@ namespace GameStudio
                 }
             }
             return worst;
+        }
+
+        /// <summary>T-0033: water/water.json + depth.r8 → ctx.Water (độ sâu cho người chơi), vật liệu nước cho lưới …/water/.</summary>
+        void ApplyWater(string zoneId, FileRef[] files, Transform zoneRoot)
+        {
+            for (int i = 0; i < files.Length; i++)
+            {
+                var p = files[i].Path;
+                if (!p.EndsWith("water/water.json", StringComparison.Ordinal) || !texts.TryGetValue(p, out var json)) continue;
+                var depthPath = p.Substring(0, p.Length - "water.json".Length) + "depth.r8";
+                if (!binaries.TryGetValue(depthPath, out var r8)) return;
+                var ctx = engine.Ctx;
+                var wz = WaterZone.Parse(json, r8);
+                (ctx.Water ?? (ctx.Water = new TerrainHeights())).Set(zoneId, wz.Depth);
+                ctx.WaterDeepM = wz.DeepM;
+                if (ctx.WaterMaterial != null && wz.Bodies > 0)
+                {
+                    var m = wz.MakeMaterial(ctx.WaterMaterial, r8, ctx.Tier);
+                    foreach (var r in zoneRoot.GetComponentsInChildren<MeshRenderer>())
+                        if (PathOf(r.transform).Contains("/water/")) r.sharedMaterial = m;
+                }
+                binaries.Remove(depthPath);
+                ctx.Log.Info($"zone {zoneId}: nước {wz.Bodies} vùng, lưới độ sâu {wz.Depth.Width}x{wz.Depth.Height}");
+                return;
+            }
+        }
+
+        /// <summary>Tên GameObject gốc của glb là đường dẫn tệp trong gói (LoadFile đặt), nên đi ngược lên để biết lưới thuộc tệp nào.</summary>
+        static string PathOf(Transform t)
+        {
+            for (; t != null; t = t.parent) if (t.name.EndsWith(".glb", StringComparison.OrdinalIgnoreCase)) return t.name;
+            return "";
         }
 
         /// <summary>T-0028: tìm cặp height-lod1.r32 + .meta.json trong phần core, dựng HeightGrid và MeshCollider LOD1.</summary>
@@ -215,7 +248,7 @@ namespace GameStudio
                 texts[f.Path] = req.downloadHandler.text;
                 return true;
             }
-            if (f.Path.EndsWith(".r32", StringComparison.OrdinalIgnoreCase))
+            if (f.Path.EndsWith(".r32", StringComparison.OrdinalIgnoreCase) || f.Path.EndsWith(".r8", StringComparison.OrdinalIgnoreCase))
             {
                 using var req = UnityEngine.Networking.UnityWebRequest.Get(url);
                 await req.SendWebRequest();

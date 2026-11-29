@@ -23,6 +23,7 @@ namespace GameStudio
                 Perf = host.Perf,
                 TerrainMaterial = host.terrainMaterial,
                 TerrainSplatMaterial = host.splatMaterial,
+                WaterMaterial = host.waterMaterial,
             };
             var engine = new Engine(ctx);
             host.Attach(engine);

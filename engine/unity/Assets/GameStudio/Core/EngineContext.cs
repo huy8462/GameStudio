@@ -27,6 +27,10 @@ namespace GameStudio
         public Material TerrainMaterial;
         /// <summary>Vật liệu splat 4 lớp (T-0029); ZoneStreamer tạo bản sao cho mỗi zone.</summary>
         public Material TerrainSplatMaterial;
+        /// <summary>T-0033: vật liệu nước mẫu; độ sâu nước theo zone (m) và ngưỡng nước sâu chặn người chơi.</summary>
+        public Material WaterMaterial;
+        public TerrainHeights Water;
+        public float WaterDeepM = 1.2f;
     }
 
     [System.Serializable]

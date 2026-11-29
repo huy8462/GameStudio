@@ -15,6 +15,8 @@ namespace GameStudio.Build
         public const string TerrainMaterialPath = "Assets/GameStudio/Render/Materials/Terrain.mat";
         public const string SplatMaterialPath = "Assets/GameStudio/Render/Materials/TerrainSplat.mat"; // T-0029
         public const string SplatShaderPath = "Assets/GameStudio/Render/Shaders/TerrainSplat.shader";
+        public const string WaterMaterialPath = "Assets/GameStudio/Render/Materials/Water.mat"; // T-0033
+        public const string WaterShaderPath = "Assets/GameStudio/Render/Shaders/Water.shader";
         public const string TierTablePath = "Assets/GameStudio/Tier/tier-table.json";
 
         public static void Create(RenderPipelineAsset[] urpByTier)
@@ -43,7 +45,8 @@ namespace GameStudio.Build
             runner.mainCamera = cam;
             runner.urpByTier = urpByTier;
             runner.terrainMaterial = TerrainMaterial();
-            runner.splatMaterial = SplatMaterial();
+            runner.splatMaterial = ShaderMaterial(SplatShaderPath, SplatMaterialPath);
+            runner.waterMaterial = ShaderMaterial(WaterShaderPath, WaterMaterialPath); // T-0033
             runner.tierTable = AssetDatabase.LoadAssetAtPath<TextAsset>(TierTablePath);
             if (runner.tierTable == null) throw new FileNotFoundException("Thiếu " + TierTablePath);
 
@@ -52,15 +55,15 @@ namespace GameStudio.Build
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Path, true) };
         }
 
-        /// <summary>T-0029: vật liệu splat (shader GameStudio/TerrainSplat) nằm trong Render/Materials để WarmupBuild làm ấm.</summary>
-        static Material SplatMaterial()
+        /// <summary>T-0029, T-0033: vật liệu của shader viết tay (splat, nước) nằm trong Render/Materials để WarmupBuild làm ấm.</summary>
+        static Material ShaderMaterial(string shaderPath, string materialPath)
         {
-            var shader = AssetDatabase.LoadAssetAtPath<Shader>(SplatShaderPath) ?? throw new FileNotFoundException("Thiếu " + SplatShaderPath);
-            var m = AssetDatabase.LoadAssetAtPath<Material>(SplatMaterialPath);
+            var shader = AssetDatabase.LoadAssetAtPath<Shader>(shaderPath) ?? throw new FileNotFoundException("Thiếu " + shaderPath);
+            var m = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
             if (m == null)
             {
                 m = new Material(shader);
-                AssetDatabase.CreateAsset(m, SplatMaterialPath);
+                AssetDatabase.CreateAsset(m, materialPath);
             }
             m.shader = shader;
             EditorUtility.SetDirty(m);

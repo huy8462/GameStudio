@@ -24,6 +24,9 @@ namespace GameStudio
         readonly CharacterController body;
         /// <summary>Độ cao địa hình (ctx.Terrain); null thì chỉ dựa vào CharacterController.</summary>
         public TerrainHeights Terrain;
+        /// <summary>T-0033: độ sâu nước (m) theo zone; điểm sâu hơn DeepM thì dừng ở mép (chưa có Boi, STM-CHR-01).</summary>
+        public TerrainHeights Water;
+        public float DeepM = 1.2f;
         Vector3 vel;
 
         public PlayerMoveState State { get; private set; } = PlayerMoveState.Dung;
@@ -83,6 +86,7 @@ namespace GameStudio
             else if (!OnGround || steep) vel.y -= cfg.Gravity * dt;
             else vel.y = -1f; // ép nhẹ xuống để CharacterController giữ isGrounded
 
+            var start = Pos;
             var disp = vel * dt;
             int steps = Mathf.Max(1, Mathf.CeilToInt(disp.magnitude / MaxStep));
             var stepV = disp / steps;
@@ -91,6 +95,12 @@ namespace GameStudio
 
             OnGround = (flags & CollisionFlags.Below) != 0 || body.isGrounded;
             SnapToGround();
+            if (DeepAt(Pos))
+            {
+                // PSC-CHR-02: nước sâu khi chưa bơi được → hoàn tác bước, dừng ở mép.
+                Teleport(start, body.transform.eulerAngles.y);
+                vel.x = vel.z = 0f;
+            }
             if (OnGround && vel.y < 0) vel.y = 0;
             if (moving) body.transform.rotation = Quaternion.Euler(0, Mathf.Atan2(wish.x, wish.z) * Mathf.Rad2Deg, 0);
 
@@ -98,6 +108,13 @@ namespace GameStudio
                 : steep ? PlayerMoveState.TruotDoc
                 : !moving ? PlayerMoveState.Dung
                 : run ? PlayerMoveState.Chay : PlayerMoveState.Di;
+        }
+
+        bool DeepAt(Vector3 p)
+        {
+            if (Water == null) return false;
+            float d = Water.HeightAt(p.x, p.z);
+            return !float.IsNaN(d) && d > DeepM;
         }
 
         Vector3 Ground()

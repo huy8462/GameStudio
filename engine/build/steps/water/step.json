@@ -1,0 +1,17 @@
+{
+  "id": "water",
+  "version": "1",
+  "description": "T-0033 (EP-WLD-06, MOD-WLD-09, PSC-WLD-09; FR-WLD-17, 19): mặt nước theo zone (đa giác hoặc mask-water của heightfield) ở độ cao level, lưới độ sâu (cùng lưới collider LOD1) và water.json cho player (nước sâu > 1,2 m chặn người chơi).",
+  "deps": ["terrain.erode"],
+  "inputs": {
+    "dataPointers": ["/world.json/water", "/world.json/zones/[id={zone}]"],
+    "files": [],
+    "params": { "cellFactor": 2, "deepM": 1.2 }
+  },
+  "runner": "node",
+  "entry": "dist/index.js",
+  "perZone": true,
+  "outputs": ["water/water.glb", "water/depth.r8", "water/water.json"],
+  "tools": ["node"],
+  "timeoutS": 600
+}

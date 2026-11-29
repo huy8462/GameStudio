@@ -26,3 +26,8 @@ ShaderVariantCollection:
         passType: 13
       - keywords: _MAIN_LIGHT_SHADOWS
         passType: 13
+  - first: {fileID: 4800000, guid: c9bfe38dbb0f36d47b327ecdbfc28480, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 13

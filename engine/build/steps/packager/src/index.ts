@@ -52,6 +52,7 @@ export async function run(ctx: PackagerCtx): Promise<{
   const mesh = zoneDirs(ctx.upstream, 'terrain.mesh', ids);
   const splat = zoneDirs(ctx.upstream, 'terrain.splat', ids);
   const nav = zoneDirs(ctx.upstream, 'navmesh', ids);
+  const water = zoneDirs(ctx.upstream, 'water', ids);
   const zones: PackZoneInput[] = ids.map((id) => {
     const meshDir = mesh.get(id);
     if (!meshDir) throw new StepDataError(`packager: thiếu terrain.mesh của zone '${id}'`);
@@ -60,6 +61,8 @@ export async function run(ctx: PackagerCtx): Promise<{
     const n = nav.get(id);
     if (s) z.splatDir = s;
     if (n) z.navDir = n;
+    const w = water.get(id);
+    if (w) z.waterDir = w;
     return z;
   });
   const erode = ctx.upstream['terrain.erode'];
