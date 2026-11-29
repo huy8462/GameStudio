@@ -22,6 +22,9 @@ namespace GameStudio
         public Vector3[] Pos = new Vector3[0];
         public float[] Yaw = new float[0], Scale = new float[0];
         public byte[] SpeciesIdx = new byte[0];
+        /// <summary>T-0035: khối chunk 64 m (GSIN đã sắp theo chunk): đoạn [Start, Start+Len) và hộp bao instance.</summary>
+        public int[] ChunkStart = new int[0], ChunkLen = new int[0];
+        public Bounds[] ChunkBounds = new Bounds[0];
         public int Count => Pos.Length;
     }
 
@@ -82,7 +85,35 @@ namespace GameStudio
                 l.Scale[i] = f[o + 6];
                 l.SpeciesIdx[i] = (byte)Mathf.Clamp((int)f[o + 7], 0, 255);
             }
+            ReadChunks(entry, l);
             return l;
+        }
+
+        /// <summary>Chỉ mục chunk {"cx_cz": [start, count]}; thiếu thì cả lớp là một khối. Hộp bao nới theo chiều cao cây tối đa.</summary>
+        static void ReadChunks(Dictionary<string, object> entry, VegLayer l)
+        {
+            var idx = MiniJson.Obj(entry.TryGetValue("chunks", out var cv) ? cv : null);
+            var starts = new List<int>();
+            var lens = new List<int>();
+            if (idx != null)
+                foreach (var kv in idx)
+                {
+                    var a = MiniJson.Arr(kv.Value);
+                    if (a == null || a.Count != 2 || !(a[0] is double s) || !(a[1] is double n)) continue;
+                    starts.Add((int)s); lens.Add((int)n);
+                }
+            if (starts.Count == 0 && l.Count > 0) { starts.Add(0); lens.Add(l.Count); }
+            l.ChunkStart = starts.ToArray();
+            l.ChunkLen = lens.ToArray();
+            l.ChunkBounds = new Bounds[starts.Count];
+            for (int c = 0; c < starts.Count; c++)
+            {
+                var b = new Bounds(l.Pos[starts[c]], Vector3.zero);
+                for (int i = starts[c]; i < starts[c] + lens[c] && i < l.Count; i++) b.Encapsulate(l.Pos[i]);
+                b.Expand(new Vector3(24f, 48f, 24f)); // tán và chiều cao cây (≤ 24 m có tỉ lệ)
+                b.center += new Vector3(0, 12f, 0);
+                l.ChunkBounds[c] = b;
+            }
         }
     }
 }

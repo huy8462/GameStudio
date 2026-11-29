@@ -10,7 +10,7 @@ namespace GameStudio
 {
     public sealed class VegetationSystem : SystemBase
     {
-        public const float Lod0M = 12f, ClassifyS = 0.2f;
+        public const float Lod0M = 12f, ClassifyS = 0.1f;
         const int Batch = 1023;
 
         public override string Id => "vegetation";
@@ -24,6 +24,9 @@ namespace GameStudio
         readonly Dictionary<string, Bucket[]> buckets = new Dictionary<string, Bucket[]>();
         Mesh quad;
         float nextClassify;
+        readonly Plane[] planes = new Plane[6];
+        public int VisibleChunks, TotalChunks;
+        float nextPerf;
         public int DrawnLod0, DrawnLod1, DrawnImpostor;
 
         public override void Init(EngineContext c) { ctx = c; quad = Quad(); }
@@ -74,15 +77,25 @@ namespace GameStudio
             b.M[b.N++] = m;
         }
 
-        void Classify(Vector3 cam)
+        /// <summary>Phân loại theo khoảng cách; chỉ chunk có hộp bao trong khung nhìn (T-0035 sau đo A56: 767k tam giác, 199 draw call).</summary>
+        void Classify(Camera camera)
         {
             foreach (var kv in buckets) for (int i = 0; i < 3; i++) kv.Value[i].N = 0;
             var trees = ctx.Trees;
+            var cam = camera.transform.position;
+            GeometryUtility.CalculateFrustumPlanes(camera, planes);
+            VisibleChunks = TotalChunks = 0;
             for (int li = 0; li < layers.Count; li++)
             {
                 var l = layers[li];
                 float far2 = l.ImpostorDistance * l.ImpostorDistance, near2 = Lod0M * Lod0M;
-                for (int i = 0; i < l.Count; i++)
+                for (int c = 0; c < l.ChunkStart.Length; c++)
+                {
+                TotalChunks++;
+                if (!GeometryUtility.TestPlanesAABB(planes, l.ChunkBounds[c])) continue;
+                VisibleChunks++;
+                int end = Mathf.Min(l.ChunkStart[c] + l.ChunkLen[c], l.Count);
+                for (int i = l.ChunkStart[c]; i < end; i++)
                 {
                     int s = l.SpeciesIdx[i];
                     if (s >= l.Species.Length || !trees.TryGetValue(l.Species[s], out var model)) continue;
@@ -94,13 +107,14 @@ namespace GameStudio
                     float sc = l.Scale[i] * (lod == 2 ? model.SpanM : 1f);
                     Push(BucketsOf(model.Id)[lod], Matrix4x4.TRS(p, rot, new Vector3(sc, sc, sc)));
                 }
+                }
             }
         }
 
         public override void Tick(float dt, float t)
         {
             if (layers.Count == 0 || ctx.Trees == null || ctx.Camera == null) return;
-            if (t >= nextClassify) { Classify(ctx.Camera.transform.position); nextClassify = t + ClassifyS; }
+            if (t >= nextClassify) { Classify(ctx.Camera); nextClassify = t + ClassifyS; }
             DrawnLod0 = DrawnLod1 = DrawnImpostor = 0;
             foreach (var kv in buckets)
             {
@@ -108,6 +122,12 @@ namespace GameStudio
                 Draw(model.Lod0, kv.Value[0], ShadowCastingMode.On); DrawnLod0 += kv.Value[0].N;
                 Draw(model.Lod1, kv.Value[1], ShadowCastingMode.Off); DrawnLod1 += kv.Value[1].N;
                 if (model.Impostor != null) { DrawQuad(model.Impostor, kv.Value[2]); DrawnImpostor += kv.Value[2].N; }
+            }
+            if (ctx.Perf != null && t >= nextPerf)
+            {
+                // Số đo cho ?perf=1, ghi 2 s một lần (chuỗi nhỏ, không mỗi khung).
+                ctx.Perf.Extra["vegetationView"] = $"{{\"lod0\":{DrawnLod0},\"lod1\":{DrawnLod1},\"impostor\":{DrawnImpostor},\"chunks\":{VisibleChunks},\"chunksTotal\":{TotalChunks}}}";
+                nextPerf = t + 2f;
             }
         }
 
