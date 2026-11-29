@@ -47,7 +47,9 @@ describe('buildWater', () => {
       (x) => x < 6,
     );
     expect(r.cells).toBe(4); // một cột ô (tâm x = 2) × 4 hàng
-    const [a, b, c] = [0, 1, 2].map((k) => r.indices[k] ?? 0);
+    const a = r.indices[0] ?? 0;
+    const b = r.indices[1] ?? 0;
+    const c = r.indices[2] ?? 0;
     const v = (i: number) => [r.positions[i * 3] ?? 0, r.positions[i * 3 + 1] ?? 0, r.positions[i * 3 + 2] ?? 0];
     const [ax, , az] = v(a);
     const [bx, , bz] = v(b);
