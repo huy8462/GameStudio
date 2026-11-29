@@ -7,22 +7,24 @@ autoChecks:
   - { id: c3, desc: "Gói player trong ngân sách", result: dat, evidence: "game mẫu tier Vừa: lõi zone xuất phát 2,28 MB / 8 MB; texture lõi ≤ 1024 ETC1S; player 9,17 MB / 10 MB" }
   - { id: c4, desc: "Kiểm thử", result: dat, evidence: "pnpm test 530/530; pytest 56; Unity EditMode 77/77; lint, tsc, depcruise, format" }
   - { id: c9, desc: "AC hoãn từ E1", result: mot_phan, evidence: "AC-CR01-06 đạt (T-0032); AC-01-05 đạt cơ chế, phần lighting chờ lighting.bake (E5)" }
+  - { id: c5, desc: "A56: lần đầu ≤ 20 s, đã cache ≤ 10 s (NFR-RTM-01)", result: dat, evidence: "docs/gates/G-E2/a56-lan-dau.json: interactive 11,8 s; a56-da-cache.json: 4,9 s" }
+  - { id: c6, desc: "A56: fps ≥ 30, OIT-CHR-01", result: dat, evidence: "fps tb 62,6 / 60,1, p5 54,8; khung > 33 ms khi nạp zone 2 / 1 (≤ 5), > 100 ms 0; startupMax 95 / 55 ms" }
 manualChecks:
-  - { id: c5, desc: "A56 4G 9 Mbps: lần đầu ≤ 20 s, đã cache ≤ 10 s (NFR-RTM-01)" }
-  - { id: c6, desc: "A56: fps ≥ 30, khung dài khi nạp zone trong OIT-CHR-01" }
   - { id: c7, desc: "A56: đi lại một zone (Huy thử 29/11/2026: ok)" }
   - { id: c8, desc: "A56: splat 4 lớp, HDRI, âm nền (Huy thử 29/11/2026: ok)" }
   - { id: m1, desc: "Chấp nhận lệch tài liệu T-0023…T-0032 (gom thành change request) và AC-01-05 theo T-0032" }
-a56: { pending: "chờ JSON ?perf=1 trên 4G 9 Mbps: lần đầu và đã cache" }
+a56: { loadFirstS: 11.8, loadCachedS: 4.9, fpsAvg: 62.6, fpsP5: 54.8, frameMsP95: 18.25, drawCallsMax: 32, trisMax: 19442, wasmHeapMB: 96, browser: "Samsung Internet 31 (Chromium 148)" }
 risks:
-  - "Chưa đo thời gian tải trên 4G giả lập với gói thật (POC-U1 đo cảnh POC: 17,5 s lần đầu, 8,3 s đã cache)."
+  - "Đo bằng Samsung Internet 31 (như G-E0 m1), không phải Chrome Android; điều tiết 4G 9 Mbps do Huy đặt (chưa ghi trong JSON)."
+  - "Cảnh mẫu nhẹ (32 draw call, 19k tri, 1 zone 500 m): chưa thử ngân sách 120 draw / 650k tri với cảnh đầy đủ (E3 thêm nước, cây)."
+  - "perf.audio báo hz 0, lenS 0: trên Web, AudioClip chưa có thông số lúc ghi số đo (trình duyệt giải mã bất đồng bộ); vòng lặp dựa vào loopPoints của sidecar, Huy nghe thử đạt."
   - "Lỗi WebGL headless 'texture format và sampler type' có từ T-0022, chưa rõ nguồn (không thấy trên A56)."
   - "Nhiều lệch tài liệu tích luỹ (manifest.environment, manifest.audio, LOD1 lõi, tên module) cần một change request gom."
-proposal: "Chờ số đo c5, c6 trên A56. Đạt thì đề xuất QUA G-E2 và bắt đầu E3 (water, vegetation, fx)."
+proposal: "Đề xuất QUA G-E2: mọi điều kiện tự kiểm và đo A56 đạt (lần đầu 11,8 s / 20, đã cache 4,9 s / 10, ~60 fps). Cần Huy xác nhận m1 (lệch tài liệu T-0023…T-0032 gom thành CR; AC-01-05 phần lighting kiểm lại ở E5) và việc đo bằng Samsung Internet. Sau đó bắt đầu E3 (water, vegetation, fx)."
 status: cho_xac_nhan
 ---
 
-# Báo cáo cổng G-E2 (nháp, chờ đo A56)
+# Báo cáo cổng G-E2 (chờ Huy xác nhận)
 
 Đích (SRS-00 §4.3): đi lại được một zone trên A56 trong ngân sách; cộng hai AC hoãn từ E1.
 
