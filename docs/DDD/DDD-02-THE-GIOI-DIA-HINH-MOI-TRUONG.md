@@ -3,8 +3,8 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | DDD-02 |
-| Phiên bản | 1.1 |
-| Ngày | 26/11/2026 |
+| Phiên bản | 1.2 |
+| Ngày | 29/11/2026 |
 | Tài liệu cha | DDD-00 `DDD-00-TONG-QUAN.md` |
 | TSD nguồn | TSD-02 v1.2 (SCH-WLD-01…05, ALG-WLD-01…16, TST-WLD-01…08) |
 | SRS nguồn | SRS-02 v1.0 (FR-WLD-01…40, NFR-WLD-01…05) |
@@ -35,7 +35,7 @@ Thiết kế chi tiết các bước build dựng không gian chơi và phần r
 | MOD-WLD-10 | `steps/vegetation/{step.json, index.ts, poisson.ts, species.ts, tree-recipes.ts}`, `engine/build/blender/sapling/tree_gen.py`, `engine/build/blender/impostor/octa_bake.py` | Rải cây/bụi, sinh cây Sapling theo recipe, nướng impostor |
 | MOD-WLD-11 | `steps/placement/{step.json, index.ts, rules.ts, occupancy.ts, align.ts}` | Bố trí theo luật, lưới chiếm chỗ dùng chung |
 | MOD-WLD-12 | `steps/lighting-bake/{step.json}`, `engine/build/blender/bake/{bake_zone.py, rgbm.py, atlas.py}` | Bake lightmap + AO, mã RGBM, KTX2 |
-| MOD-WLD-13 | `engine/unity/Assets/GameStudio/World/Terrain/{TerrainSystem.cs, ChunkPool.cs, TerrainMaterial.cs, TerrainCollider.cs}`, `Shaders/TerrainSplat.shadergraph` | Quản lý chunk/LOD, vật liệu splat URP, triplanar (tier ≥ Cao), `MeshCollider` LOD1 |
+| MOD-WLD-13 | `engine/unity/Assets/GameStudio/World/Terrain/{TerrainSystem.cs, ChunkPool.cs, TerrainMaterial.cs, TerrainCollider.cs}`, `Shaders/TerrainSplat.shadergraph` | Quản lý chunk/LOD, vật liệu splat URP, triplanar (tier ≥ Cao), `MeshCollider` LOD1. Hiện có (CR-06, T-0028, T-0029): `World/Terrain/{HeightGrid.cs (HeightGrid, TerrainHeights = heightAt/normalAt), TerrainColliderBuilder.cs, TerrainMaterialBinder.cs}` và `Render/Shaders/TerrainSplat.shader` (HLSL viết tay thay `.shadergraph`, để kiểm soát biến thể làm ấm); chưa làm ở E2, làm ở E3 (thế giới) và E5 (hình ảnh): `ChunkPool`, triplanar tier ≥ Cao, normal map theo lớp, lớp 5–8 |
 | MOD-WLD-14 | `engine/unity/Assets/GameStudio/World/Water/{WaterSystem.cs, WaterMaterial.cs, Reflection.cs}`, `Shaders/Water.shadergraph` | Shader nước URP theo tier, phản chiếu (planar/reflection probe) tier Cao |
 | MOD-WLD-15 | `engine/unity/Assets/GameStudio/World/Vegetation/{VegetationSystem.cs, InstancedSpecies.cs, ImpostorMaterial.cs, GrassField.cs}`, `Shaders/{Impostor, Grass, Wind}.shadergraph` | Instancing (`Graphics.RenderMeshInstanced`) theo (loài, LOD, chunk), impostor cross-fade, cỏ GPU, gió |
 | MOD-WLD-16 | `engine/unity/Assets/GameStudio/Fx/{FxSystem.cs, Sky.cs, Fog.cs, Weather.cs, TimeOfDay.cs, DynamicLights.cs, PostFx.cs}` | Hệ thống `fx` (order 70): trời, sương, mưa, mây, chuyển mốc thời điểm, đèn động, hậu kỳ |
@@ -89,7 +89,7 @@ def main(ctx_path: str) -> int:           # đọc ctx.json, ghi outDir/*, repor
 |---|---|---|
 | DTO-WLD-01 | `world.json` (SCH-WLD-01) | `{schemaVersion, seed, source: 'real'\|'procedural'\|'mixed', bbox?: {south, west, north, east}, playArea: Polygon, zones: Zone[], procedural?: {preset: 'dong_bang'\|'doi'\|'nui'\|'ven_bien'\|'thung_lung'\|'ant', maxHeight, roughness: 0..1, features[]}, blendMask?: AssetPath, heightScale: 1, smoothing: 0, erosion: {iterations, strength, mask?}, water: Water[], vegetation: VegLayer[], placementRules: PlacementRule[], placedObjects: PlacedObject[], regions: Region[], timeOfDay: TimeOfDayStop[], dayNightCycle: {enabled, minutesPerDay}, atmosphere: {fog, clouds, rain, mist}, postFx: {toneMapping: 'aces'\|'agx', bloom, lut?}, weather: {wind: 0..1}, spawns: Spawn[] /*DDD-05*/, ambience: Ambience[] /*DDD-03*/}`; `Polygon = [number, number][] /*≥3, không tự cắt*/`; `Zone = {id, polygon, seed, budgetOverride?}`; `TimeOfDayStop = {id, hour, baked: boolean, sun: {elevation, azimuth, color, intensity}, sky: {hdri?: AssetRef, color}, fogColor}` |
 | DTO-WLD-02 | Heightfield bundle (SCH-WLD-02) | Thư mục `hf/`: `height.r32` (float32 LE, hàng trước cột, gốc góc Tây Bắc), `height.meta.json {width, height, cellM, originLocal:[x0,z0], minH, maxH, crs:'EPSG:326xx', origin:{lat,lon}}`, `mask-road.png`, `mask-water.png`, `mask-farm.png`, `mask-forest.png`, `mask-building.png` (8 bit, cùng lưới), `vectors.geojson` (toạ độ cục bộ), `preview/top.png` (1 m/px, tô bóng + mask) |
-| DTO-WLD-03 | `layers.json` (SCH-WLD-03) | `{layers: [{id, materialRef: AssetRef, tiling: number}], rules: [{layer, slope:[a,b] /*độ*/, height:[a,b] /*m*/, mask?: 'road'\|'water'\|'farm'\|'forest', noise?: {scale, amp, seedKey}, weight}]}` |
+| DTO-WLD-03 | `layers.json` (SCH-WLD-03) | `{layers: [{id, materialRef: AssetRef, material?: string /*thư mục vật liệu, CR-06*/, tiling: number}], rules: [{layer, slope:[a,b] /*độ*/, height:[a,b] /*m*/, mask?: 'road'\|'water'\|'farm'\|'forest', noise?: {scale, amp, seedKey}, weight}]}` |
 | DTO-WLD-04 | Instance nhị phân (SCH-WLD-04) | Header 16 byte: `magic 'GSIN'` (4), `ver uint16=1`, `flags uint16`, `count uint32`, `assetIdx uint32`; thân `count × float32[8]` = `x, y, z, yaw, pitch, roll, scale, variant`; sắp theo `(chunkX, chunkZ, x, z)`; tệp phụ `*.index.json` = `{chunks: {"cx_cz": [start, count]}}` để nạp theo chunk |
 | DTO-WLD-05 | `world-fields.json` (SCH-WLD-05) | `[{pointer: '/world.json/vegetation/0/densityPerHa', label, type: 'number'\|'int'\|'enum'\|'color'\|'bool'\|'hour', min?, max?, step?, unit?, options?, default, impact: 'runtime'\|'build:<stepId>', group}]`; là nguồn form SCR-WLD-01 và `impactMap` |
 | DTO-WLD-06 | `surface-types.json` | `[{id: 0..255, key: 'co'\|'dat'\|'da'\|'cat'\|'go'\|'nuoc_nong'\|'nuoc_sau'\|'bun'\|'duong', footstepSet, walkable: bool}]` (SRS-02 mục 6.4) |
@@ -108,7 +108,7 @@ def main(ctx_path: str) -> int:           # đọc ctx.json, ghi outDir/*, repor
 | EP-WLD-02 | `world.heightfield` | `world.fetch` | `/world.json/procedural`, `/world.json/blendMask`, `/world.json/seed`, `/world.json/heightScale`, `/world.json/smoothing` | python (+ blender khi `ant`), false | python, numpy, blender, ant_landscape |
 | EP-WLD-03 | `terrain.erode` | `world.heightfield` | `/world.json/erosion` | python, false | python, numba |
 | EP-WLD-04 | `terrain.mesh` | `terrain.erode` | cấu hình `params.chunkM=64`, `params.lodSteps` | node, true | node, meshoptimizer |
-| EP-WLD-05 | `terrain.splat` | `terrain.erode`, `materials` | `/world.json/splat`, `/palette.json` | python, true | python |
+| EP-WLD-05 | `terrain.splat` | `terrain.erode`, `materials` | `/world.json/splat`, `/palette.json` | python, true | python (CR-06, T-0025: `terrain.splat` v3, `layers.json` có thêm `material` = thư mục vật liệu) |
 | EP-WLD-06 | `water` | `terrain.mesh` | `/world.json/water` | node, true | node |
 | EP-WLD-07 | `vegetation` | `terrain.splat`, `assets` | `/world.json/vegetation` (trừ `*/grass`: thuộc runtime) | node (+ blender cây), true | node, blender, sapling |
 | EP-WLD-08 | `placement` | `terrain.mesh`, `water`, `vegetation`, `assets` | `/world.json/placementRules`, `/world.json/placedObjects`, `/world.json/regions` | node, true | node |
@@ -470,3 +470,4 @@ mỗi 0,25 s: cands = lights trong frustum, sắp theo khoảng cách² tới ca
 | 0.1 | 22/11/2026 | Claude | Bản đầu từ TSD-02 v1.1 |
 | 1.0 | 23/11/2026 | Huy | Duyệt bộ DDD; thay đổi sau đây theo change request |
 | 1.1 | 26/11/2026 | Claude | CR-02 (ADR-036) và POC-U1: MOD-WLD-07 bỏ `bvh.bin` (MeshCollider LOD1 trong player), MOD-WLD-13…16 sang C# `engine/unity`, mục 3 giao diện C#, PSC-WLD-07, 11, 16 (instancing Unity, IBL cubemap + SH, trời Shader Graph, URP Volume), DTO-WLD-10, CFG-WLD-02 |
+| 1.2 | 29/11/2026 | Claude | CR-06 (Huy duyệt 29/11/2026): MOD-WLD-13 tệp hiện có (HeightGrid/TerrainHeights, TerrainColliderBuilder, TerrainMaterialBinder, shader HLSL TerrainSplat), phần chưa làm ghi pha E3/E5; EP-WLD-05 `terrain.splat` v3 và DTO-WLD-03 `layers.json` thêm `material` (T-0025, T-0028, T-0029) |

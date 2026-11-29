@@ -3,8 +3,8 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | DDD-03 |
-| Phiên bản | 1.1 |
-| Ngày | 26/11/2026 |
+| Phiên bản | 1.2 |
+| Ngày | 29/11/2026 |
 | Tài liệu cha | DDD-00 `DDD-00-TONG-QUAN.md` |
 | TSD nguồn | TSD-03 v1.2 (IF-AST-01…06, SCH-AST-01…06, ALG-AST-01…15, TST-AST-01…10) |
 | SRS nguồn | SRS-03 v1.1 (FR-AST-01…40, NFR-AST-01…04) |
@@ -33,9 +33,9 @@ Thiết kế chi tiết pipeline asset: nhập CC0 có kiểm license và chốn
 | MOD-AST-08 | `engine/build/blender/forge/forge_entry.py`, `blender/forge/families/<family>.py` | Cầu nối generator Blender (hữu cơ: SDF/metaball/remesh) |
 | MOD-AST-09 | `kit-builder/src/{kit-builder.ts, kits/<kit>.json}` | Ghép công trình từ module kit theo lưới gian |
 | MOD-AST-10 | `asset-import/src/turntable/{turntable.ts, page/index.html}` | Playwright mở trang nhúng Unity player cùng `engineVersion` ở chế độ `?turntable=` (CR-02), chụp 4 góc + ảnh trong cảnh, đo thông số; worker không cần Unity Editor |
-| MOD-AST-11 | `materials/src/{index.ts, cc0-scan.ts, ai-texture.ts, tileable.ts, orm.ts}`, `engine/build/py/texproc/{graph.py, nodes.py}` (texture thủ tục numpy, CR-02) | Vật liệu ba nguồn → bộ map PBR chuẩn + `material.json` |
-| MOD-AST-12 | `materials/src/hdri.ts`, `engine/build/py/hdri/{prefilter.py, sh.py}` | Tải HDRI, tiền lọc cubemap GGX theo mip + 9 hệ số SH bằng Python/numpy → KTX2 RGBM (CR-02) |
-| MOD-AST-13 | `audio/src/{index.ts, loudnorm.ts, loop.ts, encode.ts, ambience.ts}` | Chuẩn hoá, vòng lặp, mã hoá AAC/M4A (ADR-037), gán âm nền |
+| MOD-AST-11 | `materials/src/{index.ts, cc0-scan.ts, ai-texture.ts, tileable.ts, orm.ts}`, `engine/build/py/texproc/{graph.py, nodes.py}` (texture thủ tục numpy, CR-02) | Vật liệu ba nguồn → bộ map PBR chuẩn + `material.json`. Hiện có (CR-06, T-0025): phần Python `engine/build/py/{texproc, hdri, detmath.py}` và bước `engine/build/steps/materials`; chưa làm ở E2, làm ở E4 (asset): gói TS `materials/src/{cc0-scan, ai-texture}` (cùng `engine asset import`) |
+| MOD-AST-12 | `materials/src/hdri.ts`, `engine/build/py/hdri/{prefilter.py, sh.py}` | Tải HDRI, tiền lọc cubemap GGX theo mip + 9 hệ số SH bằng Python/numpy → KTX2 RGBM (CR-02). Phần Python và bước build đã có (CR-06, T-0025); `hdri.ts` thuộc gói TS hoãn E4 |
+| MOD-AST-13 | `audio/src/{index.ts, loudnorm.ts, loop.ts, encode.ts, ambience.ts}` | Chuẩn hoá, vòng lặp, mã hoá AAC/M4A (ADR-037), gán âm nền. Hiện có (CR-06, T-0031): bước `engine/build/steps/audio` (chỉ mục `audio.json` `audio-index/1`, sidecar `<id>.audio.json`, cấu hình `assets/audio/<id>.json`) và player `Audio/{AudioSystem, AmbienceLoop, AudioManifest}.cs`; chưa làm ở E2, làm ở E3/E4: đổi âm nền theo zone và mốc giờ |
 | MOD-AST-14 | `engine/build/packager/src/credits.ts` | Gom provenance → `manifest.credits` (PSC-AST-07) |
 | MOD-AST-15 | `asset-import/src/ai-media-client.ts` | `AiMediaClient` (gateway / handoff skill), `estimateCost` |
 | MOD-AST-16 | `asset-import/src/batch-guard.ts` | Chặn sinh hàng loạt khi style bible chưa duyệt; ngưỡng xác nhận chi phí |
@@ -278,10 +278,11 @@ ai_texture: AiMediaClient.generateImage(task 'texture', size 2048)
   tileable(img): for 4 mép: d = meanΔE(Lab(strip 8 px mép trái), Lab(strip 8 px mép phải)) ; ok nếu max d ≤ 3 (OIT-AST-02)
   không ok: img = offset(w/2, h/2); blend chéo dải 64 px qua đường nối; kiểm lại; vẫn lỗi → cảnh báo, giữ
 normal từ height (Sobel) khi nguồn không có normal
+CR-06 (T-0025): nút texture liền mép theo cấu tạo; `assets/materials/<id>.json` là công thức, `assets/materials/_settings.json` hạ độ phân giải cho game nhỏ/test; schema cho công thức vật liệu, `materials/1`, `hdri-sh/1`, `audio-index/1` chưa làm ở E2, làm cùng schema asset ở E4
 ```
 
 ### PSC-AST-10 HDRI (ALG-AST-10)
-Tải `.hdr`/`.exr` 4K; tier Thấp/Vừa giảm 2K; ở build (CR-02) Python/numpy chiếu equirect → cubemap 6 mặt, tiền lọc GGX theo mip (độ nhám 0…1, 6 mip, lấy mẫu quan trọng 256 mẫu/texel, seed cố định) → mã RGBM → KTX2 UASTC; tính 9 hệ số SH bậc 2 cho ánh sáng môi trường → `hdri/<id>.sh.json`. Runtime gán cubemap cho `RenderSettings.customReflectionTexture` và SH cho `RenderSettings.ambientProbe` (không tính lọc lúc chạy).
+Tải `.hdr`/`.exr` 4K; tier Thấp/Vừa giảm 2K; ở build (CR-02) Python/numpy chiếu equirect → cubemap 6 mặt, tiền lọc GGX theo mip (độ nhám 0…1, 6 mip, lấy mẫu quan trọng 256 mẫu/texel, seed cố định) → mã RGBM → KTX2 UASTC; tính 9 hệ số SH bậc 2 cho ánh sáng môi trường → `hdri/<id>.sh.json`. Runtime gán cubemap cho `RenderSettings.customReflectionTexture` và SH cho `RenderSettings.ambientProbe` (không tính lọc lúc chạy). CR-06 (T-0030): thêm `env-rgbm.bin` (cubemap GGX RGBM thô, vì KTX for Unity 3.8 chưa nạp cubemap); SH tính sau khi kẹp radiance ≤ 2 (mặt trời có đèn riêng, tránh rung SH); runtime đổi sang `SphericalHarmonicsL2` bằng tỉ lệ đo qua `Evaluate`, cubemap phản chiếu RGBA32 (RGBAHalf lỗi trên WebGL).
 
 ### PSC-AST-11 Âm thanh (ALG-AST-11)
 ```
@@ -434,3 +435,4 @@ LIMIT 48 OFFSET $page*48;
 | 0.1 | 22/11/2026 | Claude | Bản đầu từ TSD-03 v1.1 |
 | 1.0 | 23/11/2026 | Huy | Duyệt bộ DDD; thay đổi sau đây theo change request |
 | 1.1 | 26/11/2026 | Claude | CR-02 (ADR-036), POC-U1, ADR-037: MOD-AST-10 và PSC-AST-06 turntable bằng Unity player `?turntable=`; MOD-AST-11, PSC-AST-09 texture thủ tục bằng numpy; MOD-AST-12, PSC-AST-10 HDRI cubemap + SH bằng Python; MOD-AST-13, PSC-AST-11, DTO-AST-01, 05, CFG-AST-05 âm thanh chỉ AAC/M4A |
+| 1.2 | 29/11/2026 | Claude | CR-06 (Huy duyệt 29/11/2026): MOD-AST-11, 12 (phần Python và bước materials đã có; gói TS hoãn E4), PSC-AST-09 (nút liền mép, `_settings.json`), PSC-AST-10 (`env-rgbm.bin`, SH kẹp ≤ 2, SphericalHarmonicsL2, RGBA32), MOD-AST-13, PSC-AST-11 (bước audio, AudioSystem; đổi âm nền theo zone/mốc giờ hoãn), schema vật liệu/hdri-sh/audio-index hoãn E4 (T-0025, T-0030, T-0031) |

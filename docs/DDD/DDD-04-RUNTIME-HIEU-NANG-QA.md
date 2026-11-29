@@ -3,8 +3,8 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | DDD-04 |
-| Phiên bản | 1.3 |
-| Ngày | 28/11/2026 |
+| Phiên bản | 1.4 |
+| Ngày | 29/11/2026 |
 | Tài liệu cha | DDD-00 `DDD-00-TONG-QUAN.md` |
 | TSD nguồn | TSD-04 v1.2 (IF-RTM-01…05, SCH-RTM-01…10, ALG-RTM-01…07, IF-CLI-01…04, ALG-CLI-01…08, ALG-QA-01…06, TST-RTM-01…08, TST-QA-01…04, TST-CLI-01…08); TSD-00 v1.2 (ALG-GEN-05, SCH-GEN-07) |
 | SRS nguồn | SRS-04 v1.1 (FR-RTM-01…23, FR-QA-01…10, FR-CLI-01…12, NFR-RTM-01…03, NFR-QA-01…02, NFR-CLI-01, 02; CR-01 làm tiếp/cập nhật game) |
@@ -31,7 +31,7 @@ DDD này là hợp đồng chi tiết dùng chung: khung runtime (hệ thống, 
 | MOD-RTM-02 | `Core/SystemRegistry.cs`, `Core/EventBus.cs`, `Core/Pool.cs`, `Core/GameClock.cs` | Đăng ký hệ thống theo `Order`, `EventBus` hàng đợi vòng 256 (struct), `Pool<T>`, `GameClock` (giờ game, thời gian cố định ở test) |
 | MOD-RTM-03 | `engine/schema/migrate/<tên>/<n>-to-<n+1>.ts`, `engine/schema/src/migrate.ts`, `engine/cli/src/commands/migrate.ts` | Chuỗi migrate thuần hàm; `engine migrate [--dry-run]` sao lưu `data.bak-<ts>/` (không đổi) |
 | MOD-RTM-04 | `engine/schema/dist/validators.js` (sinh), `engine/schema/src/validate.ts`; phía player `Loader/ManifestCheck.cs` | Ajv standalone dùng ở CLI, packager, Web Studio; player chỉ kiểm `schemaVersion`, `engineVersion` và trường bắt buộc (ERR-RTM-03) |
-| MOD-RTM-05 | `Loader/ManifestLoader.cs`, `Loader/ZoneStreamer.cs`, `Loader/AssetCache.cs`, `Loader/FetchProgress.cs`, `Loader/GltfLoader.cs` (glTFast + Meshopt decompress), `Loader/Ktx2Loader.cs` (KTX for Unity), `Loader/UploadQueue.cs` | Nạp manifest, stream zone `core`/`full`, cache có đếm tham chiếu, giải mã chia lát theo khung (nền Web một luồng) |
+| MOD-RTM-05 | `Loader/ManifestLoader.cs`, `Loader/ZoneStreamer.cs`, `Loader/AssetCache.cs`, `Loader/FetchProgress.cs`, `Loader/GltfLoader.cs` (glTFast + Meshopt decompress), `Loader/Ktx2Loader.cs` (KTX for Unity), `Loader/UploadQueue.cs` | Nạp manifest, stream zone `core`/`full`, cache có đếm tham chiếu, giải mã chia lát theo khung (nền Web một luồng). `ZoneStreamer` lật trục X cho glb (glTFast đổi hệ tay phải sang trái bằng lật X; dữ liệu dùng toạ độ thế giới) và nạp collider `.r32` (CR-06, T-0028) |
 | MOD-RTM-06 | `Render/RenderSystem.cs`, `Render/UrpTierAssets/*.asset`, `Render/Materials.cs`, `Render/Lightmap.cs` + `Shaders/LitRgbmLightmap.shadergraph`, `Render/Instancing.cs`, `Render/Lod.cs`, `Render/Shadows.cs` | URP theo tier, vật liệu dùng chung, lightmap RGBM/AO UV2, GPU instancing, `LODGroup`, cascade bóng |
 | MOD-RTM-07 | `Tier/Detect.cs` + `Plugins/WebGL/gs-device.jslib`, `Tier/TierMonitor.cs`, `Tier/ApplyTier.cs`, `Tier/tier-table.json` | Chọn tier khởi động, đo 3 s, hạ tier động, áp thay đổi |
 | MOD-RTM-08 | `Input/InputSystemGs.cs`, `Input/TouchJoystick.cs`, `Input/TouchLook.cs`, `Input/KeyboardMouse.cs`, `Input/ActionButtons.cs` | Hệ thống `input` (order 10) trên Unity Input System: hợp nhất cảm ứng/bàn phím thành `InputState` |
@@ -41,7 +41,7 @@ DDD này là hợp đồng chi tiết dùng chung: khung runtime (hệ thống, 
 | MOD-RTM-12 | `Save/SaveStore.cs` + `Plugins/WebGL/gs-save.jslib` | IndexedDB `gs-save` |
 | MOD-RTM-13 | `Perf/PerfMonitor.cs`, `Perf/Histogram.cs`, `Perf/RenderStats.cs` (`ProfilerRecorder`, `FrameTimingManager`), `Perf/PerfRoute.cs`, `Perf/Sender.cs` | fps, P5/P1, draw call/batch/tri, thời gian GPU khi có, route đo, gửi API-WEB-60 |
 | MOD-RTM-14 | `Interaction/ActionCatalog.cs` | Danh mục hành động và sự kiện mà dữ liệu game được dùng (IF-RTM-05); không còn API cho script TS riêng game (FR-RTM-04) |
-| MOD-RTM-15 | `engine/shared/expr/src/{lexer.ts, parser.ts, ast.ts, check.ts, compile.ts, index.ts}`; bản C# `Shared/Expr/{Lexer.cs, Parser.cs, Check.cs, Compile.cs}`; vector chung `engine/shared/expr/vectors/*.json` | Biểu thức an toàn: TS ở build/Web Studio, C# trong player, cùng bộ vector kiểm (bản C# của `@gamestudio/rng` ở `Shared/Rng/Pcg32.cs` dùng vector `gen_rng_vectors.py`) |
+| MOD-RTM-15 | `engine/shared/expr/src/{lexer.ts, parser.ts, ast.ts, check.ts, compile.ts, index.ts}`; bản C# `Shared/Expr/{Lexer.cs, Parser.cs, Check.cs, Compile.cs}` (namespace `GameStudio.Expr`, mẫu `TryXxx` thay `Result`); vector chung `engine/shared/expr/vectors/*.json` (`table.json`) | Biểu thức an toàn: TS ở build/Web Studio, C# trong player, cùng bộ vector kiểm (bản C# của `@gamestudio/rng` ở `Shared/Rng/Pcg32.cs`, namespace `GameStudio`, dùng vector `gen_rng_vectors.py` và `engine/shared/rng/vectors.json` có thêm shuffle, pick; CR-06, T-0027) |
 | MOD-RTM-16 | `EditorMode/EditorMode.cs`, `Bridge/EditorBridgeReceiver.cs`, `Plugins/WebGL/gs-bridge.jslib`, `EditorMode/Gizmo.cs`, `EditorMode/Picking.cs` (CR-03: không dùng tên thư mục `Editor/`, tên này dành cho mã build-time như `Build/Editor/`) | Phía player của `EditorBridge` (TSD-08 IF-WEB-05), chỉ bật khi `mode='preview'` |
 | MOD-RTM-17 | `Test/TestApi.cs` + `Plugins/WebGL/gs-test.jslib` | `window.__gsTest` cho bot QA, chỉ khi `mode='test'` |
 
@@ -52,7 +52,7 @@ DDD này là hợp đồng chi tiết dùng chung: khung runtime (hệ thống, 
 | MOD-CLI-01 | `engine/cli/src/main.ts`, `src/commands/{new-game, build, qa, publish, doctor, migrate, validate, asset}.ts`, `src/output.ts`, `src/exit-codes.ts` | `commander`, đầu ra người đọc + `--json`, ánh xạ mã thoát |
 | MOD-CLI-02 | `engine/cli/src/orchestrator/{graph.ts, scheduler.ts, ctx.ts, runners/node.ts, runners/python.ts, runners/blender.ts, progress.ts, guards.ts}` | Đọc `step.json`, DAG, lập lịch, chạy tiến trình con, kiểm trước (brief, style bible, `engineVersion`) |
 | MOD-CLI-03 | `engine/cli/src/orchestrator/cache.ts` | Cache `build/<id>/cache/<step>/<inputHash>/` + `meta.json`, LRU, thư mục cache chia sẻ trên worker |
-| MOD-CLI-04 | `engine/build/packager/src/{index.ts, collect.ts, check-assets.ts, merge.ts, textures.ts, compress.ts, split-core.ts, modules.ts, metrics.ts, manifest.ts, credits.ts}` | Packager theo zone × tier (PSC-CLI-02) |
+| MOD-CLI-04 | `engine/build/packager/src/{index.ts, collect.ts, check-assets.ts, merge.ts, textures.ts, compress.ts, split-core.ts, modules.ts, metrics.ts, manifest.ts, credits.ts}` | Packager theo zone × tier (PSC-CLI-02). Hiện có (CR-06, T-0026, T-0032): `pack-game.ts, manifest.ts, glb.ts, io.ts, audio.ts, textures.ts, metrics.ts, publish.ts, publish-diff.ts`; chưa làm ở E2, làm ở E4 (asset): `check-assets.ts`, `merge.ts`, `compress.ts`, `credits.ts` |
 | MOD-CLI-05 | `engine/cli/src/commands/publish.ts`, `engine/build/packager/src/publish.ts`, `tools/scripts/secret-scan.mjs` | Xuất bản tĩnh, quét bí mật, `publish.json`, đích `poc`/`web` |
 | MOD-CLI-06 | `engine/cli/src/commands/{status, upgrade, import, brief}.ts` | Lệnh CR-01 (IF-CLI-04): `status`, `upgrade`, `import`, `brief confirm`; `build.ts` thêm cờ `--stale`, `--dry-run` |
 | MOD-CLI-07 | `engine/cli/src/orchestrator/cache-index.ts`, `engine/cli/src/orchestrator/stale.ts`, `engine/cli/src/status/sources-fs.ts` | Chỉ mục cache `cache/index.json` (SCH-RTM-09) cập nhật nguyên tử; `planStaleFs` bọc `planStale` của `@gamestudio/status` (DDD-00 MOD-GEN-20); dựng `StatusSources` từ thư mục game |
@@ -181,7 +181,7 @@ export function diffPublish(prev: GameDataFiles, cur: GameDataFiles, max = 200):
 
 | Mã | Cấu trúc | Đặc tả |
 |---|---|---|
-| DTO-RTM-01 | `manifest.json` (SCH-RTM-04) | `{schema:'manifest/1', gameId, publishVersion?, engineVersion, schemaVersion, dataHash, tiers: Tier[], startZone, spawn: {zone, pos:[x,y,z], yaw}, zones: [{id, bounds: {min:[x,z], max:[x,z]}, neighbors: string[], parts: {[tier]: {core: FileRef[], full: FileRef[]}}, bytes: {[tier]: {core, full}}, lightmaps: {[todId]: {[tier]: FileRef[]}}, nav?: {[agentType]: FileRef}}], modules: {combat?: true, dialogueAi?: true} /*CR-02 thay chunks*/, player: {semver, loaderUrl, bytes} /*Unity player dùng chung, POC-U1 ≤ 10 MB Brotli*/, fallbacks: {texture: 'png'\|'jpg'}, surfaceMap: FileRef, runtimeData: RuntimeData, credits: CreditGroup[]}`; `FileRef = {path, bytes, sha256}` |
+| DTO-RTM-01 | `manifest.json` (SCH-RTM-04) | `{schema:'manifest/1', gameId, publishVersion?, engineVersion, schemaVersion, dataHash, tiers: Tier[], startZone, spawn: {zone, pos:[x,y,z], yaw}, zones: [{id, bounds: {min:[x,z], max:[x,z]}, neighbors: string[], parts: {[tier]: {core: FileRef[], full: FileRef[]}}, bytes: {[tier]: {core, full}}, lightmaps: {[todId]: {[tier]: FileRef[]}}, nav?: {[agentType]: FileRef}}], modules: {combat?: true, dialogueAi?: true} /*CR-02 thay chunks*/, player: {semver, loaderUrl, bytes} /*Unity player dùng chung, POC-U1 ≤ 10 MB Brotli*/, fallbacks: {texture: 'png'\|'jpg'}, surfaceMap: FileRef, runtimeData: RuntimeData, environment: {hdri: [{id, env, envRaw, sky, sh}], materials: FileRef[]}, audio: {ambience: [{zone, todIds, ref, volume, loop, loopPoints?, durationS, file, sidecar}]}, credits: CreditGroup[] /*rỗng tới khi có bước credits (E4)*/}` /*CR-06: environment, audio thêm ở T-0026, T-0030, T-0031*/; `FileRef = {path, bytes, sha256}` |
 | DTO-RTM-02 | `RuntimeData` / `RuntimeDataDiff` (IF-RTM-04) | `RuntimeData = {entities: {npc, animals, interactions, player}, dialogue, behaviors, state, atmosphere, postFx, timeOfDay, spawns, ambience}` (phần "chỉ runtime" của dữ liệu); `RuntimeDataDiff = {version: number, ops: JsonPatchOp[] /*tương đối RuntimeData*/}` |
 | DTO-RTM-03 | `publish.json` (SCH-RTM-06) | `{schema:'publish/1', gameId, publishVersion, publishedAt, engineVersion, schemaVersion, dataHash, tiers, qa: {result, reportRef}, notMet: bool, dev: bool, dialogueAi: bool, credits: FileRef}`; v0.2 (CR-01, FR-CLI-12) thêm `previousVersion?: number, dataVersion: number, changes: {kind: 'them'\|'sua'\|'xoa', file, objectId, fields: string[]}[] /*≤200*/, changesMore?: number` |
 | DTO-RTM-04 | `tier-table.json` (SCH-RTM-08) | `{rules: [{gpuRegex, tier, note}], defaults: {cao: {deviceMemoryMin: 12}, vua: {deviceMemoryMin: 8, minScreenPx: 1080}}, dprMax: {thap: 1.0, vua: 1.5, cao: 2.0, toi_da: 2.5}}` |
@@ -440,7 +440,7 @@ runBuild(o):
 ### PSC-CLI-02 Packager (ALG-CLI-02)
 ```
 pack(ctx) cho mỗi tier trong game.tiers:
-  1 thu: chunks địa hình, instances veg/placement, asset glb dùng tới, nhân vật, âm thanh M4A (ADR-037), lightmap mốc baked, nguồn navmesh (`nav/sources.json`, DDD-05 DTO-CHR-06)
+  1 thu: chunks địa hình, instances veg/placement, asset glb dùng tới, nhân vật, âm thanh M4A (ADR-037), lightmap mốc baked, nguồn navmesh (`nav/sources.json`, DDD-05 DTO-CHR-06); (CR-06, T-0026) packager là một bước toàn game, các tier cùng cặp (`maxTexture`, `coreTextureMax`) dùng chung texture `tex/t<max>-<core>/`
   2 checkAssets: mọi AssetRef: provenance hợp lệ + license ∈ cho phép + status DaDuyet (trừ prototypes/**) → thiếu: ERR-AST-03 (fail, liệt kê)
   3 merge tĩnh: theo chunk 64 m, nhóm theo vật liệu: glTF-Transform dedup → weld → join → flatten; vật lặp ≥ 4 lần → EXT_mesh_gpu_instancing
   4 vật liệu: gộp trùng hash; nếu > budgets.materials → texture-atlas (sharp, padding 8 px) cho nhóm vật liệu đơn giản
@@ -448,7 +448,7 @@ pack(ctx) cho mỗi tier trong game.tiers:
      phần core (bước 7): mọi map ≤ 1024² và ETC1S, kể cả map 'sharp' (POC-U1: 8 KTX2 2048² UASTC mất 8,0 s chuyển mã trên A56 lần đầu)
      kèm fallback PNG (map có alpha) / JPG q85 ở độ phân giải ½
   6 hình học: Meshopt (EXT_meshopt_compression) + quantize (vị trí 14 bit, normal 8, uv 12); mọi glb ghi `scene: 0` mặc định (POC-U1: glTFast cần cảnh mặc định, `terrain.mesh` cũ thiếu)
-  7 tách core/full: core = địa hình LOD2–3 + collider + vật trong 60 m quanh spawn (zone xuất phát) + mip thấp (texture ½ hoặc ¼); full = phần còn lại
+  7 tách core/full: core = địa hình LOD1 (CR-06, T-0026, T-0028: trùng đỉnh collider LOD1, tránh lún khi lên dốc, đo A56; LOD0/2/3 vào full tới khi player có LODGroup) + collider + vật trong 60 m quanh spawn (zone xuất phát) + mip thấp (texture ½ hoặc ¼); full = phần còn lại
   8 module tuỳ chọn (CR-02): ghi manifest.modules.combat=true khi features.combat.enabled||hunting.enabled; mã module luôn nằm trong Unity player; không còn chunk JS, recast.wasm (NavMesh dựng lúc nạp zone)
      kiểm ngược: cờ tắt mà manifest có modules.combat hoặc asset tag 'combat' → fail ERR-CBT-04 (DDD-06 PSC-CBT-01)
   9 metrics: drawCalls = Σ(mesh sau gộp × số vật liệu) + số lô instancing (Graphics.RenderMeshInstanced) + ước lượng veg (loài × LOD × chunk thấy được tối đa); tris, materials, maxTexture, zoneDownloadMB
@@ -463,6 +463,7 @@ publish(target):
   qa = runQa(level 'nhe'); notMet = qa.result == 'fail' vì ngân sách
   secret-scan(buildDir) bằng gitleaks detect --no-git --source <dir> --redact → phát hiện → dừng, thoát 4
   publish.json (DTO-RTM-03); copy → publish/<publishVersion>/ (index.html, manifest, zones, engine path tham chiếu /engine/<semver>/)
+  (CR-06, T-0032: chưa làm ở E2, làm ở E3/E6 — QA nhẹ khi xuất bản: `qa.result = 'chua_chay'` tới khi có `@gamestudio/qa`; đích `poc`/`web`: hiện dùng `engine/unity/dev/publish-poc.ps1`)
   target poc: rsync -a --delete publish/<v>/ <poc-host>:/srv/play/<gameId>/<v>/ ; target web: gọi API-WEB-51 với gói
   không bao giờ đặt cờ "đã duyệt"/cổng (FR-CLI-07)
 ```
@@ -704,3 +705,4 @@ Bản test thêm `addInitScript` bọc `WebGL2RenderingContext.prototype.{drawEl
 | 1.1 | 25/11/2026 | Claude | CR-02 (runtime Unity, ADR-036; Huy duyệt phân tích 25/11/2026): viết lại mục 2.1 (MOD-RTM-01…17 sang C# `engine/unity`), 3.1 (giao diện C#), SEQ-RTM-01, 02, PSC-RTM-01, PSC-CLI-02 bước 8 (module thay chunk), TC-RTM-04; MOD-QA-04 giữ bọc WebGL2 |
 | 1.2 | 26/11/2026 | Claude | CR-02 sau POC-U1: PSC-RTM-01 làm ấm shader trước "Chơi"; PSC-CLI-02 bước 1 (M4A, nguồn navmesh), 5 (texture core ≤ 1024 ETC1S), 6 (glb có `scene` mặc định), 8, 9; PSC-QA bot dùng `Physics.CheckCapsule` thay BVH |
 | 1.3 | 28/11/2026 | Claude | CR-03 (Huy duyệt 28/11/2026): MOD-RTM-16 đổi thư mục `Editor/` thành `EditorMode/` |
+| 1.4 | 29/11/2026 | Claude | CR-06 (Huy duyệt 29/11/2026): DTO-RTM-01 thêm `environment`, `audio`, `credits` rỗng tới E4; PSC-CLI-02 bước 1 (dùng chung texture theo cặp), bước 7 (core = địa hình LOD1); MOD-CLI-04 tệp hiện có và tệp hoãn E4; MOD-RTM-05 lật trục X, collider `.r32`; PSC-CLI-03 QA nhẹ và đích poc/web hoãn; MOD-RTM-15 bản C# Pcg32/Expr (T-0026…T-0032) |

@@ -4,7 +4,7 @@
 |---|---|
 | Mã | CR-06 |
 | Yêu cầu | Huy đồng ý gom lệch thành một change request khi duyệt G-E2 (29/11/2026) |
-| Trạng thái | **Đề xuất, chờ Huy duyệt** (chưa sửa tài liệu đã duyệt) |
+| Trạng thái | **Đã duyệt và đã áp** (Huy duyệt 29/11/2026) |
 | Người soạn | Claude, 29/11/2026 |
 | ADR kèm | Không (không đổi quyết định đã chốt; chỉ ghi cách làm thực tế và trường dữ liệu mới) |
 
@@ -78,3 +78,21 @@ Khi làm E2, mã đi khác tài liệu đã duyệt ở một số chỗ: thêm 
 ## 4. Đề xuất
 
 Duyệt toàn bộ mục **[Mã]** và **[Hoãn]** như trên. Sau khi Huy duyệt, Claude sửa các tài liệu, ghi lịch sử thay đổi "CR-06 (Huy duyệt …)", chạy truy vết, commit một lần.
+
+## 5. Đã áp
+
+Huy duyệt ngày 29/11/2026 ("Đồng ý cả 2"). Claude đã sửa tài liệu cùng ngày; mỗi tài liệu có dòng lịch sử "CR-06 (Huy duyệt 29/11/2026)".
+
+| Tài liệu | Phiên bản mới |
+|---|---|
+| DDD-00 | 1.4 (MOD-GEN-01, 02, 08, PSC-GEN-03) |
+| DDD-02 | 1.2 |
+| DDD-03 | 1.2 |
+| DDD-04 | 1.4 |
+| DDD-05 | 1.3 |
+| DDD-09 | 1.2 |
+| SRS-01 | 1.2 (FR-INT-19, AC-01-05) |
+| SRS-09 | 1.4 (FR-DEV-02, FR-DEV-20, AC-09-01) |
+| HANDOFF-API.md | mục 4 bỏ "8 skill gốc", scaffold Vite; ghi ngày 29/11/2026 |
+
+Các mục **[Hoãn]** được ghi trong tài liệu là "chưa làm ở E2, làm ở <pha>". Script truy vết SRS, TSD, DDD, UIUX chạy sau khi sửa: không lỗi, không mã trùng, không tham chiếu thiếu.

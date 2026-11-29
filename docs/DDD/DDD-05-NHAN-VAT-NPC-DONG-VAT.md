@@ -3,8 +3,8 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | DDD-05 |
-| Phiên bản | 1.2 |
-| Ngày | 28/11/2026 |
+| Phiên bản | 1.3 |
+| Ngày | 29/11/2026 |
 | Tài liệu cha | DDD-00 `DDD-00-TONG-QUAN.md` |
 | TSD nguồn | TSD-05 v1.2 (IF-CHR-01…04, SCH-CHR-01…06, ALG-CHR-01…16, TST-CHR-01…10) |
 | SRS nguồn | SRS-05 v1.1 (FR-CHR-01…44, NFR-CHR-01…04) |
@@ -25,7 +25,7 @@ Thiết kế chi tiết người chơi (controller viên nang, camera), khung x�
 
 | Mã | Tệp | Trách nhiệm |
 |---|---|---|
-| MOD-CHR-01 | `CameraPlayer/PlayerController.cs`, `CameraPlayer/PlayerSystem.cs` | Hệ thống `cameraPlayer` (order 20): controller viên nang trên `CharacterController` của Unity Physics, trạng thái di chuyển STM-CHR-01 |
+| MOD-CHR-01 | `CameraPlayer/PlayerController.cs`, `CameraPlayer/PlayerSystem.cs` | Hệ thống `cameraPlayer` (order 20): controller viên nang trên `CharacterController` của Unity Physics, trạng thái di chuyển STM-CHR-01. Hiện có (CR-06, T-0028): `PlayerController(PlayerConfig, TerrainHeights)`, `Tick(dt, input, camYaw)`; `PlayerSystem` thay `CameraPlayerSystem`; thân viên nang tạm |
 | MOD-CHR-02 | `CameraPlayer/ThirdPersonCamera.cs`, `CameraPlayer/FirstPersonCamera.cs` | Camera ngôi ba (sphere cast, kéo gần), ngôi một (head-bob) |
 | MOD-CHR-03 | `Characters/FamilyRegistry.cs`, `Characters/FamilyLoader.cs` (glTFast) | Nạp `family.json`, khung xương, clip của họ |
 | MOD-CHR-04 | `Characters/CharactersSystem.cs`, `Characters/AnimatorPool.cs` (Playables `AnimationMixerPlayable`), `Characters/FootIk.cs`, `Characters/HeadLook.cs`, `Characters/CharacterLod.cs` | Hệ thống `characters` (order 40): pool đồ thị Playables, IK chân, xoay đầu, LOD hình |
@@ -77,7 +77,8 @@ public enum AgentType : byte { Nguoi, Thu4Nho, Thu4Lon, GiaCam }                
 // CameraPlayer/PlayerController.cs
 public sealed class PlayerController {
   public PlayerController(EngineContext ctx, PlayerJson cfg);  // tạo CharacterController (radius, height, slopeLimit, stepOffset)
-  public void Tick(float dt, in InputState input);             // PSC-CHR-02
+                                                               // CR-06, T-0028: bản đã chạy là PlayerController(PlayerConfig, TerrainHeights)
+  public void Tick(float dt, in InputState input);             // PSC-CHR-02; bản đã chạy: Tick(dt, input, camYaw)
   public Vector3 Pos { get; } public Vector3 Vel { get; } public PlayerMoveState State { get; }  // STM-CHR-01
   public void Teleport(Vector3 p, float yaw);
 }
@@ -173,6 +174,8 @@ EP-WEB-14 ghi phiên bản → `data.version` (runtimeOnly) → `Engine.applyRun
 | `Ngoi` | `abilities.sit` và nhấn ngồi | nhấn lại hoặc di chuyển → `Dung` |
 | `Boi` | `surface = nuoc_sau` và `abilities.swim` | ra khỏi nước sâu → `Di` |
 | `TruotDoc` | dốc > `maxSlopeDeg` dưới chân | dốc ≤ ngưỡng → `Dung` |
+
+CR-06 (T-0028): chưa làm ở E2, làm ở E3 (thế giới: nước, `playArea`) và E4 (nhân vật): `Ngoi`, `Boi`, kẹp `playArea` (PSC-CHR-08), bước chân, camera ngôi một, `Input/ActionButtons.cs`.
 
 `nuoc_sau` khi `swim=false`: controller chặn ở mép (không vào `Boi`). Trạng thái phát `EVT_AGENT_STATE` với `a = −1` cho HUD/âm thanh.
 
@@ -453,3 +456,4 @@ Pool 8 `AudioSource` 3D (`spatialBlend = 1`, rolloff tuyến tính; tier Thấp 
 | 1.0 | 23/11/2026 | Huy | Duyệt bộ DDD; thay đổi sau đây theo change request |
 | 1.1 | 26/11/2026 | Claude | CR-02 (ADR-036) và POC-U1: mục 2 runtime sang C# `engine/unity` (MOD-CHR-01…17), MOD-CHR-18 bước `navmesh` chỉ gom nguồn; mục 3 giao diện C#; DTO-CHR-06, EP-CHR-01; PSC-CHR-02 (`CharacterController`), 03, 04 (Playables), 07 (NavMesh theo ô bất đồng bộ), 15, 16; CFG-CHR-03…07; OID-CHR-02 |
 | 1.2 | 28/11/2026 | Claude | CR-05 (ADR-038; Huy chọn 28/11/2026): OID-CHR-02 ghi số đo T-0019 và mục tiêu mới; DTO-CHR-06 thêm `schema`, `zone` như bước navmesh đã ghi |
+| 1.3 | 29/11/2026 | Claude | CR-06 (Huy duyệt 29/11/2026): MOD-CHR-01, IF PlayerController theo bản đã chạy (`PlayerController(PlayerConfig, TerrainHeights)`, `Tick(dt, input, camYaw)`, `PlayerSystem` thay `CameraPlayerSystem`, thân viên nang tạm); STM-CHR-01 ghi hoãn `Ngoi`, `Boi`, kẹp `playArea`, bước chân, camera ngôi một, `ActionButtons.cs` (T-0028) |

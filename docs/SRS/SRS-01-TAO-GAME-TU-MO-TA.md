@@ -3,8 +3,8 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | SRS-01 |
-| Phiên bản | 1.1 |
-| Ngày | 23/11/2026 |
+| Phiên bản | 1.2 |
+| Ngày | 29/11/2026 |
 | Tài liệu cha | SRS-00 `SRS-00-TONG-QUAN.md` |
 | BRD nguồn | BRD-01 v0.1; BRD-00 v0.5 (BR-01…05, BR-73, BR-75, BR-93, BR-94); BRD-10 (BR-119…122, v1.1) |
 | Module | `game-intake` (thư viện dùng chung), skill `engine-intake`, lệnh `/new-game`, `engine new-game`; màn hình chat của Web Studio (SRS-08) |
@@ -190,7 +190,7 @@ Cột "Nguồn" ghi mã BRD được đáp ứng. Ưu tiên M/S/C theo BRD.
 |---|---|---|---|---|
 | FR-INT-17 | Hệ thống quản lý trạng thái brief theo mục 6.3; mọi yêu cầu build (CLI, Web, worker) kiểm brief của game ở trạng thái `DaXacNhan`, nếu không thì từ chối với ERR-INT-06 | BR-02, BR-02.1 | M | E1, W1 |
 | FR-INT-18 | Xác nhận tạo `BriefVersion` có số (v1, v2…), người xác nhận, thời điểm, hash SHA-256 của brief và dữ liệu khởi tạo | BR-02.2 | M | E1, W1 |
-| FR-INT-19 | Sửa brief đã xác nhận tạo bản vN+1 ở `ChoXacNhan`; hệ thống liệt kê bước build và zone bị ảnh hưởng theo đồ thị phụ thuộc (SRS-04 mục 6.2) và ước lượng thời gian build lại | BR-02.3 | M | E1, W1 |
+| FR-INT-19 | Sửa brief đã xác nhận tạo bản vN+1 ở `ChoXacNhan`; hệ thống liệt kê bước build và zone bị ảnh hưởng theo đồ thị phụ thuộc (SRS-04 mục 6.2) và ước lượng thời gian build lại. CR-06 (T-0032): ở E2 phiên bản **dữ liệu** do CLI giữ (`build/data-versions.json`, ghi khi build đủ thành công); brief vN+1 sau xác nhận chưa làm ở E2, làm ở W1, W3 | BR-02.3 | M | E1, W1 |
 
 ### 4.5 Style bible và bảng màu
 
@@ -403,7 +403,7 @@ Endpoint web tương ứng: API-WEB-10…14 (SRS-08 mục 8).
 | AC-01-02 | FR-INT-04, QT-INT-06 | Mô tả không nêu góc nhìn → có câu hỏi, mặc định ngôi ba |
 | AC-01-03 | FR-INT-13, QT-INT-07 | "săn hươu trong rừng" → `hunting=true`, câu hỏi về `combat` |
 | AC-01-04 | FR-INT-17, ERR-INT-06 | Gọi build khi `ChoXacNhan` → từ chối |
-| AC-01-05 | FR-INT-19 | Đổi thời điểm sau khi build zone 1 → v2, ảnh hưởng liệt kê `lighting` zone 1 |
+| AC-01-05 | FR-INT-19 | Đổi thời điểm sau khi build zone 1 → v2, ảnh hưởng liệt kê `lighting` zone 1 (CR-06: phần `lighting` kiểm lại ở E5, khi có bước lighting; ở E2 đạt về cơ chế) |
 | AC-01-06 | FR-INT-06 | Mô tả "hiện thực" + "hoạt hình" → câu hỏi bắt buộc |
 | AC-01-07 | FR-INT-11 | Tượng Phật chi tiết → mục "Asset rủi ro cao" mức Cao, hướng CC0 trước |
 | AC-08-03 (BRD-08) | FR-INT-23…25 | "thêm 5 con gà ở sân" → thẻ đề xuất; chỉ áp sau Duyệt; có mốc phiên bản |
@@ -446,3 +446,4 @@ Endpoint web tương ứng: API-WEB-10…14 (SRS-08 mục 8).
 | 0.1 | 22/11/2026 | Claude | Bản đầu từ BRD-01 v0.1 |
 | 1.0 | 22/11/2026 | Claude | Huy duyệt; chấp nhận các giá trị "(đề xuất)" và đề xuất của Open item làm giá trị nền; đổi trạng thái sang Đã duyệt |
 | 1.1 | 23/11/2026 | Claude | CR-01 (Huy yêu cầu 23/11/2026: luồng xây dựng cho game đang làm dở hoặc đã có): thêm UC-INT-07, FR-INT-31…34, QT-INT-09, 10, `ChangeProposal.briefUpdate`, mục 6.5 `IntakeSession`, API-INT-06, ERR-INT-09, AC-CR01-01…03; Huy duyệt 23/11/2026 (giá trị "(đề xuất)" mới được chấp nhận làm giá trị nền) |
+| 1.2 | 29/11/2026 | Claude | CR-06 (Huy duyệt 29/11/2026): FR-INT-19 (phiên bản dữ liệu phía CLI, brief vN+1 hoãn W1/W3), AC-01-05 (phần `lighting` kiểm lại ở E5) (T-0032) |

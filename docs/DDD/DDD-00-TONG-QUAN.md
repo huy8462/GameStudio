@@ -3,13 +3,13 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | DDD-00 |
-| Phiên bản | 1.3 |
-| Ngày | 28/11/2026 |
+| Phiên bản | 1.4 |
+| Ngày | 29/11/2026 |
 | Chủ sở hữu / người duyệt | Huy |
 | Người soạn | Claude |
 | Nguồn | TSD-00…09 v1.1, riêng TSD-00, 01, 04, 09 v1.2 và TSD-08 v1.3 (đã duyệt, CR-01); SRS-00…09 v1.0, riêng SRS-00 v1.2, SRS-01, 04, 09 v1.1, SRS-06 v1.1, SRS-08 v1.2 (đã duyệt); ADR-016…033 (đã chốt), BRD-00 v0.5 |
 | Quyết định áp dụng | QĐ-13 chiến đấu/săn bắt là module tuỳ chọn, mặc định tắt; QĐ-14 hội thoại NPC tĩnh, AI khi chạy tuỳ chọn và chỉ qua cổng AI phía server; QĐ-15 Web Studio riêng, chỉ người được mời (CH-23); TD-01…18 (ADR-016…033) |
-| Trạng thái | Đã duyệt (Huy, 23/11/2026); **v1.1 runtime Unity theo CR-02** (Huy duyệt phân tích 25/11/2026), chờ Huy xem lại; v1.3 tiêu đề COOP/COEP cho trang chơi (CR-05, ADR-038) |
+| Trạng thái | Đã duyệt (Huy, 23/11/2026); **v1.1 runtime Unity theo CR-02** (Huy duyệt phân tích 25/11/2026), chờ Huy xem lại; v1.3 tiêu đề COOP/COEP cho trang chơi (CR-05, ADR-038); v1.4 gom lệch E2 (CR-06, Huy duyệt 29/11/2026) |
 
 > DDD đi một tầng dưới TSD: TSD nói **dùng gì và theo thuật toán nào**, DDD nói **viết vào tệp nào, lớp và hàm nào, chữ ký kiểu ra sao, bảng CSDL có cột và chỉ mục gì, API nhận và trả gì, luồng gọi và máy trạng thái ra sao, xử lý lỗi và cấu hình thế nào, kiểm thử những ca nào**. Mục tiêu là một phiếu Claude Code có thể mở đúng một mục DDD, viết mã và test mà không phải đoán. DDD không định nghĩa lại mã của SRS/TSD, không tự chốt số SRS còn mở. Hai số còn mở theo SRS được thiết kế thành **tham số cấu hình** với giá trị khởi tạo: LOD hành vi 30/80 m (OI-CHR-07) và ngân sách chiến đấu tier Vừa 3 kẻ tấn công / 20 đạn (OI-CBT-05).
 
@@ -104,8 +104,8 @@ Nhóm như SRS/TSD: `GEN`, `INT`, `WLD`, `AST`, `RTM`, `QA`, `CLI`, `CHR`, `CBT`
 
 | Mã | Module | Nội dung |
 |---|---|---|
-| MOD-GEN-01 | `engine/shared/rng/src/pcg32.ts` | `class Pcg32 { constructor(seed: number, stream?: number); nextU32(): number; float(): number /* [0,1) */; int(min: number, max: number): number /* đóng hai đầu */; pick<T>(arr: readonly T[]): T; shuffleInPlace<T>(arr: T[]): void; fork(id: string): Pcg32; state(): {state: bigint, inc: bigint} }`. Trạng thái 64 bit lưu bằng hai `Uint32` (hi/lo) để không cấp phát `BigInt` trong vòng nóng; `state()` chỉ dùng cho test |
-| MOD-GEN-02 | `engine/shared/rng/src/derive-seed.ts` | `deriveSeed(...parts: (string \| number)[]): number` = 4 byte đầu SHA-256(`parts.join('\|')`) big-endian, `>>> 0`. Bản trình duyệt dùng SHA-256 thuần JS đồng bộ (`@noble/hashes/sha256`, ~4 KB) vì `crypto.subtle` là bất đồng bộ |
+| MOD-GEN-01 | `engine/shared/rng/src/pcg32.ts` (bản C# `Shared/Rng/Pcg32.cs`, namespace `GameStudio`, CR-06, T-0027) | `class Pcg32 { constructor(seed: number, stream?: number); nextU32(): number; float(): number /* [0,1) */; int(min: number, max: number): number /* đóng hai đầu */; pick<T>(arr: readonly T[]): T; shuffleInPlace<T>(arr: T[]): void; fork(id: string): Pcg32; state(): {state: bigint, inc: bigint} }`. Trạng thái 64 bit lưu bằng hai `Uint32` (hi/lo) để không cấp phát `BigInt` trong vòng nóng; `state()` chỉ dùng cho test |
+| MOD-GEN-02 | `engine/shared/rng/src/derive-seed.ts` (bản C# `Pcg32.DeriveSeed`, CR-06, T-0027) | `deriveSeed(...parts: (string \| number)[]): number` = 4 byte đầu SHA-256(`parts.join('\|')`) big-endian, `>>> 0`. Bản trình duyệt dùng SHA-256 thuần JS đồng bộ (`@noble/hashes/sha256`, ~4 KB) vì `crypto.subtle` là bất đồng bộ |
 | MOD-GEN-03 | `engine/build/py/gsrng.py` | `class Pcg32` và `derive_seed(*parts)` cùng thuật toán; vector chuẩn `engine/shared/rng/vectors.json` (5 seed × 1.000 giá trị) dùng chung cho Vitest và pytest |
 
 #### PSC-GEN-01 PCG32 và `fork`
@@ -131,7 +131,7 @@ fork(id): return new Pcg32(deriveSeed(this.nextU32(), id), stream = deriveSeed(i
 | MOD-GEN-05 | `engine/schema/src/hash.ts` | `sha256Hex(data: string \| Uint8Array): string` (Node: `node:crypto`; trình duyệt: `@noble/hashes`) — gói chọn bản cài qua `exports` điều kiện `"browser"`/`"node"`; `dataHash(files: Record<string, unknown>): string` = SHA-256 của chuỗi nối `path + '\n' + canonicalize(json) + '\n'` theo đường dẫn đã sắp |
 | MOD-GEN-06 | `engine/schema/src/patch.ts` | `applyPatch(doc, ops, opts?: {validate?: boolean}): Result<{doc, touchedFiles: string[]}>` (bất biến: trả bản mới, chia sẻ cấu trúc không đổi); `invertPatch(docBefore, ops): JsonPatchOp[]`; `pointerGet/Set/Remove`; `touchedFiles` = tiền tố `/<file>` của mỗi `path` (dữ liệu web lưu dạng `{ "game.json": {...}, "world.json": {...}, "entities/npc/ong-lao.json": {...} }` nên mã hoá `~1` cho `/` trong tên tệp) |
 | MOD-GEN-07 | `engine/schema/src/validate.ts` | `validate(kind: SchemaKind, data: unknown): ValidationError[]`; `validateFiles(files): Record<path, ValidationError[]>` chọn `kind` theo đường dẫn (bảng `kindByPath` mục 3.3); Ajv standalone sinh lúc build gói vào `dist/validators.js` (ESM) và `dist/validators.cjs` (cho hook H-03, DDD-09) |
-| MOD-GEN-08 | `engine/schema/src/impact.ts` | `impact(changed: JsonPointer[], ctx: {impactMap: ImpactMap, stepGraph: StepGraph, zonesOf: (p) => string[], history?: DurationHistory}): ImpactResult` (ALG-GEN-04, PSC-GEN-03) |
+| MOD-GEN-08 | `engine/schema/src/impact.ts` (CR-06, T-0032: `impact` nằm trong `@gamestudio/schema`; hoãn `isNewAppearance` tới E4) | `impact(changed: JsonPointer[], ctx: {impactMap: ImpactMap, stepGraph: StepGraph, zonesOf: (p) => string[], history?: DurationHistory}): ImpactResult` (ALG-GEN-04, PSC-GEN-03) |
 | MOD-GEN-09 | `engine/schema/src/budget.ts` | `evaluate(metrics, limits, fpsTarget?): {result, checks}` (ALG-GEN-03, PSC-GEN-04) |
 
 ### 3.3 Bảng `kindByPath` (SCH-GEN-01…06)
@@ -176,6 +176,7 @@ outputHash(outDir): list = sort([(rel(f), sha256(f)) for f in walk(outDir) if f 
 ### 3.5 Phân tích ảnh hưởng (ALG-GEN-04)
 
 #### PSC-GEN-03 `impact`
+CR-06 (T-0032): mẫu chỉ runtime viết dạng con trỏ có `~1`; `isNewAppearance` chưa làm ở E2, làm ở E4 (chưa có asset nhân vật).
 ```
 impactMap: [{pointer: '/world.json/vegetation', steps: ['vegetation'], perZone: true}, ...]   # sinh từ mọi step.json
 runtimeOnlyPatterns: ['/entities~1npc~1*', '/entities~1animals~1*', '/entities~1interactions~1*',
@@ -490,3 +491,4 @@ DDD-01…09 có mục "Truy vết" ánh xạ FR/NFR và thành phần TSD sang t
 | 1.1 | 25/11/2026 | Claude | CR-02 (runtime Unity, ADR-036): MOD-GEN-14 thành Unity player `engine/unity`; luật dependency-cruiser (2), (3); dòng NFR-GEN-10 |
 | 1.2 | 26/11/2026 | Claude | CR-02 phần còn lại sau POC-U1: cột "Gói" của danh mục DDD-02…07 trỏ vào `engine/unity`, CFG-GEN-04 |
 | 1.3 | 28/11/2026 | Claude | CR-05 (ADR-038, Huy chọn 28/11/2026): mục 9 trang chơi gửi COOP/COEP |
+| 1.4 | 29/11/2026 | Claude | CR-06 (Huy duyệt 29/11/2026): MOD-GEN-01, 02 có bản C# `Shared/Rng/Pcg32.cs` (namespace `GameStudio`, vector chung `rng/vectors.json` thêm shuffle, pick); MOD-GEN-08, PSC-GEN-03 `impact` trong `@gamestudio/schema`, mẫu chỉ runtime dạng con trỏ `~1`, `isNewAppearance` hoãn E4 (T-0027, T-0032) |

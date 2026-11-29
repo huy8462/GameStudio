@@ -1,6 +1,6 @@
 # GameStudio: bàn giao ngữ cảnh để tiếp tục dự án
 
-Cập nhật 23/11/2026 (lần 2: đối chiếu hiện trạng tài liệu và máy dev, thêm mục 6.1 chuẩn bị E0). File này là ngữ cảnh khởi động cho mọi phiên làm việc tiếp theo. Theo quyết định của Huy ngày 23/11/2026, dự án chủ yếu được làm qua gói Max của Huy (Claude Code/ứng dụng Claude) để build game, không qua API tính theo token. Không chứa khoá bí mật. Trả lời và viết tài liệu bằng tiếng Việt.
+Cập nhật 23/11/2026 (lần 2: đối chiếu hiện trạng tài liệu và máy dev, thêm mục 6.1 chuẩn bị E0); 29/11/2026: áp CR-06 (gom lệch tài liệu E2, Huy duyệt) vào DDD-00, 02, 03, 04, 05, 09 và SRS-01, 09, sửa mục 4 theo T-0024. File này là ngữ cảnh khởi động cho mọi phiên làm việc tiếp theo. Theo quyết định của Huy ngày 23/11/2026, dự án chủ yếu được làm qua gói Max của Huy (Claude Code/ứng dụng Claude) để build game, không qua API tính theo token. Không chứa khoá bí mật. Trả lời và viết tài liệu bằng tiếng Việt.
 
 ## 1. Dự án và mục tiêu
 GameStudio là engine web game 3D dùng lại được cùng Web Studio để người dùng tạo, chỉnh và làm tiếp game từ mô tả. Thư mục gốc trên máy Huy: `C:\GameStudio` (brief gốc `GAME-ENGINE-WEB3D-BRIEF.md`, bản 6, 22/11/2026, quyết định QĐ-01…15). Thiết bị đích: Galaxy A56, mục tiêu 30 fps, tier "Vừa". Brief ưu tiên tài liệu gọn, độ chặt chẽ tối thiểu (`rigor: minimal`).
@@ -43,10 +43,10 @@ Trên Windows PowerShell phải bật UTF-8 trước, nếu không script sẽ d
 Một khung monorepo và dịch vụ `ai-gateway` đã được dựng thử rồi **gỡ bỏ hoàn toàn** ngày 23/11/2026 theo yêu cầu của Huy (dự án làm chủ yếu qua gói Max).
 
 Từ 23/11/2026, `C:\GameStudio` là **repo git cục bộ** (Huy chọn không dùng remote; không có GitHub). Nhánh `main` gồm:
-- `f771f5e` E0-01: fork `threejs-game-skills@8286774`. Skill nằm ở `.claude/skills/` (8 skill gốc), đã bỏ `threejs-3d-generator`/Tripo và phần Codex. Có thêm `UPSTREAM.md`, `.gitattributes` (LF) và `.gitignore` theo TSD-09 §6. `LICENSE` trùng vendor.
+- `f771f5e` E0-01: fork `threejs-game-skills@8286774`. Skill nằm ở `.claude/skills/`; từ T-0024 (CR-02, CR-06) chỉ còn 2 skill gốc `threejs-image-generator`, `threejs-audio-generator` (cùng `engine-intake` và 5 skill `engine-unity-*`); đã bỏ `threejs-3d-generator`/Tripo, 6 skill Three.js và phần Codex. Có thêm `UPSTREAM.md`, `.gitattributes` (LF) và `.gitignore` theo TSD-09 §6. `LICENSE` trùng vendor.
 - `7977f93`: tài liệu dự án (`docs/`, brief, file này).
 - Nhánh `vendor/upstream` = bản gốc nguyên vẹn. Remote `upstream` chỉ fetch (push bị vô hiệu).
-- Kiểm thử helper của bộ gốc: `pnpm test:helpers` (29 test Python + 48 test Node, đạt). Scaffold Vite gốc nằm trong `.claude/skills/threejs-gameplay-systems/assets/threejs-vite-game/`.
+- Kiểm thử helper của bộ gốc: `pnpm test:helpers` (29 test Python + 48 test Node, đạt). Scaffold Vite gốc cùng skill `threejs-gameplay-systems` đã xoá ở T-0024 (CR-06).
 - E0-02: khung monorepo pnpm + uv (Python 3.12.16 do uv quản lý). Lệnh kiểm tra: `pnpm lint`, `pnpm exec tsc -p tsconfig.json`, `pnpm test`, `pnpm depcruise`, `pnpm format:check`, `uv run ruff check`. **Chưa có gói engine/web nào** (`engine/`, `web/` mới có README).
 - E0-04/05: studio AI `.claude/` + `CLAUDE.md` + `project.yaml` + pre-commit gitleaks; ADR-001…015. `node tools/scripts/structure-check.mjs` kiểm cấu trúc và LICENSE trùng vendor. 53 test Vitest đạt.
 - E0-03: gói đầu tiên `@gamestudio/cli`, lệnh `pnpm doctor` (build + chạy `engine doctor`). Chromium của Playwright (bản 1255) đã cài; `@gltf-transform/cli` 4.5.1 thêm vào devDependencies gốc.
