@@ -16,14 +16,14 @@ manualChecks:
   - { id: c11, desc: "A56 rừng + cỏ + bố trí + 27 động vật: fps ≥ 30, draw call ≤ 120, tam giác ≤ 650k" }
   - { id: c12, desc: "A56: thấy nhà, chum, đá, hàng rào; động vật đi lại, chuyển dáng mượt" }
   - { id: m1, desc: "Duyệt CR-08 và phần hoãn" }
-a56: { lan1: { fpsAvg: 59.6, fpsP5: 51.9, frameMsP95: 19.25, trisMax: 650459, trisAvg: 262310, drawCallsMax: 357, drawCallsAvg: 275, loadInteractiveS: 11.0, placement: 76, animals: 27, navmeshFramesOver100: 2, note: "gói đúng (có cỏ): draw call vượt 120 → động vật một vật liệu bảng màu, tắt bóng con nhỏ, ẩn > 60 m; địa hình không đổ bóng; chờ đo lần 2" } }
+a56: { lan1: { fpsAvg: 59.6, fpsP5: 51.9, frameMsP95: 19.25, trisMax: 650459, trisAvg: 262310, drawCallsMax: 357, drawCallsAvg: 275, loadInteractiveS: 11.0, placement: 76, animals: 27, navmeshFramesOver100: 2, note: "gói đúng (có cỏ): draw call vượt 120 → động vật một vật liệu bảng màu, tắt bóng con nhỏ, ẩn > 60 m; địa hình không đổ bóng; chờ đo lần 2" }, lan2: { fpsAvg: 60.1, fpsP5: 54.8, frameMsP95: 18.25, frameMsMax: 22, trisMax: 643184, trisAvg: 249360, drawCallsMax: 188, drawCallsAvg: 132, loadInteractiveS: 17.8, navmeshFramesOver100: 2, note: "sau sửa: draw call 357 → 188 (tb 275 → 132), vẫn > 120; tam giác 643k ≤ 650k; ~60 fps, khung chậm nhất khi chơi 22 ms" } }
 risks:
   - "Phát hiện ở E4: lệnh qa/visual và bản poc E3 (stage-e3) lấy nhầm gói packager cũ ngày 29/11 10:13 (trước T-0036, T-0037): baseline E3 và số đo A56 lần 2–3 là của gói chưa có cỏ, chưa có runtime (hậu kỳ, sương theo dữ liệu). Đã sửa (chọn gói mới nhất theo thời điểm). Số A56 ở E4 sẽ là số đầu tiên có cỏ thật."
   - "A56 lần 1: tam giác 650.459 chạm ngưỡng 650k khi có cỏ (E3 đo 548k là gói chưa có cỏ); NavMesh lát 16 m không giảm khung khựng (200 ms, 2 khung > 100 ms, tile người chơi 1,8 s) — cần dựng NavMesh ngoài luồng chính hoặc nướng sẵn (E6)."
   - "Lỗi số đo lod0Sum (JSON sai) làm dừng player khi báo perf/view; đã sửa trước khi đóng gói stage-e4."
   - "Động vật hành vi tối giản (chưa graph, chưa IK chân); mô hình khối low-poly chưa qua style bible."
   - "Ánh sáng turntable thủ tục, chưa HDRI studio; chưa ảnh trong cảnh."
-proposal: "Đề xuất QUA G-E4 có điều kiện sau khi đo A56 (c11, c12) và duyệt CR-08."
+proposal: "Đề xuất QUA G-E4 có điều kiện: mọi AC tự kiểm đạt; A56 ~60 fps, tam giác 643k đạt, draw call 188 (tb 132) chưa đạt 120 → phiếu đầu E5 gộp khối địa hình lõi (64 lưới riêng) và vật liệu đồ bố trí, đo lại; NavMesh khựng lúc nạp xử lý ở E6. Cần Huy duyệt CR-08."
 status: cho_huy
 ---
 
