@@ -56,6 +56,8 @@ export interface AssetRecord {
     bones: string[];
     clips: Record<string, { durationS: number; loop: boolean }>;
     baseSpeed: { walk: number; run: number };
+    /** T-0047: thứ tự điểm ảnh bảng màu (một vật liệu). */
+    parts?: { name: string; color: string }[];
   };
   provenanceRef: string;
   createdBy: string;

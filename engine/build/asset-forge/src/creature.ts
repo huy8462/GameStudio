@@ -50,6 +50,7 @@ export interface CreatureMeta {
   clips: Record<string, { durationS: number; loop: boolean }>;
   baseSpeed: { walk: number; run: number };
   tris: number;
+  parts: { name: string; color: string }[];
 }
 
 /** Chạy Blender sinh một sinh vật; trả bản ghi asset (chưa ghi registry). */
@@ -132,7 +133,7 @@ export function forgeCreature(
       files: { lod0: `${rel}/lod0.glb` },
       stats,
       budgetCheck: budgetCheck(stats, cap),
-      animation: { family: res.family, bones: res.bones, clips: res.clips, baseSpeed: res.baseSpeed },
+      animation: { family: res.family, bones: res.bones, clips: res.clips, baseSpeed: res.baseSpeed, parts: res.parts },
       provenanceRef: provRel,
       createdBy: o.by,
       createdAt: o.nowIso,

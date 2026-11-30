@@ -40,6 +40,11 @@ def hex_rgb(h: str) -> tuple[float, float, float]:
     return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)  # type: ignore[return-value]
 
 
+def hex_rgb_srgb(h: str) -> tuple[float, float, float]:
+    """Màu sRGB 0..1 (ảnh bảng màu lưu sRGB; khác hex_rgb tuyến tính cho hệ số vật liệu)."""
+    return tuple(int(h[i : i + 2], 16) / 255 for i in (1, 3, 5))  # type: ignore[return-value]
+
+
 def clear() -> None:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.scene.render.fps = FPS
@@ -115,15 +120,29 @@ def build_mesh(bones, colors: dict) -> bpy.types.Object:
         groups.append((name, list(range(base, base + 8))))
     mesh.from_pydata([tuple(v) for v in verts], [], faces)
     mesh.update()
-    for f, m in zip(mesh.polygons, mats, strict=True):
-        f.material_index = m
+    # T-0047 (A56: 357 draw call): một vật liệu cho cả con — ảnh bảng màu N×1 (mỗi phần một điểm ảnh, lọc Closest),
+    # UV mỗi mặt trỏ tâm điểm ảnh của phần; player đổi màu bằng cách dựng lại ảnh bảng màu (animal.colors).
+    n = len(parts)
+    img = bpy.data.images.new("palette", n, 1, alpha=False)
+    px = []
     for part in parts:
-        mat = bpy.data.materials.new(part)
-        mat.use_nodes = True
-        bsdf = mat.node_tree.nodes["Principled BSDF"]
-        bsdf.inputs["Base Color"].default_value = (*hex_rgb(colors.get(part, DEFAULT_COLORS.get(part, "#808080"))), 1.0)
-        bsdf.inputs["Roughness"].default_value = 0.85
-        mesh.materials.append(mat)
+        px += [*hex_rgb_srgb(colors.get(part, DEFAULT_COLORS.get(part, "#808080"))), 1.0]
+    img.pixels.foreach_set(px)
+    img.pack()
+    uv = mesh.uv_layers.new(name="UVMap")
+    for f, m in zip(mesh.polygons, mats, strict=True):
+        for li in f.loop_indices:
+            uv.data[li].uv = ((m + 0.5) / n, 0.5)
+    mat = bpy.data.materials.new("palette")
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes["Principled BSDF"]
+    tex = mat.node_tree.nodes.new("ShaderNodeTexImage")
+    tex.image = img
+    tex.interpolation = "Closest"
+    mat.node_tree.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.85
+    mesh.materials.append(mat)
+    obj["gs_parts"] = json.dumps(parts)
     for name, idx in groups:
         g = obj.vertex_groups.new(name=name)
         g.add(idx, 1.0, "REPLACE")
@@ -212,7 +231,8 @@ def main() -> int:
         clear()
         bones = scaled(fam["bones"](), params)
         rig = build_armature(bones)
-        body = build_mesh(bones, {**DEFAULT_COLORS, **params.get("colors", {})})
+        colors = {**DEFAULT_COLORS, **params.get("colors", {})}
+        body = build_mesh(bones, colors)
         body.parent = rig
         mod = body.modifiers.new("rig", "ARMATURE")
         mod.object = rig
@@ -240,6 +260,8 @@ def main() -> int:
             "clips": clips,
             "baseSpeed": {"walk": round(fam["walk"] * speed, 3), "run": round(fam["run"] * speed, 3)},
             "tris": tris,
+            # Thứ tự điểm ảnh của ảnh bảng màu (T-0047): player dựng lại ảnh khi animal.colors ghi đè.
+            "parts": [{"name": p, "color": colors.get(p, "#808080")} for p in json.loads(body["gs_parts"])],
         }
         (out / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
         if a.preview:

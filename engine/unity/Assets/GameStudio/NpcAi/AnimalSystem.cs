@@ -16,6 +16,16 @@ namespace GameStudio
         public override string Id => "animals";
         public override int Order => GameStudio.Order.Characters;
         public const float Blend = 0.2f;
+        /// <summary>Ẩn cá thể xa camera (bớt draw call skinning; A56 T-0047). Chim xa hơn vì bay cao.</summary>
+        public const float VisibleM = 60f, VisibleBirdM = 120f;
+        float nextCull;
+
+        static void SetVisible(Agent a, bool on)
+        {
+            if (a.Visible == on) return;
+            a.Visible = on;
+            foreach (var r in a.Renderers) r.enabled = on;
+        }
 
         sealed class Species
         {
@@ -34,7 +44,8 @@ namespace GameStudio
             public Pcg32 Rng;
             public Vector3 Target;
             public float Until, Speed, Angle;
-            public bool Moving;
+            public bool Moving, Visible = true;
+            public Renderer[] Renderers;
             public string Clip;
         }
 
@@ -116,13 +127,13 @@ namespace GameStudio
                         body.SetParent(go.transform, false);
                         body.localScale = new Vector3(-s.Scale, s.Scale, s.Scale); // glTFast lật X
                         if (!await import.InstantiateMainSceneAsync(body)) { Object.Destroy(go); break; }
-                        Recolor(body, colors);
+                        ApplyLook(body, MiniJson.Arr(o.TryGetValue("parts", out var pv) ? pv : null), colors, s.Family == "nguoi" || s.Family == "thu4_lon");
                         proto = body;
                     }
                     else body = Object.Instantiate(proto, go.transform, false);
                     var anim = body.GetComponentInChildren<Animation>();
                     var rng = new Pcg32(Pcg32.DeriveSeed("animal", zone, s.Id, i));
-                    var a = new Agent { S = s, T = go.transform, A = anim, Rng = rng, Angle = (float)rng.Float() * 360f };
+                    var a = new Agent { S = s, T = go.transform, A = anim, Rng = rng, Angle = (float)rng.Float() * 360f, Renderers = go.GetComponentsInChildren<Renderer>() };
                     var p = RandomPoint(s, rng);
                     go.transform.position = Ground(p, s.Family);
                     go.transform.rotation = Quaternion.Euler(0, a.Angle, 0);
@@ -133,13 +144,28 @@ namespace GameStudio
             ctx.Perf?.Extra.Add("animals", $"{{\"zone\":\"{zone}\",\"agents\":{agents.Count}}}");
         }
 
-        static void Recolor(Transform body, Dictionary<string, object> colors)
+        /// <summary>T-0047 (A56: 357 draw call): mô hình một vật liệu "palette" + ảnh bảng màu N×1 theo `parts`; dựng lại ảnh với
+        /// màu ghi đè của animal.colors (Closest, không mip), gán cho mọi bản sao của loài. Tắt bóng với con nhỏ (&lt; 0,6 m).</summary>
+        static void ApplyLook(Transform body, List<object> parts, Dictionary<string, object> colors, bool shadows)
         {
-            if (colors == null) return;
+            Texture2D pal = null;
+            if (parts != null && parts.Count > 0)
+            {
+                pal = new Texture2D(parts.Count, 1, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = "palette" };
+                for (int i = 0; i < parts.Count; i++)
+                {
+                    var pt = MiniJson.Obj(parts[i]);
+                    string name = MiniJson.Str(pt, "name"), hex = MiniJson.Str(pt, "color");
+                    if (colors != null && colors.TryGetValue(name ?? "", out var hv) && hv is string over) hex = over;
+                    pal.SetPixel(i, 0, ColorUtility.TryParseHtmlString(hex ?? "#808080", out var c) ? c : Color.gray);
+                }
+                pal.Apply(false, true);
+            }
             foreach (var r in body.GetComponentsInChildren<Renderer>())
-                foreach (var m in r.materials)
-                    if (colors.TryGetValue(m.name.Replace(" (Instance)", ""), out var hv) && hv is string hex && ColorUtility.TryParseHtmlString(hex, out var col))
-                        m.SetColor("_BaseColor", col.linear);
+            {
+                r.shadowCastingMode = shadows ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                if (pal != null) r.material.SetTexture("_BaseMap", pal);
+            }
         }
 
         Vector3 RandomPoint(Species s, Pcg32 rng)
@@ -196,9 +222,13 @@ namespace GameStudio
         {
             if (agents.Count == 0 || dt <= 0f) return;
             var player = ctx.Player != null ? ctx.Player.position : new Vector3(1e6f, 0, 0);
+            bool cull = t >= nextCull;
+            if (cull) nextCull = t + 0.5f;
+            var cam = ctx.Camera != null ? ctx.Camera.transform.position : player;
             foreach (var a in agents)
             {
                 var pos = a.T.position;
+                if (cull) SetVisible(a, (pos - cam).sqrMagnitude < (a.S.Family == "chim" ? VisibleBirdM * VisibleBirdM : VisibleM * VisibleM));
                 if (a.S.Family == "chim" || a.S.Family == "ca")
                 {
                     // Bay/bơi vòng quanh nhà: vận tốc theo walk, clip fly/swim.

@@ -86,6 +86,7 @@ export function run(ctx: AnimalsCtx): { metrics: Record<string, number>; warning
       model: dst,
       clips: rec.animation.clips,
       baseSpeed: rec.animation.baseSpeed,
+      parts: rec.animation.parts ?? [],
       speed: a.speed ?? rec.animation.baseSpeed,
       scale: a.scale ?? 1,
       colors: a.colors ?? {},

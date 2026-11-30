@@ -237,7 +237,10 @@ namespace GameStudio
                 // collider LOD1, nav) dùng thẳng toạ độ thế giới (x đông, z bắc), nên lật lại để lưới hiển thị trùng
                 // collider (trên A56 người chơi lún tới nửa thân khi đi xa gốc toạ độ).
                 node.transform.localScale = new Vector3(-1f, 1f, 1f);
-                return await GltfLoader.Load(url, node.transform, engine.Ctx.TerrainMaterial);
+                if (!await GltfLoader.Load(url, node.transform, engine.Ctx.TerrainMaterial)) return false;
+                // T-0047 (A56 E4: 357 draw call): địa hình không đổ bóng (chỉ nhận bóng) — bớt một lượt vẽ mỗi khối trong bản đồ bóng.
+                foreach (var r in node.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                return true;
             }
             if (f.Path.EndsWith(".ktx2", StringComparison.OrdinalIgnoreCase))
             {
