@@ -111,7 +111,7 @@ async function forgeOne(
     lod0Tris: lods.tris[0] ?? 0,
     lod1Tris: lods.tris[1] ?? 0,
     lod2Tris: lods.tris[2] ?? 0,
-    materials: mb.parts.size,
+    materials: 1, // T-0048: một vật liệu bảng màu
     maxTexture: 0,
     sizeMB: Math.round((bytes / 1048576) * 1000) / 1000,
   };

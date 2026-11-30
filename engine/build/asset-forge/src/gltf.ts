@@ -1,6 +1,8 @@
 // T-0042 (MOD-AST-07; PSC-AST-05; NFR-AST-03). MeshBuilder → glTF Document: một mesh, mỗi khe vật liệu một primitive,
 // vật liệu PBR màu đặc theo bảng màu khe (ghi đè bằng `materialRefs` dạng {slot: '#rrggbb'}); thứ tự khe sắp theo tên để
 // glb tất định. Collider đơn giản (PSC-AST-05): AABB; thuôn (tỉ lệ cạnh > 3) → capsule theo trục dài.
+import { crc32, deflateSync } from 'node:zlib';
+
 import { Document } from '@gltf-transform/core';
 
 import { bounds, type MeshBuilder, type V3 } from './mesh.js';
@@ -15,43 +17,80 @@ export const SLOT_COLORS: Readonly<Record<string, string>> = {
   rom: '#c9a25a',
 };
 
-const lin = (hex: string): [number, number, number] =>
-  [1, 3, 5].map((i) => {
-    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  }) as [number, number, number];
+/** PNG RGB 8 bit tối giản (một hàng), tất định — ảnh bảng màu cho asset một vật liệu. */
+export function paletteToPng(hexes: readonly string[]): Uint8Array {
+  const w = hexes.length;
+  const raw = Buffer.alloc(1 + w * 3);
+  hexes.forEach((h, i) => {
+    for (let c = 0; c < 3; c++) raw[1 + i * 3 + c] = parseInt(h.slice(1 + c * 2, 3 + c * 2), 16);
+  });
+  const chunk = (type: string, data: Buffer): Buffer => {
+    const len = Buffer.alloc(4);
+    len.writeUInt32BE(data.length);
+    const td = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(crc32(td) >>> 0);
+    return Buffer.concat([len, td, crc]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(w, 0);
+  ihdr.writeUInt32BE(1, 4);
+  ihdr[8] = 8; // bit depth
+  ihdr[9] = 2; // RGB
+  return Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    chunk('IHDR', ihdr),
+    chunk('IDAT', deflateSync(raw, { level: 9 })),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+}
 
+/**
+ * T-0048 (A56 G-E4: draw call): một primitive, một vật liệu `palette` cho cả asset — ảnh bảng màu N×1 (mỗi khe một điểm
+ * ảnh, lọc NEAREST), UV0 trỏ tâm điểm ảnh của khe. Bỏ tiling UV (vật liệu màu đặc), kim loại/độ nhám chung.
+ */
 export function toDocument(mb: MeshBuilder, name: string, colors: Readonly<Record<string, string>> = {}): Document {
   const doc = new Document();
   const buf = doc.createBuffer();
-  const mesh = doc.createMesh(name);
-  for (const slot of [...mb.parts.keys()].sort()) {
+  const slots = [...mb.parts.keys()].sort().filter((s) => (mb.parts.get(s)?.idx.length ?? 0) > 0);
+  const hexes = slots.map((s) => colors[s] ?? SLOT_COLORS[s] ?? '#808080');
+  const pos: number[] = [];
+  const nrm: number[] = [];
+  const uv: number[] = [];
+  const idx: number[] = [];
+  slots.forEach((slot, k) => {
     const p = mb.parts.get(slot);
-    if (!p || p.idx.length === 0) continue;
-    const hex = colors[slot] ?? SLOT_COLORS[slot] ?? '#808080';
-    const mat = doc
-      .createMaterial(slot)
-      .setBaseColorFactor([...lin(hex), 1])
-      .setRoughnessFactor(slot === 'kim' ? 0.45 : 0.85)
-      .setMetallicFactor(slot === 'kim' ? 0.6 : 0)
-      .setDoubleSided(slot === 'ngoi' || slot === 'tuong');
-    const acc = (type: 'VEC3' | 'VEC2', a: number[]) =>
-      doc.createAccessor().setType(type).setArray(new Float32Array(a)).setBuffer(buf);
-    const prim = doc
-      .createPrimitive()
-      .setAttribute('POSITION', acc('VEC3', p.pos))
-      .setAttribute('NORMAL', acc('VEC3', p.nrm))
-      .setAttribute('TEXCOORD_0', acc('VEC2', p.uv))
-      .setIndices(doc.createAccessor().setType('SCALAR').setArray(new Uint32Array(p.idx)).setBuffer(buf))
-      .setMaterial(mat);
-    mesh.addPrimitive(prim);
-  }
+    if (!p) return;
+    const base = pos.length / 3;
+    pos.push(...p.pos);
+    nrm.push(...p.nrm);
+    for (let i = 0; i < p.pos.length / 3; i++) uv.push((k + 0.5) / slots.length, 0.5);
+    for (const i of p.idx) idx.push(base + i);
+  });
+  const tex = doc.createTexture('palette').setImage(paletteToPng(hexes)).setMimeType('image/png');
+  const mat = doc
+    .createMaterial('palette')
+    .setBaseColorTexture(tex)
+    .setRoughnessFactor(0.85)
+    .setMetallicFactor(0)
+    .setDoubleSided(true);
+  const info = mat.getBaseColorTextureInfo();
+  info?.setMagFilter(9728).setMinFilter(9728); // NEAREST
+  const acc = (type: 'VEC3' | 'VEC2', a: number[]) =>
+    doc.createAccessor().setType(type).setArray(new Float32Array(a)).setBuffer(buf);
+  const prim = doc
+    .createPrimitive()
+    .setAttribute('POSITION', acc('VEC3', pos))
+    .setAttribute('NORMAL', acc('VEC3', nrm))
+    .setAttribute('TEXCOORD_0', acc('VEC2', uv))
+    .setIndices(doc.createAccessor().setType('SCALAR').setArray(new Uint32Array(idx)).setBuffer(buf))
+    .setMaterial(mat);
+  const mesh = doc.createMesh(name).addPrimitive(prim);
   // Cảnh mặc định bắt buộc: glTFast InstantiateMainSceneAsync không dựng gì khi glb thiếu scene (turntable trống, T-0044).
   const scene = doc.createScene(name).addChild(doc.createNode(name).setMesh(mesh));
   doc.getRoot().setDefaultScene(scene);
   return doc;
 }
-
 export type Collider =
   | { shape: 'box'; center: V3; size: V3 }
   | { shape: 'capsule'; center: V3; radius: number; height: number; axis: 'x' | 'y' | 'z' };

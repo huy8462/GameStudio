@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { type BudgetCheck, type CheckResult, evaluate } from '@gamestudio/schema';
 
 import { packAudio } from './audio.js';
+import { mergeTerrainLod } from './terrain-merge.js';
 import { animalFiles, packTrees, placementFiles, usedSpecies, vegetationFiles } from './vegetation.js';
 import { withDefaultScene } from './glb.js';
 import { put, spawnHeight } from './io.js';
@@ -146,19 +147,29 @@ function copyHdri(input: PackGameInput): Manifest['environment']['hdri'] {
   });
 }
 
-function zoneFiles(input: PackGameInput, z: PackZoneInput): { core: FileRef[]; full: FileRef[]; patched: number } {
+async function zoneFiles(
+  input: PackGameInput,
+  z: PackZoneInput,
+): Promise<{ core: FileRef[]; full: FileRef[]; patched: number }> {
   const core: FileRef[] = [];
   const full: FileRef[] = [];
   let patched = 0;
   const chunks = join(z.meshDir, 'chunks');
-  for (const c of existsSync(chunks) ? readdirSync(chunks).sort() : []) {
-    for (const lod of [...LOD_CORE, ...LOD_FULL]) {
+  const names = existsSync(chunks) ? readdirSync(chunks).sort() : [];
+  // T-0048: LOD lõi gộp 2 × 2 khối (draw call A56); LOD full giữ từng chunk.
+  for (const lod of LOD_CORE) {
+    const have = names.filter((c) => existsSync(join(chunks, c, `lod${lod}.glb`)));
+    for (const [f, buf] of await mergeTerrainLod(chunks, have, lod))
+      core.push(put(input.outDir, `zones/${z.id}/terrain/core-lod${lod}/${f}`, buf));
+  }
+  for (const c of names) {
+    for (const lod of LOD_FULL) {
       const src = join(chunks, c, `lod${lod}.glb`);
       if (!existsSync(src)) continue;
       const g = withDefaultScene(readFileSync(src));
       if (g.changed) patched++;
       const ref = put(input.outDir, `zones/${z.id}/terrain/${c}/lod${lod}.glb`, g.buf);
-      (LOD_CORE.includes(lod) ? core : full).push(ref);
+      full.push(ref);
     }
   }
   const extra: [string | undefined, string][] = [
@@ -231,7 +242,7 @@ export async function packGame(input: PackGameInput): Promise<PackGameResult> {
   for (const z of [...input.zones].sort((a, b) => (a.id < b.id ? -1 : 1))) {
     const def = zonesDef.get(z.id);
     if (!def) throw new Error(`zone '${z.id}' không có trong world.json`);
-    const files = zoneFiles(input, z);
+    const files = await zoneFiles(input, z);
     patched += files.patched;
     files.core.push(...(audio.byZone.get(z.id)?.core ?? []));
     files.full.push(...(audio.byZone.get(z.id)?.full ?? []));

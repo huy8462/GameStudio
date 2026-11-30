@@ -249,6 +249,18 @@ importers:
       '@gamestudio/schema':
         specifier: workspace:*
         version: link:../../schema
+      '@gltf-transform/core':
+        specifier: 4.5.1
+        version: 4.5.1
+      '@gltf-transform/extensions':
+        specifier: 4.5.1
+        version: 4.5.1
+      '@gltf-transform/functions':
+        specifier: 4.5.1
+        version: 4.5.1(@types/node@24.19.2)
+      meshoptimizer:
+        specifier: 1.2.0
+        version: 1.2.0
 
   engine/build/steps/animals:
     dependencies:
