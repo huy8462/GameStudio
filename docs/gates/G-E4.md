@@ -24,10 +24,12 @@ risks:
   - "Động vật hành vi tối giản (chưa graph, chưa IK chân); mô hình khối low-poly chưa qua style bible."
   - "Ánh sáng turntable thủ tục, chưa HDRI studio; chưa ảnh trong cảnh."
 proposal: "Đề xuất QUA G-E4 có điều kiện: mọi AC tự kiểm đạt; A56 ~60 fps, tam giác 643k đạt, draw call 188 (tb 132) chưa đạt 120 → phiếu đầu E5 gộp khối địa hình lõi (64 lưới riêng) và vật liệu đồ bố trí, đo lại; NavMesh khựng lúc nạp xử lý ở E6. Cần Huy duyệt CR-08."
-status: cho_huy
+huyConfirm: { by: Huy, at: 2026-11-30T22:20, note: "Duyệt G-E4 có điều kiện như trên và duyệt CR-08, sang E5" }
+conditions: ["Phiếu đầu E5: gộp khối địa hình lõi và vật liệu đồ bố trí, đo lại A56 draw call ≤ 120", "NavMesh khựng lúc nạp: E6"]
+status: da_qua
 ---
 
-# Báo cáo cổng G-E4 (chờ Huy)
+# Báo cáo cổng G-E4 (đã qua có điều kiện 30/11/2026)
 
 Đích (SRS-00 §4.3): bố trí (FR-WLD-25…27), asset 3D (FR-AST-01…13, 31…33, 35), khung xương, mô hình, animation (FR-CHR-10, 24, 25, 30, 36, 39, 41); AC-03-01…06, AC-05-02.
 

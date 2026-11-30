@@ -3,8 +3,8 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | DDD-05 |
-| Phiên bản | 1.3 |
-| Ngày | 29/11/2026 |
+| Phiên bản | 1.4 |
+| Ngày | 30/11/2026 |
 | Tài liệu cha | DDD-00 `DDD-00-TONG-QUAN.md` |
 | TSD nguồn | TSD-05 v1.2 (IF-CHR-01…04, SCH-CHR-01…06, ALG-CHR-01…16, TST-CHR-01…10) |
 | SRS nguồn | SRS-05 v1.1 (FR-CHR-01…44, NFR-CHR-01…04) |
@@ -27,12 +27,12 @@ Thiết kế chi tiết người chơi (controller viên nang, camera), khung x�
 |---|---|---|
 | MOD-CHR-01 | `CameraPlayer/PlayerController.cs`, `CameraPlayer/PlayerSystem.cs` | Hệ thống `cameraPlayer` (order 20): controller viên nang trên `CharacterController` của Unity Physics, trạng thái di chuyển STM-CHR-01. Hiện có (CR-06, T-0028): `PlayerController(PlayerConfig, TerrainHeights)`, `Tick(dt, input, camYaw)`; `PlayerSystem` thay `CameraPlayerSystem`; thân viên nang tạm |
 | MOD-CHR-02 | `CameraPlayer/ThirdPersonCamera.cs`, `CameraPlayer/FirstPersonCamera.cs` | Camera ngôi ba (sphere cast, kéo gần), ngôi một (head-bob) |
-| MOD-CHR-03 | `Characters/FamilyRegistry.cs`, `Characters/FamilyLoader.cs` (glTFast) | Nạp `family.json`, khung xương, clip của họ |
-| MOD-CHR-04 | `Characters/CharactersSystem.cs`, `Characters/AnimatorPool.cs` (Playables `AnimationMixerPlayable`), `Characters/FootIk.cs`, `Characters/HeadLook.cs`, `Characters/CharacterLod.cs` | Hệ thống `characters` (order 40): pool đồ thị Playables, IK chân, xoay đầu, LOD hình |
+| MOD-CHR-03 | `Characters/FamilyRegistry.cs`, `Characters/FamilyLoader.cs` (glTFast) | Nạp `family.json`, khung xương, clip của họ. Hiện có (CR-08, T-0046): khung xương 6 họ + clip trong `engine/build/blender/creature/families.py`, mô hình sinh thẳng trên khung xương (không retarget), thông tin họ trong `asset.animation` |
+| MOD-CHR-04 | `Characters/CharactersSystem.cs`, `Characters/AnimatorPool.cs` (Playables `AnimationMixerPlayable`), `Characters/FootIk.cs`, `Characters/HeadLook.cs`, `Characters/CharacterLod.cs` | Hệ thống `characters` (order 40): pool đồ thị Playables, IK chân, xoay đầu, LOD hình. Hiện có (CR-08, T-0047): `NpcAi/AnimalSystem.cs` Animation Legacy glTFast (CrossFade 0,2 s, tốc độ clip theo baseSpeed), một vật liệu bảng màu, tắt bóng con nhỏ, ẩn > 60 m; IK chân, HeadLook, CharacterLod chưa làm (E6) |
 | MOD-CHR-05 | `Characters/CrowdInstancing.cs`, `Shaders/Vat.shadergraph` | Đám đông xa bằng VAT trên GPU |
 | MOD-CHR-06 | `NpcAi/AgentStore.cs` | `AgentStore` SoA bằng `NativeArray` (DTO-CHR-08) |
 | MOD-CHR-07 | `NpcAi/Graph/{GraphLoader.cs, GraphCompile.cs}`; kiểm tĩnh và gộp `extends` chạy ở build/Web Studio (`engine/shared/behavior/src/{check.ts, extends.ts}`) | Nạp graph đã gộp, biên dịch điều kiện bằng `Shared/Expr` C# |
-| MOD-CHR-08 | `NpcAi/Actions/{Idle, Patrol, Wander, Goto, Follow, React, Graze, Rest, Herd, Flee, AnimalAction}.cs`, `NpcAi/Actions/ActionRegistry.cs` | Thư viện hành động (`ActionImpl`) |
+| MOD-CHR-08 | `NpcAi/Actions/{Idle, Patrol, Wander, Goto, Follow, React, Graze, Rest, Herd, Flee, AnimalAction}.cs`, `NpcAi/Actions/ActionRegistry.cs` | Thư viện hành động (`ActionImpl`). CR-08: E4 dùng hành vi tối giản trong AnimalSystem (nghỉ, lang thang, chạy trốn, bay/bơi vòng); thư viện hành động ở E6 |
 | MOD-CHR-09 | `NpcAi/Scheduler.cs` | Phân nhóm LOD hành vi, xoay vòng, nhảy cóc |
 | MOD-CHR-10 | `NpcAi/Nav/NavService.cs`, `NpcAi/Nav/NavMeshZoneBuilder.cs` | `NavService` bọc Unity AI Navigation (`NavMesh.CalculatePath`, `NavMeshAgent`); dựng `NavMeshData` theo ô bất đồng bộ lúc nạp zone, giữ trong phiên (CR-02, POC-U1) |
 | MOD-CHR-11 | `NpcAi/Perception.cs`, `NpcAi/Personality.cs` | Nhận thức người chơi, tham số tính cách |
@@ -102,7 +102,7 @@ Sự kiện runtime (IF-CHR-04) dùng `EventBus` (DDD-04): `EVT_AGENT_STUCK (a =
 |---|---|---|
 | DTO-CHR-01 | `player.json` (SCH-CHR-01) | `{model: AssetRef, family:'nguoi', heightM: 1.7, radiusM: 0.3, speed: {walk: 1.4, run: 4.0}, abilities: {jump: bool, sit: bool, swim: bool, climb: bool}, runInput: 'hold'\|'toggle', maxSlopeDeg: 40, stepHeightM: 0.35, customization?: {outfits: string[], colors: {[slot]: string[]}}}` |
 | DTO-CHR-02 | `npc.json` / `npc-template` (SCH-CHR-02) | `{id, name, role, template?: bool, appearance: {model: AssetRef, outfitVariant?, colors: {[slot]: hex}}, behavior: 'graph:<id>' \| BehaviorGraph, patrol?: [x,y,z][], schedule: ScheduleEntry[], dialogue?: NpcDialogue /*DDD-07*/, personality: Personality, interactable: bool, invulnerable: bool, essential: bool, homeRegion?: regionId, combat?: CombatBlock /*DDD-06*/}`; template thêm `variation: {outfits[], colors[], heightJitter: 0.05}` |
-| DTO-CHR-03 | `animal.json` (SCH-CHR-03) | `{id, species, family, model: AssetRef, behavior: 'graph:<id>', personality, speed: {walk, run}, sounds: {[behaviorState]: AudioRef[]}, minDepth? /*cá*/, adoptable?: bool, perchTags?: string[] /*chim*/, fleeRadius?, combat?}` |
+| DTO-CHR-03 | `animal.json` (SCH-CHR-03) | `{id, species, family, model: AssetRef, behavior: 'graph:<id>', personality, speed: {walk, run}, sounds: {[behaviorState]: AudioRef[]}, minDepth? /*cá*/, adoptable?: bool, perchTags?: string[] /*chim*/, fleeRadius?, combat?}`. CR-08 (T-0047): schema `animal/1`; `model`, `speed` tuỳ chọn (bản nháp intake), `spawn {count, around, radiusM}` thay luật xuất hiện tới E6 |
 | DTO-CHR-04 | Graph hành vi (SCH-CHR-04) | `{id, extends?: graphId, initial: stateId, states: [{id, action: ActionId, params: object}], transitions: [{from: stateId \| '*', to, when: string /*biểu thức*/, priority: int, cooldownS?: number}]}` |
 | DTO-CHR-05 | Luật xuất hiện (SCH-CHR-05) | `{id, zone, region, ref: 'animal:<id>' \| 'npc:template:<id>', min, max, hours: [[from,to]], group?: {size: [a,b], leader: bool}, seed}` |
 | DTO-CHR-06 | Nguồn navmesh (SCH-CHR-06, CR-02) | `build/<id>/<zone>/nav/sources.json` (schema `nav-sources/1`, CR-05) = `{schema: 'nav-sources/1', zone, agentTypes: [{agentType, radius, height, maxSlope, maxClimb}], voxelSize: 0.2, tileSize: 64, bounds, tiles: [{x, z, bounds}], sources: [{kind: 'terrain'\|'placement'\|'water_deep', ref, area: 'walkable'\|'not_walkable'}]}`; player dựng `NavMeshData` từng ô bằng `NavMeshBuilder.UpdateNavMeshDataAsync` |
@@ -373,7 +373,7 @@ Pool 8 `AudioSource` 3D (`spatialBlend = 1`, rolloff tuyến tính; tier Thấp 
 | CFG-CHR-03 | Mixer, IK | pool 12; IK tier ≥ Vừa trong 15 m; xoay đầu 4 m, ±70° | `Characters/CharactersConfig.cs` |
 | CFG-CHR-04 | Controller | bước con 0,25 m; viên nang r 0,3 m; bậc 0,35 m; dốc 40° | `player.json` + `CameraPlayer/CameraPlayerConfig.cs` |
 | CFG-CHR-05 | Camera ngôi ba | 3,5 m; sphere r 0,2 m; nội suy 0,1 s; head-bob 2 cm | `CameraPlayer/CameraPlayerConfig.cs` |
-| CFG-CHR-06 | NavMesh (CR-02) | `voxelSize` 0,2; ô 64 m; tối đa 1 ô dựng cùng lúc; giữ 2 zone trong phiên | `steps/navmesh/agent-types.ts` (thông số tác nhân), `NpcAi/Nav/NavMeshZoneBuilder.cs` |
+| CFG-CHR-06 | NavMesh (CR-02) | `voxelSize` 0,2; ô 64 m; tối đa 1 ô dựng cùng lúc; giữ 2 zone trong phiên | `steps/navmesh/agent-types.ts` (thông số tác nhân), `NpcAi/Nav/NavMeshZoneBuilder.cs`. CR-08 (T-0040): lát dựng 16 m trên Web; vẫn khựng ~170–200 ms lúc nạp (A56), xử lý ở E6 |
 | CFG-CHR-07 | Kẹt | < 0,2 m trong 5 s | `NpcAi/NpcAiConfig.cs` |
 
 ---
@@ -457,3 +457,4 @@ Pool 8 `AudioSource` 3D (`spatialBlend = 1`, rolloff tuyến tính; tier Thấp 
 | 1.1 | 26/11/2026 | Claude | CR-02 (ADR-036) và POC-U1: mục 2 runtime sang C# `engine/unity` (MOD-CHR-01…17), MOD-CHR-18 bước `navmesh` chỉ gom nguồn; mục 3 giao diện C#; DTO-CHR-06, EP-CHR-01; PSC-CHR-02 (`CharacterController`), 03, 04 (Playables), 07 (NavMesh theo ô bất đồng bộ), 15, 16; CFG-CHR-03…07; OID-CHR-02 |
 | 1.2 | 28/11/2026 | Claude | CR-05 (ADR-038; Huy chọn 28/11/2026): OID-CHR-02 ghi số đo T-0019 và mục tiêu mới; DTO-CHR-06 thêm `schema`, `zone` như bước navmesh đã ghi |
 | 1.3 | 29/11/2026 | Claude | CR-06 (Huy duyệt 29/11/2026): MOD-CHR-01, IF PlayerController theo bản đã chạy (`PlayerController(PlayerConfig, TerrainHeights)`, `Tick(dt, input, camYaw)`, `PlayerSystem` thay `CameraPlayerSystem`, thân viên nang tạm); STM-CHR-01 ghi hoãn `Ngoi`, `Boi`, kẹp `playArea`, bước chân, camera ngôi một, `ActionButtons.cs` (T-0028) |
+| 1.4 | 30/11/2026 | Claude | CR-08 (Huy duyệt 30/11/2026): MOD-CHR-03, 04, 08, DTO-CHR-03, CFG-CHR-06 (khung xương 6 họ, động vật E4; T-0040, T-0046, T-0047) |

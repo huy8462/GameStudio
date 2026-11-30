@@ -3,7 +3,7 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | DDD-04 |
-| Phiên bản | 1.5 |
+| Phiên bản | 1.6 |
 | Ngày | 30/11/2026 |
 | Tài liệu cha | DDD-00 `DDD-00-TONG-QUAN.md` |
 | TSD nguồn | TSD-04 v1.2 (IF-RTM-01…05, SCH-RTM-01…10, ALG-RTM-01…07, IF-CLI-01…04, ALG-CLI-01…08, ALG-QA-01…06, TST-RTM-01…08, TST-QA-01…04, TST-CLI-01…08); TSD-00 v1.2 (ALG-GEN-05, SCH-GEN-07) |
@@ -60,7 +60,7 @@ DDD này là hợp đồng chi tiết dùng chung: khung runtime (hệ thống, 
 | MOD-CLI-09 | `engine/cli/src/import/{unpack.ts, checks.ts, place.ts}` | Giải nén an toàn, kiểm `import/1` (SCH-RTM-10), chép vào `games/<id>/` hoặc áp `--into` (ALG-CLI-07) |
 | MOD-CLI-10 | `engine/build/packager/src/publish-diff.ts`, `engine/build/packager/src/source-snapshot.ts` | Bản chụp `.source-data.json.zst`, tính `changes[]` theo đối tượng (ALG-CLI-08) |
 | MOD-QA-01 | `engine/qa/src/{run.ts, light.ts, full.ts, server.ts, browser.ts}` | QA nhẹ/đầy đủ, máy chủ tĩnh cục bộ, Playwright |
-| MOD-QA-02 | `engine/qa/src/visual/{capture.ts, compare.ts, baseline.ts}` | Chụp góc, SSIM + pixelmatch, baseline. Hiện có (CR-07, T-0038): `visual/{png, compare, capture, run-visual}.ts`, SSIM khối 8×8 + tỉ lệ điểm ảnh khác tự viết (thay pixelmatch), chụp Chromium SwiftShader 640×360 qua bản build Unity player với `?view=x,y,z,yaw,pitch` (thời gian dừng, gió 0, báo `view-ready/1`, chờ ảnh đứng yên); baseline `games/<id>/qa/baseline/{<view>.png, baseline.json}` kèm người và lý do; lệnh `engine qa --visual [--accept-baseline ids\|all --reason --by]` |
+| MOD-QA-02 | `engine/qa/src/visual/{capture.ts, compare.ts, baseline.ts}` | Chụp góc, SSIM + pixelmatch, baseline. Hiện có (CR-07, T-0038): `visual/{png, compare, capture, run-visual}.ts`, SSIM khối 8×8 + tỉ lệ điểm ảnh khác tự viết (thay pixelmatch), chụp Chromium SwiftShader 640×360 qua bản build Unity player với `?view=x,y,z,yaw,pitch` (thời gian dừng, gió 0, báo `view-ready/1`, chờ ảnh đứng yên); baseline `games/<id>/qa/baseline/{<view>.png, baseline.json}` kèm người và lý do; lệnh `engine qa --visual [--accept-baseline ids\|all --reason --by]`. CR-08 (T-0040): chụp `?view=` tắt bóng mặc định (`?viewshadow=1` giữ), chờ nạp bất đồng bộ (`PendingLoads`); gói chụp là gói packager mới nhất theo thời điểm |
 | MOD-QA-03 | `engine/qa/src/bot/{bot-runner.ts, goals.ts, detectors.ts}` | Bot playtest |
 | MOD-QA-04 | `engine/qa/src/inspector/{gl-wrap.ts, stats.ts}` | Bọc `WebGL2RenderingContext`, đếm lệnh vẽ, đọc pixel |
 | MOD-QA-05 | `engine/qa/src/report/{summarize.ts, merge.ts}` | Gộp báo cáo, `summary` ≤ 20 dòng |
@@ -708,3 +708,4 @@ Bản test thêm `addInitScript` bọc `WebGL2RenderingContext.prototype.{drawEl
 | 1.3 | 28/11/2026 | Claude | CR-03 (Huy duyệt 28/11/2026): MOD-RTM-16 đổi thư mục `Editor/` thành `EditorMode/` |
 | 1.4 | 29/11/2026 | Claude | CR-06 (Huy duyệt 29/11/2026): DTO-RTM-01 thêm `environment`, `audio`, `credits` rỗng tới E4; PSC-CLI-02 bước 1 (dùng chung texture theo cặp), bước 7 (core = địa hình LOD1); MOD-CLI-04 tệp hiện có và tệp hoãn E4; MOD-RTM-05 lật trục X, collider `.r32`; PSC-CLI-03 QA nhẹ và đích poc/web hoãn; MOD-RTM-15 bản C# Pcg32/Expr (T-0026…T-0032) |
 | 1.5 | 30/11/2026 | Claude | CR-07 (Huy duyệt 30/11/2026): DTO-RTM-01 thêm `water`, `vegetation`, `runtime`; MOD-QA-02 tệp hiện có và `?view=`; MOD-CLI-08, PSC-CLI-06 `engine upgrade` thực tế; PSC-CLI-03 QA khi xuất bản hoãn E4 (T-0033…T-0039) |
+| 1.6 | 30/11/2026 | Claude | CR-08 (Huy duyệt 30/11/2026): MOD-QA-02 chụp không bóng, chờ nạp (T-0040) |

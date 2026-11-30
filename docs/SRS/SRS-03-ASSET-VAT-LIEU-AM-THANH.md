@@ -3,8 +3,8 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | SRS-03 |
-| Phiên bản | 1.1 |
-| Ngày | 26/11/2026 |
+| Phiên bản | 1.2 |
+| Ngày | 30/11/2026 |
 | Tài liệu cha | SRS-00 `SRS-00-TONG-QUAN.md` |
 | BRD nguồn | BRD-03 v0.1; BRD-00 v0.5 (BR-15…21, BR-62 phần nguồn, BR-67, BR-96, BR-109, BR-113) |
 | Module | `asset-import`, `asset-forge`, `kit-builder`, `materials`, phần âm thanh của `ui-audio`; skill `engine-cc0`, `engine-texture-proc`, `engine-asset-forge`, `engine-materials`, `threejs-image-generator`, `threejs-audio-generator`; lệnh `/asset-recipe` |
@@ -132,7 +132,7 @@ Ngoại lệ: nguồn ngoài danh sách trắng → ERR-AST-01; license không p
 | FR-AST-09 | Mesh hữu cơ bằng SDF, metaball hoặc script sculpt Blender cho vật thể độ chi tiết vừa (đá, gốc cây, tượng đơn giản) | BR-17.3 | S | E4 |
 | FR-AST-10 | Generator tự sinh UV, UV2 (vật tĩnh), LOD, collider đơn giản (hộp, viên nang hoặc lồi), provenance | BR-17.4 | M | E4 |
 | FR-AST-11 | `kit-builder` lắp công trình từ bộ kit module theo spec tham số: số gian, số tầng, kiểu mái, vật liệu, cửa; spec lưu như recipe | BR-17.5 | M | E4 |
-| FR-AST-12 | Với asset rủi ro cao, hệ thống sinh 3 ảnh tham chiếu Gemini (chính diện, bên, sau) theo style bible để generator bám tỷ lệ; ảnh lưu kèm provenance | BR-17.6 | S | E4 |
+| FR-AST-12 | Với asset rủi ro cao, hệ thống sinh 3 ảnh tham chiếu Gemini (chính diện, bên, sau) theo style bible để generator bám tỷ lệ; ảnh lưu kèm provenance | BR-17.6 | S | E4. CR-08: chưa làm ở E4 (cần khoá Gemini, gọi dịch vụ ngoài), làm khi Huy bật Gemini (ADR-031) |
 | FR-AST-13 | Khi viết generator cho họ mới: một phiếu riêng, mô hình khuyến nghị Opus (SRS-09 FR-DEV-07); không viết code dựng một asset đơn lẻ | QT-03-04 | M | E4 |
 
 ### 4.3 Vật liệu và texture
@@ -359,3 +359,4 @@ Endpoint web: API-WEB-40…44 (SRS-08 mục 8).
 | 0.1 | 22/11/2026 | Claude | Bản đầu từ BRD-03 v0.1 |
 | 1.0 | 22/11/2026 | Claude | Huy duyệt; chấp nhận các giá trị "(đề xuất)" và đề xuất của Open item làm giá trị nền; đổi trạng thái sang Đã duyệt |
 | 1.1 | 26/11/2026 | Claude | ADR-037 (POC-U1, CR-02): FR-AST-24 âm thanh chỉ AAC/M4A, bỏ Opus/WebM |
+| 1.2 | 30/11/2026 | Claude | CR-08 (Huy duyệt 30/11/2026): FR-AST-12 hoãn (ảnh tham chiếu Gemini) |

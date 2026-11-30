@@ -3,8 +3,8 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | DDD-03 |
-| Phiên bản | 1.2 |
-| Ngày | 29/11/2026 |
+| Phiên bản | 1.3 |
+| Ngày | 30/11/2026 |
 | Tài liệu cha | DDD-00 `DDD-00-TONG-QUAN.md` |
 | TSD nguồn | TSD-03 v1.2 (IF-AST-01…06, SCH-AST-01…06, ALG-AST-01…15, TST-AST-01…10) |
 | SRS nguồn | SRS-03 v1.1 (FR-AST-01…40, NFR-AST-01…04) |
@@ -23,23 +23,23 @@ Thiết kế chi tiết pipeline asset: nhập CC0 có kiểm license và chốn
 
 | Mã | Tệp | Trách nhiệm |
 |---|---|---|
-| MOD-AST-01 | `asset-import/src/safe-fetch.ts` | Tải URL an toàn: HTTPS, miền trong danh sách, phân giải DNS rồi chặn IP riêng, nối đúng IP đã kiểm, không theo chuyển hướng khác miền, ≤ 500 MB, 60 s; giải nén zip có kiểm zip-slip |
+| MOD-AST-01 | `asset-import/src/safe-fetch.ts` | Tải URL an toàn: HTTPS, miền trong danh sách, phân giải DNS rồi chặn IP riêng, nối đúng IP đã kiểm, không theo chuyển hướng khác miền, ≤ 500 MB, 60 s; giải nén zip có kiểm zip-slip. Chưa làm ở E4 (CR-08, T-0041): `engine asset import --file` nhận tệp đã tải + `<tệp>.source.json`; tự tải khi Huy duyệt |
 | MOD-AST-02 | `asset-import/src/license/{index.ts, polyhaven.ts, page.ts}` | Kiểm license theo nguồn (PSC-AST-01), lưu bằng chứng |
-| MOD-AST-03 | `asset-import/src/normalize.ts`, `engine/build/blender/convert/to_gltf.py` | Đổi định dạng (FBX/OBJ/BLEND → glTF), đơn vị, trục, pivot, scale, tên |
-| MOD-AST-04 | `asset-import/src/lod-uv2.ts` | LOD0–2 bằng `meshoptimizer.simplify`, UV2 bằng `xatlas-wasm` |
-| MOD-AST-05 | `asset-import/src/material-sync.ts`, `src/color/{lab.ts, de2000.ts}` | Đồng bộ màu theo `palette`, gộp vật liệu, atlas khi > 4 |
+| MOD-AST-03 | `asset-import/src/normalize.ts`, `engine/build/blender/convert/to_gltf.py` | Đổi định dạng (FBX/OBJ/BLEND → glTF), đơn vị, trục, pivot, scale, tên. Hiện có (CR-08, T-0041): `engine/build/asset-import/src/geometry.ts` (gltf-transform + meshoptimizer), chỉ glb/gltf; đổi FBX/OBJ qua Blender chưa làm |
+| MOD-AST-04 | `asset-import/src/lod-uv2.ts` | LOD0–2 bằng `meshoptimizer.simplify`, UV2 bằng `xatlas-wasm`. CR-08: LOD trong `geometry.ts`; UV2 xatlas làm ở E5 cùng lighting.bake |
+| MOD-AST-05 | `asset-import/src/material-sync.ts`, `src/color/{lab.ts, de2000.ts}` | Đồng bộ màu theo `palette`, gộp vật liệu, atlas khi > 4. CR-08 (T-0041): đồng bộ màu nhân baseColorFactor (ΔE2000, hệ số 0,7), atlas khi > 4 vật liệu chưa làm (cảnh báo) |
 | MOD-AST-06 | `asset-import/src/pipeline.ts` | Điều phối `import`: fetch → license → normalize → LOD → material → (retarget DDD-05) → turntable → ghi bản ghi `Nhap` |
-| MOD-AST-07 | `asset-forge/src/{registry.ts, run-recipe.ts, collider.ts}`, `asset-forge/families/<family>/index.ts` | Đăng ký generator, chạy recipe, sinh collider |
-| MOD-AST-08 | `engine/build/blender/forge/forge_entry.py`, `blender/forge/families/<family>.py` | Cầu nối generator Blender (hữu cơ: SDF/metaball/remesh) |
-| MOD-AST-09 | `kit-builder/src/{kit-builder.ts, kits/<kit>.json}` | Ghép công trình từ module kit theo lưới gian |
-| MOD-AST-10 | `asset-import/src/turntable/{turntable.ts, page/index.html}` | Playwright mở trang nhúng Unity player cùng `engineVersion` ở chế độ `?turntable=` (CR-02), chụp 4 góc + ảnh trong cảnh, đo thông số; worker không cần Unity Editor |
+| MOD-AST-07 | `asset-forge/src/{registry.ts, run-recipe.ts, collider.ts}`, `asset-forge/families/<family>/index.ts` | Đăng ký generator, chạy recipe, sinh collider. Hiện có (CR-08, T-0042, T-0043, T-0046): gói `engine/build/asset-forge` `{mesh, primitives, gltf, registry, run-recipe, kit-builder, organic, creature}.ts`; glb generator phải có cảnh mặc định |
+| MOD-AST-08 | `engine/build/blender/forge/forge_entry.py`, `blender/forge/families/<family>.py` | Cầu nối generator Blender (hữu cơ: SDF/metaball/remesh). CR-08: hữu cơ (da, goc-cay) bằng TS; Blender chỉ cho họ `sinh-vat` (`engine/build/blender/creature`) |
+| MOD-AST-09 | `kit-builder/src/{kit-builder.ts, kits/<kit>.json}` | Ghép công trình từ module kit theo lưới gian. CR-08: kit trong mã (`kit-builder.ts`, họ `nha`) thay `kits/<kit>.json` |
+| MOD-AST-10 | `asset-import/src/turntable/{turntable.ts, page/index.html}` | Playwright mở trang nhúng Unity player cùng `engineVersion` ở chế độ `?turntable=` (CR-02), chụp 4 góc + ảnh trong cảnh, đo thông số; worker không cần Unity Editor. Hiện có (CR-08, T-0044): `engine/qa/src/turntable.ts` chụp qua bản build player `?turntable=`, ánh sáng studio thủ tục (chưa HDRI), lưới ảnh `grid.png`; ảnh trong cảnh chưa làm |
 | MOD-AST-11 | `materials/src/{index.ts, cc0-scan.ts, ai-texture.ts, tileable.ts, orm.ts}`, `engine/build/py/texproc/{graph.py, nodes.py}` (texture thủ tục numpy, CR-02) | Vật liệu ba nguồn → bộ map PBR chuẩn + `material.json`. Hiện có (CR-06, T-0025): phần Python `engine/build/py/{texproc, hdri, detmath.py}` và bước `engine/build/steps/materials`; chưa làm ở E2, làm ở E4 (asset): gói TS `materials/src/{cc0-scan, ai-texture}` (cùng `engine asset import`) |
 | MOD-AST-12 | `materials/src/hdri.ts`, `engine/build/py/hdri/{prefilter.py, sh.py}` | Tải HDRI, tiền lọc cubemap GGX theo mip + 9 hệ số SH bằng Python/numpy → KTX2 RGBM (CR-02). Phần Python và bước build đã có (CR-06, T-0025); `hdri.ts` thuộc gói TS hoãn E4 |
 | MOD-AST-13 | `audio/src/{index.ts, loudnorm.ts, loop.ts, encode.ts, ambience.ts}` | Chuẩn hoá, vòng lặp, mã hoá AAC/M4A (ADR-037), gán âm nền. Hiện có (CR-06, T-0031): bước `engine/build/steps/audio` (chỉ mục `audio.json` `audio-index/1`, sidecar `<id>.audio.json`, cấu hình `assets/audio/<id>.json`) và player `Audio/{AudioSystem, AmbienceLoop, AudioManifest}.cs`; chưa làm ở E2, làm ở E3/E4: đổi âm nền theo zone và mốc giờ |
 | MOD-AST-14 | `engine/build/packager/src/credits.ts` | Gom provenance → `manifest.credits` (PSC-AST-07) |
 | MOD-AST-15 | `asset-import/src/ai-media-client.ts` | `AiMediaClient` (gateway / handoff skill), `estimateCost` |
 | MOD-AST-16 | `asset-import/src/batch-guard.ts` | Chặn sinh hàng loạt khi style bible chưa duyệt; ngưỡng xác nhận chi phí |
-| MOD-AST-17 | `asset-import/src/registry/{types.ts, file-registry.ts}` | `AssetRegistry` CLI (`assets/registry.json`); bản CSDL ở `web/api/src/services/asset-registry.ts` |
+| MOD-AST-17 | `asset-import/src/registry/{types.ts, file-registry.ts}` | `AssetRegistry` CLI (`assets/registry.json`); bản CSDL ở `web/api/src/services/asset-registry.ts`. Hiện có (CR-08, T-0041, T-0044): `engine/build/asset-import/src/{registry, review, check}.ts`, lệnh `engine asset import|forge|check|turntable|submit|review` |
 | MOD-AST-18 | `engine/cli/src/commands/asset.ts` | `engine asset import\|forge\|turntable\|check` |
 | MOD-AST-19 | `web/api/src/services/{asset-review.ts, asset-search.ts}` | Duyệt nhiều vòng, tìm kiếm full-text, `usedBy`, ngừng dùng |
 | MOD-AST-20 | `web/app/src/features/assets/{asset-library-panel.tsx, asset-review-panel.tsx, turntable-viewer.tsx}` | SCR-AST-01 (kho), SCR-AST-02 (duyệt) |
@@ -90,7 +90,7 @@ export interface AssetRegistry {
 
 | Mã | Cấu trúc | Đặc tả |
 |---|---|---|
-| DTO-AST-01 | `AssetRecord` (SCH-AST-01) | `{id: string /*<loai>-<ten>-<bien-the>*/, version: int, kind: 'model'\|'character'\|'animal'\|'material'\|'hdri'\|'audio'\|'texture', name, tags: string[], source: 'cc0'\|'generator'\|'edited'\|'ai', license: 'CC0-1.0'\|'own'\|string, family?, recipeRef?, status: AssetStatus, highRisk: bool, files: {lod0, lod1?, lod2?, collider?, thumb, turntable: string[4], inScene?, maps?, audio?: {aac}}, stats: {lod0Tris, lod1Tris?, lod2Tris?, materials, maxTexture, sizeMB}, budgetCheck: {result, checks[]}, provenanceRef, createdBy, createdAt, ownerGameId?}`; `AssetStatus = 'Nhap'\|'ChoDuyet'\|'DaDuyet'\|'BiTuChoi'\|'NgungDung'` |
+| DTO-AST-01 | `AssetRecord` (SCH-AST-01) | `{id: string /*<loai>-<ten>-<bien-the>*/, version: int, kind: 'model'\|'character'\|'animal'\|'material'\|'hdri'\|'audio'\|'texture', name, tags: string[], source: 'cc0'\|'generator'\|'edited'\|'ai', license: 'CC0-1.0'\|'own'\|string, family?, recipeRef?, status: AssetStatus, highRisk: bool, files: {lod0, lod1?, lod2?, collider?, thumb, turntable: string[4], inScene?, maps?, audio?: {aac}}, stats: {lod0Tris, lod1Tris?, lod2Tris?, materials, maxTexture, sizeMB}, budgetCheck: {result, checks[]}, provenanceRef, createdBy, createdAt, ownerGameId?}`; `AssetStatus = 'Nhap'\|'ChoDuyet'\|'DaDuyet'\|'BiTuChoi'\|'NgungDung'`. CR-08: thêm `realSize`, `animation {family, bones, clips, baseSpeed, parts}`; schema `asset/1`, `provenance/1` |
 | DTO-AST-02 | Recipe (SCH-AST-02) | `{schemaVersion, id, family, generatorVersion: '^1', seed, params: object /*kiểm bằng paramsSchema*/, variants?: {count, seedFrom, safeRanges: {[param]: [min, max]}}, materialRefs: AssetRef[], realSize?: [x,y,z], tags}` |
 | DTO-AST-03 | Provenance (SCH-AST-03) | `oneOf` theo `type`: `generator {family, generatorVersion, recipeHash, seed, engineCommit}`; `cc0 {url, author, title, license:'CC0-1.0', retrievedAt, evidence: {file, sha256}, sourceName}`; `edited {derivedFrom: AssetRef[], changes, by}`; `ai {service:'gemini'\|'elevenlabs', model, prompt, requestId, at, terms, fallback?: bool}`; chung `{schema:'provenance/1', assetId, version, createdAt}` |
 | DTO-AST-04 | `cc0-sources.json` (SCH-AST-04) | `[{name, domain, contentKinds: ('model'\|'material'\|'hdri'\|'audio')[], approvedBy, approvedAt, apiKind:'polyhaven'\|'page', licenseSelector?: string /*CSS selector cho trang*/, licensePattern?: string}]`; `license-exceptions.json = [{assetUrl, license, approvedBy, approvedAt, reason}]` |
@@ -358,7 +358,7 @@ LIMIT 48 OFFSET $page*48;
 | Mã | Khoá | Mặc định | Nơi |
 |---|---|---|---|
 | CFG-AST-01 | `cc0-sources.json`, `license-exceptions.json` | Poly Haven; nguồn khác Huy duyệt ở E2 (OIT-GEN-06) | `engine/build/asset-import/config/` (CLI), bảng `cc0_sources` (web) |
-| CFG-AST-02 | `assetCaps` trong `budgets.json` | prop nhỏ 3k, prop vừa 8k, nhà 15k, cây 8k, nhân vật 12k, động vật 8k tri LOD0 (DDD đề xuất) | `games/<id>/data/budgets.json` |
+| CFG-AST-02 | `assetCaps` trong `budgets.json` | prop nhỏ 3k, prop vừa 8k, nhà 15k, cây 8k, nhân vật 12k, động vật 8k tri LOD0 (DDD đề xuất) | `games/<id>/data/budgets.json`. CR-08: `budgets.json assetCaps` tuỳ chọn; vật liệu ≤ 4 là ngưỡng cứng |
 | CFG-AST-03 | Tải | 500 MB, 60 s, chỉ HTTPS | `safe-fetch.ts` |
 | CFG-AST-04 | `batchConfirmThreshold` | 2 USD (OI-AST-04) | `ai_config` / `tools/ai-prices.json` |
 | CFG-AST-05 | Âm thanh | −16 LUFS, AAC/M4A 128 kbps stereo, nền và giọng 96 kbps mono (ADR-037) | `audio/src/encode.ts` |
@@ -436,3 +436,4 @@ LIMIT 48 OFFSET $page*48;
 | 1.0 | 23/11/2026 | Huy | Duyệt bộ DDD; thay đổi sau đây theo change request |
 | 1.1 | 26/11/2026 | Claude | CR-02 (ADR-036), POC-U1, ADR-037: MOD-AST-10 và PSC-AST-06 turntable bằng Unity player `?turntable=`; MOD-AST-11, PSC-AST-09 texture thủ tục bằng numpy; MOD-AST-12, PSC-AST-10 HDRI cubemap + SH bằng Python; MOD-AST-13, PSC-AST-11, DTO-AST-01, 05, CFG-AST-05 âm thanh chỉ AAC/M4A |
 | 1.2 | 29/11/2026 | Claude | CR-06 (Huy duyệt 29/11/2026): MOD-AST-11, 12 (phần Python và bước materials đã có; gói TS hoãn E4), PSC-AST-09 (nút liền mép, `_settings.json`), PSC-AST-10 (`env-rgbm.bin`, SH kẹp ≤ 2, SphericalHarmonicsL2, RGBA32), MOD-AST-13, PSC-AST-11 (bước audio, AudioSystem; đổi âm nền theo zone/mốc giờ hoãn), schema vật liệu/hdri-sh/audio-index hoãn E4 (T-0025, T-0030, T-0031) |
+| 1.3 | 30/11/2026 | Claude | CR-08 (Huy duyệt 30/11/2026): MOD-AST-01, 03, 04, 05, 07, 08, 09, 10, 17, DTO-AST-01, CFG-AST-02 theo mã E4 và phần hoãn (T-0041…T-0046) |

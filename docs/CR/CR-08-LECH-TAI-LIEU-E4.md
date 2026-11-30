@@ -4,7 +4,7 @@
 |---|---|
 | Mã | CR-08 |
 | Yêu cầu | Huy: làm trọn từng giai đoạn, duyệt một lần cuối giai đoạn |
-| Trạng thái | **Chờ duyệt** (cùng G-E4) |
+| Trạng thái | **Đã duyệt và đã áp** (Huy duyệt 30/11/2026) |
 | Người soạn | Claude, 30/11/2026 |
 | ADR kèm | Không (không đổi quyết định đã chốt) |
 
@@ -64,3 +64,7 @@ E4 làm nhập asset CC0, generator theo họ, kit-builder, turntable và duyệ
 
 - Bước build mới: `placement`, `animals`; packager v9 (deps thêm hai bước). Game cũ không có luật/động vật vẫn build được (bước ra tệp rỗng).
 - Visual regression không còn so bóng.
+
+## 4. Đã áp
+
+Huy duyệt 30/11/2026 ("Duyệt G-E4 có điều kiện như trên và duyệt CR-08, sang E5"). Tài liệu đã sửa, mỗi tài liệu có dòng lịch sử "CR-08 (Huy duyệt 30/11/2026)": DDD-02 1.4, DDD-03 1.3, DDD-04 1.6, DDD-05 1.4, SRS-03 1.2, SRS-05 1.2. Truy vết SRS, TSD, DDD, UIUX sạch.
