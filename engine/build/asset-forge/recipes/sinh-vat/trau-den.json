@@ -1,0 +1,14 @@
+{
+  "id": "trau-den",
+  "family": "sinh-vat",
+  "generatorVersion": "^1",
+  "seed": 1,
+  "params": {
+    "family": "thu4_lon",
+    "heightM": 1.4,
+    "lengthM": 1.3,
+    "proportions": { "legs": 0.7, "head": 1.2 },
+    "colors": { "than": "#2e2c2a", "dau": "#2e2c2a", "chan": "#2a2826", "duoi": "#2a2826" }
+  },
+  "tags": ["thu4_lon"]
+}

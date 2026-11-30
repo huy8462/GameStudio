@@ -1,0 +1,13 @@
+{
+  "id": "vit-co",
+  "family": "sinh-vat",
+  "generatorVersion": "^1",
+  "seed": 1,
+  "params": {
+    "family": "gia_cam",
+    "heightM": 0.45,
+    "proportions": { "legs": 0.6, "neck": 1.2 },
+    "colors": { "than": "#8a6a4a", "dau": "#2e5a3a", "duoi": "#6a4e34", "canh": "#7a5a3a", "chan": "#d89a3a" }
+  },
+  "tags": ["gia_cam"]
+}

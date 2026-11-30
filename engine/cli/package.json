@@ -16,6 +16,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@gamestudio/asset-forge": "workspace:*",
+    "@gamestudio/asset-import": "workspace:*",
     "@gamestudio/intake": "workspace:*",
     "@gamestudio/packager": "workspace:*",
     "@gamestudio/qa": "workspace:*",

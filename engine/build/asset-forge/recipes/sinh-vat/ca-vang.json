@@ -1,0 +1,13 @@
+{
+  "id": "ca-vang",
+  "family": "sinh-vat",
+  "generatorVersion": "^1",
+  "seed": 1,
+  "params": {
+    "family": "ca",
+    "heightM": 0.12,
+    "speedScale": 0.7,
+    "colors": { "than": "#e8a03a", "dau": "#e8a03a", "duoi": "#f0c060", "canh": "#f0c060" }
+  },
+  "tags": ["ca"]
+}

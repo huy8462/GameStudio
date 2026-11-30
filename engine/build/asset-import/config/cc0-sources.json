@@ -1,0 +1,14 @@
+{
+  "schema": "cc0-sources/1",
+  "note": "CFG-AST-01, FR-AST-01: danh sach trang nguon CC0. Nguon moi chi them khi Huy duyet (ghi approvedBy, approvedAt).",
+  "sources": [
+    {
+      "name": "Poly Haven",
+      "domain": "polyhaven.com",
+      "contentKinds": ["model", "material", "hdri"],
+      "approvedBy": "Huy",
+      "approvedAt": "2026-11-23",
+      "apiKind": "polyhaven"
+    }
+  ]
+}

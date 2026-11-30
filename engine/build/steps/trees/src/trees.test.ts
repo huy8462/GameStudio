@@ -72,6 +72,15 @@ describe.skipIf(!hasBlender)('run (Blender thật)', { timeout: 120_000 }, () =>
     expect(meta.heightM).toBeCloseTo(5, 3);
     expect(meta.lod0Tris).toBeLessThanOrEqual(3000 * 1.05);
     expect(meta.lod1Tris).toBeLessThan(meta.lod0Tris);
+    // T-0040: lá phải là vật liệu có texture + alphaMode MASK (trước đây giữ ô "Sapling Leaf" màu đặc).
+    const glb = readFileSync(join(a, 'trees/tree-nho/lod0.glb'));
+    const gltf = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString('utf8')) as {
+      materials: { name: string; alphaMode?: string; pbrMetallicRoughness?: { baseColorTexture?: unknown } }[];
+    };
+    const leaf = gltf.materials.find((m) => m.name === 'leaf');
+    expect(leaf?.alphaMode).toBe('MASK');
+    expect(leaf?.pbrMetallicRoughness?.baseColorTexture).toBeDefined();
+    expect(gltf.materials.map((m) => m.name)).not.toContain('Sapling Leaf');
     const b = once();
     expect(
       readFileSync(join(b, 'trees/tree-nho/lod0.glb')).equals(readFileSync(join(a, 'trees/tree-nho/lod0.glb'))),

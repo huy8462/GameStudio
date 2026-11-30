@@ -10,3 +10,4 @@ export {
   type VisualReport,
   type VisualViewResult,
 } from './visual/run-visual.js';
+export { captureTurntables, contactSheet, YAWS } from './turntable.js';

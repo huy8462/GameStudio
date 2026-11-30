@@ -79,7 +79,7 @@ describe.skipIf(!hasTools)('packTextures (ktx, ffmpeg thật)', () => {
 
   beforeAll(() => {
     dir = mkdtempSync(join(tmpdir(), 'gs-pack-test-'));
-    const make = (name: string, fmt: string): void => {
+    const make = (name: string, fmt: string, size = '256x128'): void => {
       const r = spawnSync(
         'ffmpeg',
         [
@@ -89,7 +89,7 @@ describe.skipIf(!hasTools)('packTextures (ktx, ffmpeg thật)', () => {
           '-f',
           'lavfi',
           '-i',
-          'testsrc2=size=256x128:rate=1',
+          `testsrc2=size=${size}:rate=1`,
           '-frames:v',
           '1',
           '-pix_fmt',
@@ -102,6 +102,7 @@ describe.skipIf(!hasTools)('packTextures (ktx, ffmpeg thật)', () => {
     };
     make('mau.png', 'rgb24');
     make('trong.png', 'rgba');
+    make('lon.png', 'rgb24', '4096x4096');
   }, 60_000);
 
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -138,6 +139,17 @@ describe.skipIf(!hasTools)('packTextures (ktx, ffmpeg thật)', () => {
     const b = await packTextures([...inputs].reverse(), { ...opts, outDir: join(dir, 'b') });
     expect(b).toEqual(a);
   }, 120_000);
+
+  it('AC-03-05 (T-0044): vật liệu 4096² đóng gói tier Vừa (maxTexture 2048) → full 2048² KTX2, lõi 1024²', async () => {
+    const [lon] = await packTextures([{ id: 'lon', path: png('lon.png') }], {
+      outDir: join(dir, 'd'),
+      maxTexture: 2048,
+      coreTextureMax: 1024,
+    });
+    expect(lon?.full).toMatchObject({ width: 2048, height: 2048 });
+    expect(lon?.core).toMatchObject({ width: 1024, height: 1024, codec: 'etc1s' });
+    expect(ktxHeader(join(dir, 'd', 'full/lon.ktx2'))).toMatchObject({ width: 2048, height: 2048 });
+  }, 300_000);
 
   it('id trùng hoặc sai → lỗi trước khi chạy công cụ', async () => {
     const one = { id: 'x', path: png('mau.png') };

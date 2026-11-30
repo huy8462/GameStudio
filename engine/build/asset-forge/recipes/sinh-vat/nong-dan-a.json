@@ -1,0 +1,12 @@
+{
+  "id": "nong-dan-a",
+  "family": "sinh-vat",
+  "generatorVersion": "^1",
+  "seed": 1,
+  "params": {
+    "family": "nguoi",
+    "heightM": 1.68,
+    "colors": { "than": "#5a7a8a", "quan": "#3a3a32", "da": "#d1a57e", "chan": "#4a3a2a" }
+  },
+  "tags": ["nguoi"]
+}

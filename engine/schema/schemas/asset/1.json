@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gamestudio.local/schema/asset/1.json",
+  "title": "asset/1: bản ghi asset trong registry (SCH-AST-01, DTO-AST-01; T-0041)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "kind",
+    "name",
+    "tags",
+    "source",
+    "license",
+    "status",
+    "highRisk",
+    "files",
+    "stats",
+    "budgetCheck",
+    "provenanceRef",
+    "createdBy",
+    "createdAt"
+  ],
+  "properties": {
+    "schema": { "const": "asset/1" },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)+$" },
+    "version": { "type": "integer", "minimum": 1 },
+    "kind": { "enum": ["model", "character", "animal", "material", "hdri", "audio", "texture"] },
+    "name": { "type": "string" },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "source": { "enum": ["cc0", "generator", "edited", "ai"] },
+    "license": { "type": "string" },
+    "family": { "type": "string" },
+    "recipeRef": { "type": "string" },
+    "status": { "enum": ["Nhap", "ChoDuyet", "DaDuyet", "BiTuChoi", "NgungDung"] },
+    "highRisk": { "type": "boolean" },
+    "realSize": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+    "files": {
+      "type": "object",
+      "required": ["lod0"],
+      "properties": {
+        "lod0": { "type": "string" },
+        "lod1": { "type": "string" },
+        "lod2": { "type": "string" },
+        "collider": { "type": "string" },
+        "thumb": { "type": "string" },
+        "turntable": { "type": "array", "items": { "type": "string" } },
+        "inScene": { "type": "string" }
+      }
+    },
+    "stats": {
+      "type": "object",
+      "required": ["lod0Tris", "materials", "maxTexture", "sizeMB"],
+      "properties": {
+        "lod0Tris": { "type": "integer" },
+        "lod1Tris": { "type": "integer" },
+        "lod2Tris": { "type": "integer" },
+        "materials": { "type": "integer" },
+        "maxTexture": { "type": "integer" },
+        "sizeMB": { "type": "number" }
+      }
+    },
+    "budgetCheck": {
+      "type": "object",
+      "required": ["result", "checks"],
+      "properties": {
+        "result": { "enum": ["pass", "warn", "fail"] },
+        "checks": { "type": "array" }
+      }
+    },
+    "reviews": { "type": "array" },
+    "animation": {
+      "description": "T-0046: khung xương họ (FR-CHR-41) và clip của sinh vật",
+      "type": "object",
+      "required": ["family", "bones", "clips", "baseSpeed"],
+      "properties": {
+        "family": { "enum": ["nguoi", "thu4_nho", "thu4_lon", "gia_cam", "chim", "ca"] },
+        "bones": { "type": "array", "items": { "type": "string" } },
+        "clips": { "type": "object" },
+        "baseSpeed": { "type": "object", "required": ["walk", "run"] }
+      }
+    },
+    "provenanceRef": { "type": "string" },
+    "createdBy": { "type": "string" },
+    "createdAt": { "type": "string" },
+    "ownerGameId": { "type": "string" }
+  }
+}

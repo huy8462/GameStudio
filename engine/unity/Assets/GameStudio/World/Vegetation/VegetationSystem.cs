@@ -189,9 +189,18 @@ namespace GameStudio
             if (ctx.Perf != null && (t >= nextPerf || classified && ctx.CameraOverride))
             {
                 // Số đo cho ?perf=1, ghi 2 s một lần (chuỗi nhỏ, không mỗi khung).
-                ctx.Perf.Extra["vegetationView"] = $"{{\"lod0\":{DrawnLod0},\"lod1\":{DrawnLod1},\"impostor\":{DrawnImpostor},\"chunks\":{VisibleChunks},\"chunksTotal\":{TotalChunks}}}";
+                ctx.Perf.Extra["vegetationView"] = $"{{\"lod0\":{DrawnLod0},\"lod1\":{DrawnLod1},\"impostor\":{DrawnImpostor},\"chunks\":{VisibleChunks},\"chunksTotal\":{TotalChunks},\"lod0Sum\":" + Lod0Sum().ToString("F3", System.Globalization.CultureInfo.InvariantCulture) + "}";
                 nextPerf = t + 2f;
             }
+        }
+
+        /// <summary>T-0040 chẩn đoán: tổng toạ độ cây LOD0 (khác giữa hai lần chụp = phân loại khác).</summary>
+        double Lod0Sum()
+        {
+            double s = 0;
+            foreach (var kv in buckets)
+                for (int i = 0; i < kv.Value[0].N; i++) { var m = kv.Value[0].M[i]; s += m.m03 * 1.3 + m.m23 * 0.7 + m.m00; }
+            return s;
         }
 
         static void Draw(TreeLod lod, Bucket b, ShadowCastingMode shadows)

@@ -47,7 +47,11 @@
         "assetId": { "$ref": "../common/1.json#/$defs/assetRef" },
         "position": { "$ref": "../common/1.json#/$defs/vec3" },
         "rotation": { "$ref": "../common/1.json#/$defs/vec3", "description": "Euler độ (yaw, pitch, roll)" },
-        "scale": { "oneOf": [{ "type": "number", "exclusiveMinimum": 0 }, { "$ref": "../common/1.json#/$defs/vec3" }] }
+        "scale": { "oneOf": [{ "type": "number", "exclusiveMinimum": 0 }, { "$ref": "../common/1.json#/$defs/vec3" }] },
+        "snap": {
+          "type": "boolean",
+          "description": "T-0045: true = position[1] tính từ mặt đất (bước placement cộng độ cao địa hình)"
+        }
       }
     },
     "region": {

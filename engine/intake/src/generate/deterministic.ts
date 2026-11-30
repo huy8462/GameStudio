@@ -119,12 +119,23 @@ export function buildDeterministic(i: DeterministicInput): { gameId: string; fil
   for (const a of b.animals) {
     const id = uniqueSlug(slugify(a.species), used);
     used.add(id);
+    // T-0047 (animal/1): họ đoán theo tên loài; mô hình (model) gắn sau khi sinh/duyệt asset, bước animals bỏ qua loài chưa có mô hình.
     files[`data/entities/animals/${id}.json`] = {
       id,
       species: a.species,
-      count: a.count,
-      family: 'dong_vat_4_chan_nho',
+      family: familyOf(a.species),
+      spawn: { count: a.count, around: [0, 0], radiusM: 30 },
     };
   }
   return { gameId, files };
+}
+
+/** T-0047: họ khung xương (SRS-05 §2.2) đoán theo tên loài tiếng Việt; không khớp → thú bốn chân nhỏ. */
+export function familyOf(species: string): 'nguoi' | 'thu4_nho' | 'thu4_lon' | 'gia_cam' | 'chim' | 'ca' {
+  const s = slugify(species);
+  if (/^(trau|bo|ngua|voi|huou|nai)\b/.test(s)) return 'thu4_lon';
+  if (/^(ga|vit|ngan|ngong)\b/.test(s)) return 'gia_cam';
+  if (/^(chim|co|se|qua|en|cu|dai-bang|vet|chao-mao)\b/.test(s)) return 'chim';
+  if (/^(ca|tom|luon)\b/.test(s)) return 'ca';
+  return 'thu4_nho';
 }

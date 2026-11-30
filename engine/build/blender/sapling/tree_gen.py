@@ -270,8 +270,14 @@ def main() -> int:  # noqa: PLR0915 (một luồng sinh cây)
     leaf_color = params.get("leafColor", [0.30, 0.48, 0.18])
     leaf_texture(leaf_png, a.seed, leaf_color)
     img = bpy.data.images.load(str(leaf_png))
+    # T-0040: Sapling gắn sẵn ô vật liệu "Sapling Leaf" cho lưới lá (mặt dùng ô 0) → phải xoá trước, nếu không lá xuất
+    # ra glb là thẻ màu đặc không texture/alpha (thấy như mảng xanh đặc trong ảnh A56 và visual regression).
+    trunk.data.materials.clear()
+    leaves.data.materials.clear()
     trunk.data.materials.append(material("bark", params.get("barkColor", [0.32, 0.24, 0.17]), None))
     leaves.data.materials.append(material("leaf", [1.0, 1.0, 1.0], img))
+    for poly in leaves.data.polygons:
+        poly.material_index = 0
 
     cap = int(params.get("lod0Tris", 8000))
     if tris(leaves) > cap * 0.6:  # lá chiếm tối đa 60 % trần LOD0 (CFG-AST-02 cây 8k)

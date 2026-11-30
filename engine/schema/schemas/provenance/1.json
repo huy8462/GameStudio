@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gamestudio.local/schema/provenance/1.json",
+  "title": "provenance/1: nguồn gốc asset (SCH-AST-03, DTO-AST-03, FR-AST-02, 29; T-0041)",
+  "type": "object",
+  "required": ["schema", "assetId", "version", "createdAt", "type"],
+  "properties": {
+    "schema": { "const": "provenance/1" },
+    "assetId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "version": { "type": "integer", "minimum": 1 },
+    "createdAt": { "type": "string", "minLength": 10 },
+    "type": { "enum": ["cc0", "generator", "edited", "ai"] }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "type": { "const": "cc0" },
+        "url": { "type": "string", "pattern": "^https://" },
+        "author": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "license": { "type": "string", "minLength": 1 },
+        "retrievedAt": { "type": "string" },
+        "sourceName": { "type": "string" },
+        "evidence": {
+          "type": "object",
+          "required": ["file", "sha256"],
+          "properties": { "file": { "type": "string" }, "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" } }
+        }
+      },
+      "required": ["url", "author", "title", "license", "retrievedAt", "sourceName", "evidence"]
+    },
+    {
+      "properties": {
+        "type": { "const": "generator" },
+        "family": { "type": "string", "minLength": 1 },
+        "generatorVersion": { "type": "string" },
+        "recipeHash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "seed": { "type": "integer" },
+        "engineCommit": { "type": "string" }
+      },
+      "required": ["family", "generatorVersion", "recipeHash", "seed"]
+    },
+    {
+      "properties": {
+        "type": { "const": "edited" },
+        "derivedFrom": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "changes": { "type": "string" },
+        "by": { "type": "string" }
+      },
+      "required": ["derivedFrom", "changes", "by"]
+    },
+    {
+      "properties": {
+        "type": { "const": "ai" },
+        "service": { "enum": ["gemini", "elevenlabs"] },
+        "model": { "type": "string" },
+        "requestId": { "type": "string" },
+        "at": { "type": "string" },
+        "terms": { "type": "string" }
+      },
+      "required": ["service", "model", "at"]
+    }
+  ]
+}

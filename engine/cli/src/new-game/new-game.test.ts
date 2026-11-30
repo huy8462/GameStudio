@@ -166,6 +166,7 @@ describe('engine new-game', { timeout: 240_000 }, () => {
     });
     expect(b.exit, b.report.warnings.join('\n')).toBe(EXIT.OK);
     expect(b.report.checks.map((c) => c.id)).toEqual([
+      'animals@z1',
       'audio@-',
       'materials@-',
       'trees@-',
@@ -176,6 +177,7 @@ describe('engine new-game', { timeout: 240_000 }, () => {
       'navmesh@z1',
       'terrain.splat@z1',
       'water@z1',
+      'placement@z1',
       'vegetation@z1',
       'packager@-',
     ]);

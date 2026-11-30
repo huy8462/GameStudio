@@ -55,8 +55,38 @@ const INDEX = [
 ];
 
 describe('schema build', () => {
-  it('BUILD_KINDS = step, report, cacheIndex, status, import, audio, navSources', () => {
-    expect(BUILD_KINDS).toEqual(['step', 'report', 'cacheIndex', 'status', 'import', 'audio', 'navSources']);
+  it('BUILD_KINDS = step, report, cacheIndex, status, import, audio, navSources, provenance, asset', () => {
+    expect(BUILD_KINDS).toEqual([
+      'step',
+      'report',
+      'cacheIndex',
+      'status',
+      'import',
+      'audio',
+      'navSources',
+      'provenance',
+      'asset',
+    ]);
+  });
+
+  it('provenance/1 (T-0041): cc0 đủ trường đạt; cc0 thiếu evidence hoặc generator thiếu recipeHash → lỗi', () => {
+    const base = { schema: 'provenance/1', assetId: 'mo-hinh-chum-a', version: 1, createdAt: '2026-11-30T00:00:00Z' };
+    const cc0 = {
+      ...base,
+      type: 'cc0',
+      url: 'https://polyhaven.com/a/chum',
+      author: 'A',
+      title: 'Chum',
+      license: 'CC0-1.0',
+      retrievedAt: '2026-11-30',
+      sourceName: 'Poly Haven',
+      evidence: { file: 'evidence/x.json', sha256: 'a'.repeat(64) },
+    };
+    expect(validate('provenance', cc0)).toEqual([]);
+    expect(validate('provenance', { ...cc0, evidence: undefined }).length).toBeGreaterThan(0);
+    expect(
+      validate('provenance', { ...base, type: 'generator', family: 'nha', generatorVersion: '1.0.0', seed: 1 }).length,
+    ).toBeGreaterThan(0);
   });
 
   it('mẫu hợp lệ', () => {

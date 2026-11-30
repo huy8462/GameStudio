@@ -131,6 +131,8 @@ namespace GameStudio.Tests
             Assert.AreEqual(4, d.Agents.Count);
             Assert.AreEqual(new Vector3(-128, -5, -128), d.Bounds.min);
             Assert.AreEqual(32f, NavSystem.SliceFromQuery("?perf=1&navslice=32", 64f));
+            Assert.AreEqual(16f, NavSystem.DefaultSliceM(true)); // T-0040
+            Assert.AreEqual(64f, NavSystem.DefaultSliceM(false));
             Assert.AreEqual(64f, NavSystem.SliceFromQuery("?navslice=500", 64f));
             Assert.AreEqual(64f, NavSystem.SliceFromQuery("?perf=1", 64f));
         }

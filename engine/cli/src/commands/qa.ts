@@ -28,7 +28,10 @@ interface Opts {
 /** Đầu ra packager mới nhất của game (cache/index.json). */
 export function latestPackDir(gameDir: string): string | undefined {
   const buildDir = join(gameDir, 'build');
-  const e = [...readCacheIndex(buildDir)].reverse().find((x) => x.step === 'packager');
+  // Mới nhất theo thời điểm ghi (index sắp theo khoá bước/zone/tier, không theo thời gian: T-0047 lấy nhầm gói cũ có tier).
+  const e = readCacheIndex(buildDir)
+    .filter((x) => x.step === 'packager')
+    .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0))[0];
   return e ? new StepCache(join(buildDir, 'cache')).outDir('packager', e.inputHash) : undefined;
 }
 

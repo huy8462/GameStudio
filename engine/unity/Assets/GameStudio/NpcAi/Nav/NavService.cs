@@ -52,7 +52,9 @@ namespace GameStudio
             var go = new GameObject("NavPump") { hideFlags = HideFlags.HideInHierarchy };
             pump = go.AddComponent<NavPump>();
             pump.Owner = this;
-            Service.Builder.SliceM = SliceFromQuery(GsBridge.Query(), Service.Builder.SliceM);
+            // T-0040 (OIT-CHR-01): nền Web dựng NavMesh trên luồng chính; A56 đo lát 64 m mất 200–290 ms/khung (khựng
+            // > 100 ms khi nạp zone) → mặc định lát 16 m (~1/16 diện tích mỗi việc). ?navslice= vẫn ghi đè.
+            Service.Builder.SliceM = SliceFromQuery(GsBridge.Query(), DefaultSliceM(Application.platform == RuntimePlatform.WebGLPlayer));
             Service.Builder.AgentLimit = Mathf.RoundToInt(QueryNum(GsBridge.Query(), "navagents", 0f, 0f, 4f));
         }
 
@@ -81,6 +83,9 @@ namespace GameStudio
             reported = key;
             ctx.Perf.Extra["navmesh"] = Json(n);
         }
+
+        /// <summary>Cạnh lát dựng mặc định: Web 16 m (luồng chính), nền khác cả ô 64 m.</summary>
+        public static float DefaultSliceM(bool web) => web ? 16f : NavSourcesDoc.DefaultTile;
 
         /// <summary>?navslice=&lt;m&gt; (thử trên A56): cạnh lát dựng, 0 &lt; m ≤ 64.</summary>
         public static float SliceFromQuery(string q, float fallback) => QueryNum(q, "navslice", fallback, 0.001f, 64f);

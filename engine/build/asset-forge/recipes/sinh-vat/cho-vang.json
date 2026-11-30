@@ -1,0 +1,14 @@
+{
+  "id": "cho-vang",
+  "family": "sinh-vat",
+  "generatorVersion": "^1",
+  "seed": 1,
+  "params": {
+    "family": "thu4_nho",
+    "heightM": 0.5,
+    "lengthM": 1.1,
+    "proportions": { "legs": 0.75 },
+    "colors": { "than": "#c8962e", "dau": "#c8962e", "chan": "#b0822a", "duoi": "#c8962e" }
+  },
+  "tags": ["thu4_nho"]
+}

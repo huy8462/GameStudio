@@ -1,0 +1,15 @@
+[
+  { "id": "c1", "desc": "AC-03-01: nhập chum CC0 → scale/pivot đúng, 3 LOD, provenance có URL và license", "kind": "auto" },
+  { "id": "c2", "desc": "AC-03-02: mô hình CC-BY-NC → từ chối, báo lý do", "kind": "auto" },
+  { "id": "c3", "desc": "AC-03-03: 10 seed nhà một gian → 10 biến thể, không sửa mã, có provenance", "kind": "auto" },
+  { "id": "c4", "desc": "AC-03-04: bỏ provenance một asset đang dùng → build Fail chỉ rõ asset", "kind": "auto" },
+  { "id": "c5", "desc": "AC-03-05: vật liệu 4096² đóng gói tier Vừa → 2048² KTX2", "kind": "auto" },
+  { "id": "c6", "desc": "AC-03-06: tượng rủi ro cao cần 2 vòng duyệt, có turntable và thông số", "kind": "auto" },
+  { "id": "c7", "desc": "FR-WLD-25…27: bố trí theo luật + đặt tay, tất định", "kind": "auto" },
+  { "id": "c8", "desc": "FR-CHR-41, 25: 6 họ khung xương, ≥ 2 loài mỗi họ, đủ clip tối thiểu", "kind": "auto" },
+  { "id": "c9", "desc": "AC-05-02: thêm chó vàng bằng JSON + màu → xuất hiện, không viết mã", "kind": "auto" },
+  { "id": "c10", "desc": "pnpm test, lint, tsc, depcruise, format; pytest, ruff; Unity EditMode; player ≤ 10 MB", "kind": "auto" },
+  { "id": "c11", "desc": "A56 tier Vừa: rừng + cỏ + bố trí + 27 động vật: fps ≥ 30, draw call ≤ 120, tam giác ≤ 650k (FR-CHR-36)", "kind": "manual", "check": "a56" },
+  { "id": "c12", "desc": "A56: thấy nhà, chum, đá, hàng rào; động vật đi lại, chuyển dáng mượt, chân không trượt rõ", "kind": "manual", "check": "a56" },
+  { "id": "m1", "desc": "Huy duyệt CR-08 (lệch tài liệu T-0040…T-0047) và phần hoãn (FR-AST-12 Gemini, IK chân, graph hành vi E6, retarget CC0)", "kind": "manual" }
+]

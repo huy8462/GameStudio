@@ -1,0 +1,29 @@
+{
+  "name": "@gamestudio/asset-import",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Nhap asset 3D (MOD-AST-02..06, 17; PSC-AST-01..04): license CC0, chuan hoa, LOD, dong bo mau, provenance, registry.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "config"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@gamestudio/schema": "workspace:*",
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "meshoptimizer": "1.2.0",
+    "sharp": "0.35.5"
+  }
+}

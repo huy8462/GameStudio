@@ -12,7 +12,11 @@ namespace GameStudio
         public readonly bool Enabled;
         public readonly Vector3 Pos;
         public readonly float Yaw, Pitch;
-        int frames;
+        /// <summary>T-0040: mặc định tắt bóng camera khi chụp: bản đồ bóng của player Web (SwiftShader) không lặp lại giữa các lần
+        /// nạp (đo 30/11/2026: có bóng 2/4 góc lệch tới 4,6 %, tắt bóng 4/4 góc khớp từng điểm ảnh qua 4 lần). ?viewshadow=1 giữ bóng.</summary>
+        public readonly bool NoShadow;
+        int frames, waitFrames;
+        public const int MaxWaitFrames = 1800;
         bool reported;
 
         public ViewPose(string query)
@@ -31,6 +35,7 @@ namespace GameStudio
             Yaw = v[3];
             Pitch = v[4];
             Enabled = true;
+            NoShadow = !query.Contains("viewshadow=1");
         }
 
         /// <summary>Gọi mỗi khung (EngineRunner.LateUpdate) khi Enabled.</summary>
@@ -43,13 +48,19 @@ namespace GameStudio
             Time.timeScale = 0f;
             Shader.SetGlobalFloat("_GsWind", 0f);
             if (ctx.Camera != null) ctx.Camera.transform.SetPositionAndRotation(Pos, Quaternion.Euler(Pitch, Yaw, 0));
+            if (NoShadow && ctx.Camera != null)
+            {
+                var d = ctx.Camera.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+                if (d != null) d.renderShadows = false;
+            }
+            if (ctx.PendingLoads > 0 && ++waitFrames < MaxWaitFrames) { frames = 0; return; } // chờ bố trí, động vật nạp xong (có giới hạn)
             if (!reported && ++frames >= ReadyFrames)
             {
                 reported = true;
                 // Chẩn đoán cho QA: biến toàn cục shader và số cây vẽ theo mức (ảnh khác baseline thì xem ở đây trước).
                 string veg = ctx.Perf != null && ctx.Perf.Extra.TryGetValue("vegetationView", out var vv) ? vv : "null";
                 GsBridge.PerfReport("{\"schema\":\"view-ready/1\",\"gsTime\":" + Shader.GetGlobalFloat("_GsTime").ToString(CultureInfo.InvariantCulture)
-                    + ",\"gsWind\":" + Shader.GetGlobalFloat("_GsWind").ToString(CultureInfo.InvariantCulture) + ",\"vegetationView\":" + veg + "}");
+                    + ",\"gsWind\":" + Shader.GetGlobalFloat("_GsWind").ToString(CultureInfo.InvariantCulture) + ",\"vegetationView\":" + veg + ",\"treeMeshes\":" + (ctx.Perf != null && ctx.Perf.Extra.TryGetValue("treeMeshes", out var tm) ? tm : "null") + "}");
             }
         }
     }

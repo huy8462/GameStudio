@@ -61,3 +61,20 @@ export function vegetationFiles(vegDir: string | undefined): string[] {
   const doc = JSON.parse(readFileSync(p, 'utf8')) as { layers?: { file: string }[] };
   return ['vegetation/vegetation.json', ...(doc.layers ?? []).map((l) => `vegetation/${l.file}`)];
 }
+
+/** T-0045: tệp placement của zone (placement.json + glb/collider của asset) — chép vào core. */
+export function placementFiles(placeDir: string | undefined): string[] {
+  const p = placeDir ? join(placeDir, 'placement/placement.json') : '';
+  if (!placeDir || !existsSync(p)) return [];
+  const doc = JSON.parse(readFileSync(p, 'utf8')) as { assets?: Record<string, Record<string, string>> };
+  const files = Object.values(doc.assets ?? {}).flatMap((f) => Object.values(f).map((rel) => `placement/${rel}`));
+  return ['placement/placement.json', ...[...new Set(files)].sort()];
+}
+
+/** T-0047: tệp animals của zone (animals.json + glb mô hình) — chép vào core. */
+export function animalFiles(dir: string | undefined): string[] {
+  const p = dir ? join(dir, 'animals/animals.json') : '';
+  if (!dir || !existsSync(p)) return [];
+  const doc = JSON.parse(readFileSync(p, 'utf8')) as { animals?: { model: string }[] };
+  return ['animals/animals.json', ...[...new Set((doc.animals ?? []).map((a) => `animals/${a.model}`))].sort()];
+}

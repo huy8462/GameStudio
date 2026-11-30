@@ -73,7 +73,7 @@ export async function captureViews(
       const page = await browser.newPage({ viewport: { width: 640, height: 360 }, deviceScaleFactor: 1 });
       const q = `${v.pos.map((x) => x.toFixed(2)).join(',')},${v.yaw.toFixed(1)},${v.pitch.toFixed(1)}`;
       await page.goto(
-        `${base}?manifest=pkg/manifest.json&autoplay=1&tier=${o.tier ?? 'vua'}&dpr=1&view=${encodeURIComponent(q)}`,
+        `${base}?manifest=pkg/manifest.json&autoplay=1&tier=${o.tier ?? 'vua'}&dpr=1&view=${encodeURIComponent(q)}${process.env['GS_QA_SHADOW'] ? '&viewshadow=1' : ''}`,
         {
           waitUntil: 'load',
           timeout: 60_000,

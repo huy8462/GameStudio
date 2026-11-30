@@ -1,0 +1,31 @@
+{
+  "name": "@gamestudio/step-placement",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Buoc build placement (EP-WLD-08, MOD-WLD-11, PSC-WLD-12): bo tri theo luat + dat tay, luoi chiem cho, kiem provenance asset.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "step.json"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@gamestudio/asset-forge": "workspace:*"
+  },
+  "dependencies": {
+    "@gamestudio/asset-import": "workspace:*",
+    "@gamestudio/rng": "workspace:*",
+    "@gamestudio/step-terrain-mesh": "workspace:*",
+    "@gamestudio/step-vegetation": "workspace:*",
+    "@gamestudio/step-water": "workspace:*"
+  }
+}

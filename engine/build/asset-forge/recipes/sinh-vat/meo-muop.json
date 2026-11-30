@@ -1,0 +1,15 @@
+{
+  "id": "meo-muop",
+  "family": "sinh-vat",
+  "generatorVersion": "^1",
+  "seed": 1,
+  "params": {
+    "family": "thu4_nho",
+    "heightM": 0.3,
+    "lengthM": 1.0,
+    "proportions": { "legs": 0.7, "tail": 1.6 },
+    "speedScale": 0.9,
+    "colors": { "than": "#8a8a86", "dau": "#8a8a86", "chan": "#6e6e6a", "duoi": "#5a5a56" }
+  },
+  "tags": ["thu4_nho"]
+}

@@ -21,7 +21,12 @@
       }
     },
     "a56Baseline": { "$ref": "#/$defs/deviceBaseline" },
-    "notes": { "type": "string" }
+    "notes": { "type": "string" },
+    "assetCaps": {
+      "description": "CFG-AST-02 (T-0041): trần tam giác LOD0 theo loại asset; thiếu thì dùng đề xuất DDD (prop-nho 3k, prop-vua 8k, nha 15k, cay 8k, nhan-vat 12k, dong-vat 8k).",
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 100 }
+    }
   },
   "$defs": {
     "tierId": { "enum": ["thap", "vua", "cao", "toi_da"] },

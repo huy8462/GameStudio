@@ -75,6 +75,7 @@ describe(
       const r1 = await build(a);
       expect(r1.exit, r1.report.warnings.join('\n')).toBe(EXIT.OK);
       expect(r1.report.checks.map((c) => `${c.id}:${c.message ?? ''}`)).toEqual([
+        'animals@z1:ran',
         'audio@-:ran',
         'materials@-:ran',
         'trees@-:ran',
@@ -85,6 +86,7 @@ describe(
         'navmesh@z1:ran',
         'terrain.splat@z1:ran',
         'water@z1:ran',
+        'placement@z1:ran',
         'vegetation@z1:ran',
         'packager@-:ran',
       ]);
@@ -183,11 +185,14 @@ describe(
       const w = JSON.parse(readFileSync(wp, 'utf8')) as { procedural: Record<string, unknown> };
       writeFileSync(wp, JSON.stringify({ ...w, procedural: { ...w.procedural, roughness: 0.9 } }));
       const r = await build(a);
+      // T-0045, T-0047: thêm animals (đầu, không dep) và placement (sau water).
       expect(r.report.checks.map((c) => c.message)).toEqual([
         'cached',
         'cached',
         'cached',
         'cached',
+        'cached',
+        'ran',
         'ran',
         'ran',
         'ran',
@@ -233,6 +238,8 @@ describe(
         'cached',
         'cached',
         'cached',
+        'cached',
+        'ran',
         'ran',
         'ran',
         'ran',

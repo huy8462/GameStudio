@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { type BudgetCheck, type CheckResult, evaluate } from '@gamestudio/schema';
 
 import { packAudio } from './audio.js';
-import { packTrees, usedSpecies, vegetationFiles } from './vegetation.js';
+import { animalFiles, packTrees, placementFiles, usedSpecies, vegetationFiles } from './vegetation.js';
 import { withDefaultScene } from './glb.js';
 import { put, spawnHeight } from './io.js';
 import {
@@ -46,6 +46,10 @@ export interface PackZoneInput {
   waterDir?: string;
   /** Đầu ra vegetation (T-0035: vegetation/vegetation.json, instances-*.bin). */
   vegDir?: string;
+  /** Đầu ra placement (T-0045: placement/placement.json, assets/<id>@<v>/*). */
+  placeDir?: string;
+  /** Đầu ra animals (T-0047). */
+  animalsDir?: string;
 }
 
 export interface PackGameInput {
@@ -166,6 +170,8 @@ function zoneFiles(input: PackGameInput, z: PackZoneInput): { core: FileRef[]; f
     [z.waterDir, 'water/depth.r8'],
     [z.waterDir, 'water/water.json'],
     ...vegetationFiles(z.vegDir).map((rel): [string | undefined, string] => [z.vegDir, rel]),
+    ...placementFiles(z.placeDir).map((rel): [string | undefined, string] => [z.placeDir, rel]),
+    ...animalFiles(z.animalsDir).map((rel): [string | undefined, string] => [z.animalsDir, rel]),
   ];
   for (const [dir, rel] of extra) {
     if (dir && existsSync(join(dir, rel)))

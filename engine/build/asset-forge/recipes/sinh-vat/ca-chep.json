@@ -1,0 +1,12 @@
+{
+  "id": "ca-chep",
+  "family": "sinh-vat",
+  "generatorVersion": "^1",
+  "seed": 1,
+  "params": {
+    "family": "ca",
+    "heightM": 0.35,
+    "colors": { "than": "#9a8a5a", "dau": "#9a8a5a", "duoi": "#b06a3a", "canh": "#b06a3a" }
+  },
+  "tags": ["ca"]
+}

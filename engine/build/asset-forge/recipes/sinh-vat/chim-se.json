@@ -1,0 +1,12 @@
+{
+  "id": "chim-se",
+  "family": "sinh-vat",
+  "generatorVersion": "^1",
+  "seed": 1,
+  "params": {
+    "family": "chim",
+    "heightM": 0.15,
+    "colors": { "than": "#7a5a3a", "dau": "#5a4030", "canh": "#6a4a32", "duoi": "#5a4030", "chan": "#c8a070" }
+  },
+  "tags": ["chim"]
+}

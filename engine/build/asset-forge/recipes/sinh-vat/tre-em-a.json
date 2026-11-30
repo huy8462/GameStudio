@@ -1,0 +1,14 @@
+{
+  "id": "tre-em-a",
+  "family": "sinh-vat",
+  "generatorVersion": "^1",
+  "seed": 1,
+  "params": {
+    "family": "nguoi",
+    "heightM": 1.2,
+    "proportions": { "head": 1.25 },
+    "speedScale": 0.8,
+    "colors": { "than": "#c8553d", "quan": "#2e4a6a", "da": "#d9b08c" }
+  },
+  "tags": ["nguoi"]
+}

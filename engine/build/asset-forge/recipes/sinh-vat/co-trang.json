@@ -1,0 +1,14 @@
+{
+  "id": "co-trang",
+  "family": "sinh-vat",
+  "generatorVersion": "^1",
+  "seed": 1,
+  "params": {
+    "family": "chim",
+    "heightM": 0.6,
+    "proportions": { "legs": 2.2, "neck": 2.0 },
+    "speedScale": 0.8,
+    "colors": { "than": "#f2efe6", "dau": "#f2efe6", "canh": "#e8e4da", "duoi": "#e8e4da", "chan": "#2a2a2a" }
+  },
+  "tags": ["chim"]
+}

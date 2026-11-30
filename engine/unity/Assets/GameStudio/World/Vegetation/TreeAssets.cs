@@ -16,6 +16,8 @@ namespace GameStudio
     {
         public readonly List<Mesh> Meshes = new List<Mesh>();
         public readonly List<Material> Materials = new List<Material>();
+        /// <summary>T-0045: submesh theo từng phần (cây: luôn 0).</summary>
+        public readonly List<int> SubMeshes = new List<int>();
     }
 
     public sealed class TreeModel
@@ -100,6 +102,22 @@ namespace GameStudio
                 foreach (var lod in new[] { lod0, lod1 })
                     foreach (var mat in lod.Materials) mat.SetFloat("_TreeHeight", t.HeightM > 0 ? t.HeightM : 10f); // T-0036 gió
                 r[t.Id] = new TreeModel { Id = t.Id, Lod0 = lod0, Lod1 = lod1, Impostor = imp, SpanM = t.SpanM > 0 ? t.SpanM : t.HeightM };
+            }
+            // T-0040: dấu mesh cây (chẩn đoán ảnh visual regression không lặp lại giữa các lần nạp).
+            if (ctx.Perf != null)
+            {
+                var sb = new System.Text.StringBuilder("{");
+                foreach (var kv in r)
+                    foreach (var (name, lod) in new[] { ("lod0", kv.Value.Lod0), ("lod1", kv.Value.Lod1) })
+                        for (int k = 0; k < lod.Meshes.Count; k++)
+                        {
+                            var v = lod.Meshes[k].vertices;
+                            double s = 0;
+                            for (int i = 0; i < v.Length; i++) s += v[i].x * 1.3 + v[i].y * 0.7 + v[i].z * 1.1 + i % 7;
+                            if (sb.Length > 1) sb.Append(',');
+                            sb.Append($"\"{kv.Key}/{name}/{k}/{lod.Materials[k].name.Split(':')[0]}\":\"{v.Length}:{s:F2}:{lod.Meshes[k].subMeshCount}\"");
+                        }
+                ctx.Perf.Extra["treeMeshes"] = sb.Append('}').ToString();
             }
             return r;
         }

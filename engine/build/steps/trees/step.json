@@ -1,7 +1,7 @@
 {
   "id": "trees",
-  "version": "3",
-  "description": "T-0034 (MOD-WLD-10, PSC-WLD-11, FR-WLD-21): sinh cây theo công thức (assets/recipes/tree-*.json, ghi đè/thêm vào bộ mặc định) bằng Blender 5.2 + Sapling Tree Gen: trees/<id>/{lod0.glb, lod1.glb, leaf.png, impostor.png, meta.json}. v2 (T-0035): ống thân tự dựng, impostor 8 hướng (Cycles CPU). Cache theo nội dung công thức (inputHash).",
+  "version": "4",
+  "description": "T-0034 (MOD-WLD-10, PSC-WLD-11, FR-WLD-21): sinh cây theo công thức (assets/recipes/tree-*.json, ghi đè/thêm vào bộ mặc định) bằng Blender 5.2 + Sapling Tree Gen: trees/<id>/{lod0.glb, lod1.glb, leaf.png, impostor.png, meta.json}. v2 (T-0035): ống thân tự dựng, impostor 8 hướng (Cycles CPU). v4 (T-0040): lá dùng vật liệu leaf có texture + alpha MASK (xoá ô Sapling Leaf). Cache theo nội dung công thức (inputHash).",
   "deps": [],
   "inputs": {
     "dataPointers": [],

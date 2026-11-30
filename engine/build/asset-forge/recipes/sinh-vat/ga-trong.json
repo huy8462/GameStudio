@@ -1,0 +1,12 @@
+{
+  "id": "ga-trong",
+  "family": "sinh-vat",
+  "generatorVersion": "^1",
+  "seed": 1,
+  "params": {
+    "family": "gia_cam",
+    "heightM": 0.5,
+    "colors": { "than": "#b04a2a", "dau": "#c8382a", "duoi": "#2a3a2a", "canh": "#8a3a22", "chan": "#d8b048" }
+  },
+  "tags": ["gia_cam"]
+}

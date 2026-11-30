@@ -44,7 +44,12 @@ function makeSource(): string {
     mkdirSync(dirname(join(src, rel)), { recursive: true });
     writeFileSync(join(src, rel), typeof v === 'string' ? v : JSON.stringify(v));
   };
-  put('data/entities/animals/trau.json', { id: 'trau', species: 'trâu', count: 2 });
+  put('data/entities/animals/trau.json', {
+    id: 'trau',
+    species: 'trâu',
+    family: 'thu4_lon',
+    spawn: { count: 2, around: [0, 0] },
+  });
   put('data/entities/npc/ong-ba.json', { id: 'ong-ba', name: 'Ông Ba', role: 'nông dân', count: 1 });
   put('assets/imported/nha.glb', 'glb');
   put('assets/imported/cay.glb', 'glb');

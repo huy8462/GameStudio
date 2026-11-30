@@ -36,6 +36,10 @@ namespace GameStudio
 
         /// <summary>T-0038: tư thế camera cố định cho visual regression (?view=).</summary>
         public ViewPose View { get; private set; }
+        Turntable turntable;
+
+        /// <summary>T-0044: trang gọi khi chụp turntable (độ, chuỗi số).</summary>
+        public void TurntableYaw(string deg) => turntable?.SetYaw(float.Parse(deg, System.Globalization.CultureInfo.InvariantCulture));
 
         /// <summary>IF-RTM-01. json là BootOptions.</summary>
         public async void Boot(string json)
@@ -43,6 +47,14 @@ namespace GameStudio
             if (booted) return;
             booted = true;
             var opt = JsonUtility.FromJson<BootOptions>(json);
+            var tt = Turntable.UrlFromQuery(GsBridge.Query(), opt.manifestUrl);
+            if (tt != null)
+            {
+                // T-0044: chế độ turntable (không manifest, không hệ thống game).
+                try { turntable = await Turntable.Run(this, tt); GsBridge.State(EngineState.DangChay); }
+                catch (System.Exception e) { GsBridge.State(EngineState.Loi, e.Message); }
+                return;
+            }
             await GameStudio.Boot.Run(this, opt);
         }
 
@@ -75,6 +87,7 @@ namespace GameStudio
 
         void LateUpdate()
         {
+            turntable?.Tick();
             if (Engine != null && View != null && View.Enabled) View.Apply(Engine.State, Engine.Ctx); // sau PlayerSystem đặt camera
         }
 

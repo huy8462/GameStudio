@@ -1,0 +1,14 @@
+{
+  "id": "bo-vang",
+  "family": "sinh-vat",
+  "generatorVersion": "^1",
+  "seed": 1,
+  "params": {
+    "family": "thu4_lon",
+    "heightM": 1.3,
+    "lengthM": 1.25,
+    "proportions": { "legs": 0.75 },
+    "colors": { "than": "#a8743c", "dau": "#a8743c", "chan": "#8a5e30", "duoi": "#8a5e30" }
+  },
+  "tags": ["thu4_lon"]
+}

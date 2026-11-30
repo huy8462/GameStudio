@@ -63,6 +63,10 @@
         "onWater": { "type": "boolean" },
         "avoidRoadM": { "type": "number", "minimum": 0 },
         "avoidWaterM": { "type": "number", "minimum": 0 },
+        "scale": {
+          "$ref": "../common/1.json#/$defs/range",
+          "description": "T-0045 (FR-WLD-25): co giãn ngẫu nhiên trong [min, max], mặc định 1"
+        },
         "seed": { "$ref": "../common/1.json#/$defs/seed" }
       }
     },

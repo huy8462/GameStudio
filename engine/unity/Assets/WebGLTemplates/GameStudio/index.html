@@ -3,7 +3,7 @@
 <head>
   <!-- T-0022 (IF-RTM-01, SEQ-RTM-01, EP-RTM-01, ERR-RTM-01; CMP-GEN-33): trang nạp player Unity Web.
        Tham số: ?manifest=<url> (mặc định data/manifest.json), ?mode=play|preview|test, ?seed=, ?tier=, ?dpr= (trần DPR, mặc định 1,5),
-       ?perf=1 (tự bấm Chơi, đo 20 s, nút Sao chép JSON + Xem/Ẩn ở góc; JSON mặc định thu gọn), ?autoplay=1 (tự bấm Chơi), ?dev=1. -->
+       ?turntable=<glb> (T-0044, chụp asset), ?perf=1 (tự bấm Chơi, đo 20 s, nút Sao chép JSON + Xem/Ẩn ở góc; JSON mặc định thu gọn), ?autoplay=1 (tự bấm Chơi), ?dev=1. -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>{{{ PRODUCT_NAME }}}</title>
@@ -114,6 +114,7 @@
         }, function (p) { bar.style.width = Math.round(p * 50) + '%'; })
           .then(function (instance) {
             unity = instance;
+            window.__gsUnity = instance; // T-0044: trang chụp turntable gửi TurntableYaw
             var seed = Number(q.get('seed'));
             instance.SendMessage('GameStudio', 'Boot', JSON.stringify({
               manifestUrl: new URL(q.get('manifest') || 'data/manifest.json', location.href).href,

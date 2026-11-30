@@ -203,6 +203,45 @@ importers:
         specifier: 5.1.1
         version: 5.1.1(@types/node@24.19.2)(vite@8.3.8(@types/node@24.19.2))
 
+  engine/build/asset-forge:
+    dependencies:
+      '@gamestudio/asset-import':
+        specifier: workspace:*
+        version: link:../asset-import
+      '@gamestudio/rng':
+        specifier: workspace:*
+        version: link:../../shared/rng
+      '@gamestudio/schema':
+        specifier: workspace:*
+        version: link:../../schema
+      '@gltf-transform/core':
+        specifier: 4.5.1
+        version: 4.5.1
+      meshoptimizer:
+        specifier: 1.2.0
+        version: 1.2.0
+
+  engine/build/asset-import:
+    dependencies:
+      '@gamestudio/schema':
+        specifier: workspace:*
+        version: link:../../schema
+      '@gltf-transform/core':
+        specifier: 4.5.1
+        version: 4.5.1
+      '@gltf-transform/extensions':
+        specifier: 4.5.1
+        version: 4.5.1
+      '@gltf-transform/functions':
+        specifier: 4.5.1
+        version: 4.5.1(@types/node@24.19.2)
+      meshoptimizer:
+        specifier: 1.2.0
+        version: 1.2.0
+      sharp:
+        specifier: 0.35.5
+        version: 0.35.5(@types/node@24.19.2)
+
   engine/build/audio: {}
 
   engine/build/packager:
@@ -210,6 +249,18 @@ importers:
       '@gamestudio/schema':
         specifier: workspace:*
         version: link:../../schema
+
+  engine/build/steps/animals:
+    dependencies:
+      '@gamestudio/asset-import':
+        specifier: workspace:*
+        version: link:../../asset-import
+      '@gamestudio/schema':
+        specifier: workspace:*
+        version: link:../../../schema
+      '@gamestudio/step-water':
+        specifier: workspace:*
+        version: link:../water
 
   engine/build/steps/audio:
     dependencies:
@@ -235,6 +286,28 @@ importers:
       '@gamestudio/schema':
         specifier: workspace:*
         version: link:../../../schema
+
+  engine/build/steps/placement:
+    dependencies:
+      '@gamestudio/asset-import':
+        specifier: workspace:*
+        version: link:../../asset-import
+      '@gamestudio/rng':
+        specifier: workspace:*
+        version: link:../../../shared/rng
+      '@gamestudio/step-terrain-mesh':
+        specifier: workspace:*
+        version: link:../terrain-mesh
+      '@gamestudio/step-vegetation':
+        specifier: workspace:*
+        version: link:../vegetation
+      '@gamestudio/step-water':
+        specifier: workspace:*
+        version: link:../water
+    devDependencies:
+      '@gamestudio/asset-forge':
+        specifier: workspace:*
+        version: link:../../asset-forge
 
   engine/build/steps/terrain-mesh:
     dependencies:
@@ -277,6 +350,12 @@ importers:
 
   engine/cli:
     dependencies:
+      '@gamestudio/asset-forge':
+        specifier: workspace:*
+        version: link:../build/asset-forge
+      '@gamestudio/asset-import':
+        specifier: workspace:*
+        version: link:../build/asset-import
       '@gamestudio/intake':
         specifier: workspace:*
         version: link:../intake

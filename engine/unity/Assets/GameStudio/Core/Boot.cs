@@ -52,6 +52,8 @@ namespace GameStudio
                 engine.Register(new NavSystem()); // T-0019: NavMesh theo ô lúc nạp zone
                 engine.Register(new GrassSystem()); // T-0036
                 engine.Register(new VegetationSystem()); // T-0035
+                engine.Register(new PlacementSystem()); // T-0045: đối tượng bố trí
+                engine.Register(new AnimalSystem()); // T-0047: động vật theo JSON
                 engine.Register(new RenderSystem());
                 engine.Register(new AudioSystem(opt.manifestUrl, engine)); // T-0031: âm nền zone xuất phát (M4A, loopPoints)
                 foreach (var m in manifest.Modules) engine.EnableModule(m);

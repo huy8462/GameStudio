@@ -67,7 +67,12 @@ export function deriveFields(data: GameDataFiles): Partial<Record<FieldKey, Deri
   ]);
 
   const animals = entities(data, 'animals')
-    .map(([k, e]) => ({ k, species: str(e['species']), count: pos(e['count']) }))
+    // T-0047: animal/1 ghi số lượng ở spawn.count (bản cũ: count).
+    .map(([k, e]) => ({
+      k,
+      species: str(e['species']),
+      count: pos(e['count']) ?? pos((e['spawn'] as Record<string, unknown> | undefined)?.['count']),
+    }))
     .filter((a) => a.species !== undefined);
   if (animals.length > 0)
     set(

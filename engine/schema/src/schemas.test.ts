@@ -17,8 +17,23 @@ const errPaths = (k: SchemaKind, data: unknown): string[] =>
   validate(k, data).map((e) => `${e.instancePath} ${e.keyword}`);
 
 describe('mẫu games/_template/data (TC-GEN-01)', () => {
-  it.each(SCHEMA_KINDS.map((k) => [k]))('%s.json hợp lệ', (k) => {
+  it.each(SCHEMA_KINDS.filter((k) => k !== 'animal').map((k) => [k]))('%s.json hợp lệ', (k) => {
     expect(validate(k, load(k))).toEqual([]);
+  });
+
+  it('animal/1 (T-0047, AC-05-02): chó vàng bằng JSON hợp lệ; họ sai → lỗi', () => {
+    const cho = {
+      id: 'cho-vang',
+      species: 'Chó vàng',
+      family: 'thu4_nho',
+      model: 'asset:cho-vang@1',
+      colors: { than: '#c8962e' },
+      speed: { walk: 1.2, run: 4 },
+      behavior: 'graph:wander',
+      spawn: { count: 3, around: [0, 0], radiusM: 20 },
+    };
+    expect(validate('animal', cho)).toEqual([]);
+    expect(validate('animal', { ...cho, family: 'ca_sau' }).length).toBeGreaterThan(0);
   });
 });
 

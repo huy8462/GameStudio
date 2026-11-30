@@ -43,6 +43,8 @@ namespace GameStudio
         public Texture2D Texture(string path) => textures.TryGetValue(path, out var t) ? t : null;
         /// <summary>Tệp .json của phần core (vd. nav/sources.json, T-0019); null nếu không có.</summary>
         public string Text(string path) => texts.TryGetValue(path, out var t) ? t : null;
+        /// <summary>T-0045: URL tuyệt đối của tệp trong gói (PlacementSystem tự nạp glb asset).</summary>
+        public string Url(string path) => baseUrl + path;
         /// <summary>Tệp nhị phân của phần core (.bin instance cây, T-0035); null nếu không có.</summary>
         public byte[] Binary(string path) => binaries.TryGetValue(path, out var b) ? b : null;
 
@@ -225,6 +227,8 @@ namespace GameStudio
         async Task<bool> LoadFile(FileRef f, Transform parent)
         {
             string url = baseUrl + f.Path;
+            // T-0045: glb asset bố trí do PlacementSystem nạp (vẽ instancing), không dựng như lưới địa hình.
+            if ((f.Path.Contains("/placement/") || f.Path.Contains("/animals/")) && f.Path.EndsWith(".glb", StringComparison.OrdinalIgnoreCase)) return true; // T-0047: mô hình động vật do AnimalSystem nạp
             if (f.Path.EndsWith(".glb", StringComparison.OrdinalIgnoreCase))
             {
                 var node = new GameObject(f.Path);

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gamestudio.local/schema/animal/1.json",
+  "title": "entities/animals/<loai>.json (SCH-CHR-03, DTO-CHR-03; FR-CHR-24, 25; T-0047)",
+  "type": "object",
+  "required": ["id", "species", "family"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "species": { "type": "string", "minLength": 1, "description": "tên loài hiển thị (vd. Chó vàng)" },
+    "family": { "enum": ["nguoi", "thu4_nho", "thu4_lon", "gia_cam", "chim", "ca"] },
+    "model": {
+      "type": "string",
+      "pattern": "^asset:[a-z0-9][a-z0-9-]*@\\d+$",
+      "description": "thiếu = chưa có mô hình (bản nháp từ intake), bước animals bỏ qua"
+    },
+    "colors": {
+      "description": "ghi đè màu theo phần (than, dau, chan, duoi, canh…) khi hiển thị",
+      "type": "object",
+      "additionalProperties": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+    },
+    "scale": { "type": "number", "exclusiveMinimum": 0, "maximum": 5 },
+    "behavior": { "type": "string", "pattern": "^graph:[a-z0-9_-]+$" },
+    "personality": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 } },
+    "speed": {
+      "description": "thiếu = tốc độ chuẩn của mô hình (baseSpeed)",
+      "type": "object",
+      "required": ["walk", "run"],
+      "additionalProperties": false,
+      "properties": { "walk": { "type": "number", "minimum": 0 }, "run": { "type": "number", "minimum": 0 } }
+    },
+    "sounds": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" } } },
+    "spawn": {
+      "description": "T-0047: xuất hiện đơn giản quanh điểm (thay luật spawn SCH-CHR-05 đầy đủ ở E6)",
+      "type": "object",
+      "required": ["count", "around"],
+      "additionalProperties": false,
+      "properties": {
+        "count": { "type": "integer", "minimum": 0, "maximum": 200 },
+        "around": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        "radiusM": { "type": "number", "minimum": 1, "maximum": 500 }
+      }
+    },
+    "fleeRadius": { "type": "number", "minimum": 0 },
+    "minDepth": { "type": "number", "minimum": 0 },
+    "perchTags": { "type": "array", "items": { "type": "string" } },
+    "adoptable": { "type": "boolean" }
+  }
+}
