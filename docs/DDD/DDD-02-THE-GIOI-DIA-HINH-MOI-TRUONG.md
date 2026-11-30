@@ -3,8 +3,8 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | DDD-02 |
-| Phiên bản | 1.2 |
-| Ngày | 29/11/2026 |
+| Phiên bản | 1.3 |
+| Ngày | 30/11/2026 |
 | Tài liệu cha | DDD-00 `DDD-00-TONG-QUAN.md` |
 | TSD nguồn | TSD-02 v1.2 (SCH-WLD-01…05, ALG-WLD-01…16, TST-WLD-01…08) |
 | SRS nguồn | SRS-02 v1.0 (FR-WLD-01…40, NFR-WLD-01…05) |
@@ -31,14 +31,14 @@ Thiết kế chi tiết các bước build dựng không gian chơi và phần r
 | MOD-WLD-06 | `steps/terrain-erode/{step.json, main.py, droplet.py, thermal.py}` | Xói mòn thuỷ lực dạng hạt + nhiệt, `numba` một luồng |
 | MOD-WLD-07 | `steps/terrain-mesh/{step.json, index.ts, chunker.ts, lod.ts, skirt.ts, uv.ts, collider.ts}` | Chunk 64 m, LOD0–3, skirt, UV0/UV2, collider heightfield (player dựng `MeshCollider` từ LOD1 lúc nạp, CR-02; bỏ `bvh.bin`) |
 | MOD-WLD-08 | `steps/terrain-splat/{step.json, main.py, rules.py, surface.py}` | Trọng số lớp, giữ 4/8 lớp, `surface.png` |
-| MOD-WLD-09 | `steps/water/{step.json, index.ts, triangulate.ts, sdf.ts}` | Mesh nước, SDF bờ + độ sâu, `water-mask.png` |
-| MOD-WLD-10 | `steps/vegetation/{step.json, index.ts, poisson.ts, species.ts, tree-recipes.ts}`, `engine/build/blender/sapling/tree_gen.py`, `engine/build/blender/impostor/octa_bake.py` | Rải cây/bụi, sinh cây Sapling theo recipe, nướng impostor |
+| MOD-WLD-09 | `steps/water/{step.json, index.ts, triangulate.ts, sdf.ts}` | Mesh nước, SDF bờ + độ sâu, `water-mask.png`. Hiện có (CR-07, T-0033): lưới ô 4 m ở `level` (không earcut, không `sdf.ts`), chỉ lưu `depth.r8` trên lưới collider LOD1 (bọt bờ tính từ độ sâu trong shader), `water.json` |
+| MOD-WLD-10 | `steps/vegetation/{step.json, index.ts, poisson.ts, species.ts, tree-recipes.ts}`, `engine/build/blender/sapling/tree_gen.py`, `engine/build/blender/impostor/octa_bake.py` | Rải cây/bụi, sinh cây Sapling theo recipe, nướng impostor. Hiện có (CR-07, T-0034, T-0035): sinh cây tách thành bước `trees` (toàn game, cache theo công thức), `vegetation` dep `trees`; `tree_gen.py` tự dựng ống thân/cành từ điểm Sapling (LOD0 ≤ 8k), màu lá nhân sẵn vào `leaf.png`, impostor nướng trong `tree_gen.py` bằng Cycles CPU (EEVEE lỗi khi headless); chưa làm ở E3, làm ở E4: UV/texture vỏ, `variants`, turntable, provenance generator đầy đủ |
 | MOD-WLD-11 | `steps/placement/{step.json, index.ts, rules.ts, occupancy.ts, align.ts}` | Bố trí theo luật, lưới chiếm chỗ dùng chung |
 | MOD-WLD-12 | `steps/lighting-bake/{step.json}`, `engine/build/blender/bake/{bake_zone.py, rgbm.py, atlas.py}` | Bake lightmap + AO, mã RGBM, KTX2 |
 | MOD-WLD-13 | `engine/unity/Assets/GameStudio/World/Terrain/{TerrainSystem.cs, ChunkPool.cs, TerrainMaterial.cs, TerrainCollider.cs}`, `Shaders/TerrainSplat.shadergraph` | Quản lý chunk/LOD, vật liệu splat URP, triplanar (tier ≥ Cao), `MeshCollider` LOD1. Hiện có (CR-06, T-0028, T-0029): `World/Terrain/{HeightGrid.cs (HeightGrid, TerrainHeights = heightAt/normalAt), TerrainColliderBuilder.cs, TerrainMaterialBinder.cs}` và `Render/Shaders/TerrainSplat.shader` (HLSL viết tay thay `.shadergraph`, để kiểm soát biến thể làm ấm); chưa làm ở E2, làm ở E3 (thế giới) và E5 (hình ảnh): `ChunkPool`, triplanar tier ≥ Cao, normal map theo lớp, lớp 5–8 |
-| MOD-WLD-14 | `engine/unity/Assets/GameStudio/World/Water/{WaterSystem.cs, WaterMaterial.cs, Reflection.cs}`, `Shaders/Water.shadergraph` | Shader nước URP theo tier, phản chiếu (planar/reflection probe) tier Cao |
-| MOD-WLD-15 | `engine/unity/Assets/GameStudio/World/Vegetation/{VegetationSystem.cs, InstancedSpecies.cs, ImpostorMaterial.cs, GrassField.cs}`, `Shaders/{Impostor, Grass, Wind}.shadergraph` | Instancing (`Graphics.RenderMeshInstanced`) theo (loài, LOD, chunk), impostor cross-fade, cỏ GPU, gió |
-| MOD-WLD-16 | `engine/unity/Assets/GameStudio/Fx/{FxSystem.cs, Sky.cs, Fog.cs, Weather.cs, TimeOfDay.cs, DynamicLights.cs, PostFx.cs}` | Hệ thống `fx` (order 70): trời, sương, mưa, mây, chuyển mốc thời điểm, đèn động, hậu kỳ |
+| MOD-WLD-14 | `engine/unity/Assets/GameStudio/World/Water/{WaterSystem.cs, WaterMaterial.cs, Reflection.cs}`, `Shaders/Water.shadergraph` | Shader nước URP theo tier, phản chiếu (planar/reflection probe) tier Cao. Hiện có (CR-07, T-0033): `World/Water/WaterZone.cs` + `Render/Shaders/Water.shader` HLSL (màu theo độ sâu, sóng, Vừa+: phản chiếu trời, bọt bờ), người chơi dừng ở nước sâu > 1,2 m; chưa làm ở E3, làm ở E5: phản chiếu cảnh, khúc xạ tier Cao, bơi (`abilities.swim`), hướng chảy theo `flow` từng vùng |
+| MOD-WLD-15 | `engine/unity/Assets/GameStudio/World/Vegetation/{VegetationSystem.cs, InstancedSpecies.cs, ImpostorMaterial.cs, GrassField.cs}`, `Shaders/{Impostor, Grass, Wind}.shadergraph` | Instancing (`Graphics.RenderMeshInstanced`) theo (loài, LOD, chunk), impostor cross-fade, cỏ GPU, gió. Hiện có (CR-07, T-0035, T-0036): `World/Vegetation/{VegetationData, TreeAssets, VegetationSystem, GrassSystem}.cs`, shader HLSL `Impostor`, `TreeWind` (pass màu, bóng, depth cùng gió), `Grass`; cull theo khối chunk 64 m; impostorDistance chặn trên theo tier (Thấp 16, Vừa 20, Cao 30, Tối đa 40 m; A56: 548k tam giác, 104 draw call với 10.107 cây); cỏ sinh trên CPU theo ô 4 m (WebGL2 không có compute); va chạm thân cây bằng hồ 48 capsule cho cây LOD0 gần |
+| MOD-WLD-16 | `engine/unity/Assets/GameStudio/Fx/{FxSystem.cs, Sky.cs, Fog.cs, Weather.cs, TimeOfDay.cs, DynamicLights.cs, PostFx.cs}` | Hệ thống `fx` (order 70): trời, sương, mưa, mây, chuyển mốc thời điểm, đèn động, hậu kỳ. Hiện có (CR-07, T-0037): `Render/Atmosphere.cs` đọc `manifest.runtime`: mốc ban đầu (mốc đầu có mặt trời > 10°), Skybox/Procedural, sương theo khoảng cách, URP Volume (tone mapping mọi tier, `agx` chạy bằng Neutral; bloom tier ≥ Vừa), gió một cường độ `weather.wind` + hướng; chưa làm ở E3, làm ở E5: đổi mốc lúc chạy, mây, mưa, sương theo độ cao, sương sớm, chỉnh màu theo style bible, gió giật/vùng gió, đèn động |
 | MOD-WLD-17 | `web/app/src/features/world/{world-form-panel.tsx, region-editor-panel.tsx, polygon-tools.ts}` | SCR-WLD-01 (form sinh từ `world-fields.json`), SCR-WLD-02 (vẽ đa giác) |
 | MOD-WLD-18 | `engine/schema/editor/world-fields.json`, `engine/schema/surface-types.json`, `engine/build/steps/world-heightfield/road-widths.json`, `engine/build/data-sources.json` | Dữ liệu cấu hình tĩnh (DTO-WLD-05…08) |
 
@@ -109,8 +109,8 @@ def main(ctx_path: str) -> int:           # đọc ctx.json, ghi outDir/*, repor
 | EP-WLD-03 | `terrain.erode` | `world.heightfield` | `/world.json/erosion` | python, false | python, numba |
 | EP-WLD-04 | `terrain.mesh` | `terrain.erode` | cấu hình `params.chunkM=64`, `params.lodSteps` | node, true | node, meshoptimizer |
 | EP-WLD-05 | `terrain.splat` | `terrain.erode`, `materials` | `/world.json/splat`, `/palette.json` | python, true | python (CR-06, T-0025: `terrain.splat` v3, `layers.json` có thêm `material` = thư mục vật liệu) |
-| EP-WLD-06 | `water` | `terrain.mesh` | `/world.json/water` | node, true | node |
-| EP-WLD-07 | `vegetation` | `terrain.splat`, `assets` | `/world.json/vegetation` (trừ `*/grass`: thuộc runtime) | node (+ blender cây), true | node, blender, sapling |
+| EP-WLD-06 | `water` | `terrain.mesh` | `/world.json/water` | node, true | node. CR-07 (T-0033): dep thực tế `terrain.erode` (heightfield), dùng lại lưới chunk của terrain.mesh qua mã |
+| EP-WLD-07 | `vegetation` | `terrain.splat`, `assets` | `/world.json/vegetation` (trừ `*/grass`: thuộc runtime) | node (+ blender cây), true | node, blender, sapling. CR-07 (T-0034…36): dep thêm `trees`; v2 chuyển `grass` vào `vegetation.json` cho player, impostorDistance mặc định 30 |
 | EP-WLD-08 | `placement` | `terrain.mesh`, `water`, `vegetation`, `assets` | `/world.json/placementRules`, `/world.json/placedObjects`, `/world.json/regions` | node, true | node |
 | EP-WLD-09 | `lighting.bake` | `placement` | `/world.json/timeOfDay/*` (chỉ phần tử `baked=true`) | blender, true | blender, oidn, ktx |
 
@@ -302,23 +302,23 @@ Shader theo tier: Thấp = màu + fresnel giả; Vừa = + normal map cuộn 2 l
 for layer in world.vegetation:
   rng = Pcg32(deriveSeed(world.seed, 'vegetation', zone, layer.seed))
   pts = bridsonPoisson(maskPolygon ∩ zone, r = layer.minSpacing, k = 30, rng)
-  keepP = layer.densityPerHa / (10000 / (π·r²·0.7))         # mật độ Poisson tối đa xấp xỉ
+  keepP = layer.densityPerHa / (số ứng viên Poisson đo được / diện tích ha)   # CR-07 (T-0035): Bridson dày hơn ước lượng 1/(π·r²·0,7) ~40 %
   for p in pts: if slope(p) > maxSlope or onRoad(p) or inWater(p): skip
                 if rng.float() > keepP: skip
                 sp = weightedPick(layer.species, rng); yaw = rng.float()·2π; s = lerp(scale, rng.float())
                 emit (p.x, H(p), p.z, yaw, 0, 0, s, variantIdx(sp, rng))
   sort theo chunk → instances-<layer>.bin + index
 cỏ (runtime): ô 4 m quanh camera bán kính R(tier) (Thấp 20, Vừa 35, Cao 60 m); mỗi ô seed = deriveSeed(world.seed,'grass',cellX,cellZ)
-  số ngọn = densityPerM2·16·splatGrassWeight; vị trí sinh trong vertex shader từ gl_InstanceID + hash(seed)
+  số ngọn = densityPerM2·16; bỏ mặt nước, dốc > 35°; vị trí sinh trên CPU theo seed ô (CR-07, T-0036: WebGL2 không có compute; chưa nhân splatGrassWeight)
 ```
 
 ### PSC-WLD-11 Cây, impostor, gió (ALG-WLD-11)
 ```
-tree(recipe): key = sha256(recipe + versions.blender + versions.sapling); cache hit → dùng lại
+tree(recipe): key = inputHash của bộ điều phối (công thức + params + version bước; đổi tree_gen.py phải tăng version) (CR-07, T-0034)
   blender -b --factory-startup -P sapling/tree_gen.py -- --recipe r.json --seed s → tree_lod0.glb (thân + thẻ lá), tree_lod1.glb
-  impostor: octa_bake.py: 8×8 hướng trên bán cầu octahedral, khung 256 px, albedo+alpha và normal → atlas 2048² → ktx create ETC1S
-runtime: d > impostorDistance → impostor; vùng [D-5, D] cross-fade bằng dither (bayer 4×4) 0,5 s
-  một lô Graphics.RenderMeshInstanced mỗi (loài, LOD, chunk); impostor gộp mọi loài của chunk vào một lô với Texture2DArray (CR-02)
+  impostor: CR-07 (T-0035) hiện 8 hướng ngang trong tree_gen.py (Cycles CPU), khung 256 px, màu + alpha, atlas PNG 2048×256; bát diện 8×8 có normal, KTX2: E5
+runtime: d < 12 m → LOD0 (đổ bóng), d < min(impostorDistance, trần tier) → LOD1, xa hơn → impostor; cross-fade dither: E5 (CR-07)
+  một lô Graphics.RenderMeshInstanced mỗi (loài, LOD), chỉ instance của chunk trong khung nhìn (CR-07); impostor một vật liệu mỗi loài
 gió (vertex): w = weather.wind; phase = dot(instancePos.xz, (0.13, 0.07)); sway = sin(time·1.7 + phase)·w·heightFactor²
   heightFactor = vertex.y / treeHeight (thân), màu đỉnh G cho lá (rung thêm sin(time·4 + phase·3)·0.05·w); tier Thấp: tắt
 ```
@@ -471,3 +471,4 @@ mỗi 0,25 s: cands = lights trong frustum, sắp theo khoảng cách² tới ca
 | 1.0 | 23/11/2026 | Huy | Duyệt bộ DDD; thay đổi sau đây theo change request |
 | 1.1 | 26/11/2026 | Claude | CR-02 (ADR-036) và POC-U1: MOD-WLD-07 bỏ `bvh.bin` (MeshCollider LOD1 trong player), MOD-WLD-13…16 sang C# `engine/unity`, mục 3 giao diện C#, PSC-WLD-07, 11, 16 (instancing Unity, IBL cubemap + SH, trời Shader Graph, URP Volume), DTO-WLD-10, CFG-WLD-02 |
 | 1.2 | 29/11/2026 | Claude | CR-06 (Huy duyệt 29/11/2026): MOD-WLD-13 tệp hiện có (HeightGrid/TerrainHeights, TerrainColliderBuilder, TerrainMaterialBinder, shader HLSL TerrainSplat), phần chưa làm ghi pha E3/E5; EP-WLD-05 `terrain.splat` v3 và DTO-WLD-03 `layers.json` thêm `material` (T-0025, T-0028, T-0029) |
+| 1.3 | 30/11/2026 | Claude | CR-07 (Huy duyệt 30/11/2026): MOD-WLD-09, 10, 14, 15, 16 tệp hiện có và phần hoãn (E4/E5); EP-WLD-06, 07 dep thực tế; PSC-WLD-10 mật độ đo theo ứng viên, cỏ sinh trên CPU; PSC-WLD-11 khoá cache, impostor 8 hướng ngang, LOD theo tier, cull theo khối (T-0033…T-0037) |

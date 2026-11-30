@@ -3,8 +3,8 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | DDD-00 |
-| Phiên bản | 1.4 |
-| Ngày | 29/11/2026 |
+| Phiên bản | 1.5 |
+| Ngày | 30/11/2026 |
 | Chủ sở hữu / người duyệt | Huy |
 | Người soạn | Claude |
 | Nguồn | TSD-00…09 v1.1, riêng TSD-00, 01, 04, 09 v1.2 và TSD-08 v1.3 (đã duyệt, CR-01); SRS-00…09 v1.0, riêng SRS-00 v1.2, SRS-01, 04, 09 v1.1, SRS-06 v1.1, SRS-08 v1.2 (đã duyệt); ADR-016…033 (đã chốt), BRD-00 v0.5 |
@@ -176,7 +176,7 @@ outputHash(outDir): list = sort([(rel(f), sha256(f)) for f in walk(outDir) if f 
 ### 3.5 Phân tích ảnh hưởng (ALG-GEN-04)
 
 #### PSC-GEN-03 `impact`
-CR-06 (T-0032): mẫu chỉ runtime viết dạng con trỏ có `~1`; `isNewAppearance` chưa làm ở E2, làm ở E4 (chưa có asset nhân vật).
+CR-06 (T-0032): mẫu chỉ runtime viết dạng con trỏ có `~1`; `isNewAppearance` chưa làm ở E2, làm ở E4 (chưa có asset nhân vật). CR-07 (T-0037): packager v7 khai `dataPointers` `/world.json/{timeOfDay, atmosphere, postFx, weather}` (chép vào `manifest.runtime`), nên đổi `atmosphere`/`postFx` khớp impactMap → chạy lại packager (vài giây, không zone), không còn "chỉ runtime" tới khi player áp nóng dữ liệu (IF-RTM-04).
 ```
 impactMap: [{pointer: '/world.json/vegetation', steps: ['vegetation'], perZone: true}, ...]   # sinh từ mọi step.json
 runtimeOnlyPatterns: ['/entities~1npc~1*', '/entities~1animals~1*', '/entities~1interactions~1*',
@@ -492,3 +492,4 @@ DDD-01…09 có mục "Truy vết" ánh xạ FR/NFR và thành phần TSD sang t
 | 1.2 | 26/11/2026 | Claude | CR-02 phần còn lại sau POC-U1: cột "Gói" của danh mục DDD-02…07 trỏ vào `engine/unity`, CFG-GEN-04 |
 | 1.3 | 28/11/2026 | Claude | CR-05 (ADR-038, Huy chọn 28/11/2026): mục 9 trang chơi gửi COOP/COEP |
 | 1.4 | 29/11/2026 | Claude | CR-06 (Huy duyệt 29/11/2026): MOD-GEN-01, 02 có bản C# `Shared/Rng/Pcg32.cs` (namespace `GameStudio`, vector chung `rng/vectors.json` thêm shuffle, pick); MOD-GEN-08, PSC-GEN-03 `impact` trong `@gamestudio/schema`, mẫu chỉ runtime dạng con trỏ `~1`, `isNewAppearance` hoãn E4 (T-0027, T-0032) |
+| 1.5 | 30/11/2026 | Claude | CR-07 (Huy duyệt 30/11/2026): PSC-GEN-03 ghi `atmosphere`, `postFx` nay qua packager (T-0037) |

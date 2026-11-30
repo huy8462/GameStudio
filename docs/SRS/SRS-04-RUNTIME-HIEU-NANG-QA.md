@@ -3,8 +3,8 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | SRS-04 |
-| Phiên bản | 1.5 |
-| Ngày | 28/11/2026 |
+| Phiên bản | 1.6 |
+| Ngày | 30/11/2026 |
 | Tài liệu cha | SRS-00 `SRS-00-TONG-QUAN.md` |
 | BRD nguồn | BRD-04 v0.1; BRD-00 v0.5 (BR-06…09, BR-22…31, BR-40, BR-111 phần bản build); BRD-10 (BR-119, 122…125, v1.1) |
 | Module | Runtime: `core`, `camera-player` (phần chung), `ui-audio`, `interaction` (phần chung); Build: `packager`; `qa`; `cli` |
@@ -171,7 +171,7 @@ Ví dụ FR-RTM-14: ngân sách draw call tier Vừa 120. Đo 100 → Pass; 112 
 | FR-QA-06 | Canvas inspector đọc thống kê render (draw call, tri, chương trình shader, texture) và đo pixel trên desktop và giả lập mobile (viewport 412 × 915, DPR 2,6) | BR-29.3 | M | E1 |
 | FR-QA-07 | Quy trình đo A56 theo UC-QA-03; số đo gắn với phiên bản xuất bản và vào báo cáo cổng | BR-30, BR-30.1 | M | E0 |
 | FR-QA-08 | Bot playtest: chạy theo kịch bản (`qa/bot/*.json`: chuỗi mục tiêu) và đi ngẫu nhiên có seed; báo kẹt (vị trí đổi < 0,5 m trong 5 s khi có lệnh đi), rơi khỏi vùng chơi, xuyên vật thể, lỗi console | BR-31, BR-31.1 | S | E6 |
-| FR-QA-09 | Baseline visual regression chỉ cập nhật bằng lệnh `engine qa --accept-baseline <views>` hoặc nút trên web, ghi người xác nhận và lý do | QT-04-05 | M | E3 |
+| FR-QA-09 | Baseline visual regression chỉ cập nhật bằng lệnh `engine qa --accept-baseline <views>` hoặc nút trên web, ghi người xác nhận và lý do (CR-07: lệnh có ở E3, nút web làm ở W) | QT-04-05 | M | E3 |
 | FR-QA-10 | Báo cáo QA có phần `summary` ngắn (≤ 20 dòng) để Claude đọc số trước; ảnh chỉ được liệt kê, không nhúng | QT-04-04, BR-29 | M | E1 |
 
 ### 4.6 CLI, đóng gói, xuất bản (CLI)
@@ -249,7 +249,7 @@ build/<id>/ <zone>/<tier>/**  manifest.json  reports/*.json  publish/<version>/*
 | `packager` | tất cả bước trên của zone | `budgets.json`, tier | 04 |
 | `qa` | `packager` | `qa/**` | 04 |
 
-Thay đổi **chỉ runtime** (không làm đổi hash bước nào, áp nóng trong xem trước): `entities/npc/**` (trừ ngoại hình mới), `entities/animals/**` (trừ loài mới), `entities/interactions/**`, `dialogue/**` (sau `dialogue.check` nhanh), `world.atmosphere`, `world.postFx`, mốc thời điểm đã bake đang xem, `game.json.state`. Bảng này là nguồn cho phân tích ảnh hưởng của SRS-01 FR-INT-19, FR-INT-24 và SRS-08 FR-WEB-17.
+Thay đổi **chỉ runtime** (không làm đổi hash bước nào, áp nóng trong xem trước): `entities/npc/**` (trừ ngoại hình mới), `entities/animals/**` (trừ loài mới), `entities/interactions/**`, `dialogue/**` (sau `dialogue.check` nhanh), `world.atmosphere`, `world.postFx` (CR-07: hiện chạy lại bước `packager`, vài giây, tới khi player áp nóng dữ liệu), mốc thời điểm đã bake đang xem, `game.json.state`. Bảng này là nguồn cho phân tích ảnh hưởng của SRS-01 FR-INT-19, FR-INT-24 và SRS-08 FR-WEB-17.
 
 ### 6.3 `budgets.json` (mặc định đề xuất)
 
@@ -453,3 +453,4 @@ CR-02, POC-U1 (26/11/2026): baseline E0 đo bằng scaffold Three.js không còn
 | 1.3 | 26/11/2026 | Claude | POC-U1 (docs/POC/POC-U1.md): NFR-RTM-01 đổi thành lần đầu ≤ 20 s, đã cache Unity player ≤ 10 s trên 4G 9 Mbps tier Vừa; Huy chốt 26/11/2026 |
 | 1.4 | 26/11/2026 | Claude | CR-02 sau POC-U1: mục 6.3 thêm `coreZoneMB`, `playerMB` (Huy chốt), `coreTextureMax` (đề xuất) và ghi chú số đo Unity; mục 6.5 thêm `modules`; QT-RTM-02 đường dẫn mã render Unity |
 | 1.5 | 28/11/2026 | Claude | CR-04: mục 6.3 `coreTextureMax` 1024 từ đề xuất thành chốt sau đo A56 của T-0020 (tải + chuyển mã 8 KTX2 lõi 689,8 ms, POC 8,0 s); Huy chốt 28/11/2026 ("Chốt 1024") |
+| 1.6 | 30/11/2026 | Claude | CR-07 (Huy duyệt 30/11/2026): mục 6.2 `atmosphere`/`postFx` qua packager; FR-QA-09 nút web ở W (T-0037, T-0038) |

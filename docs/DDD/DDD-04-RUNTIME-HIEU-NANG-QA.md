@@ -3,8 +3,8 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | DDD-04 |
-| Phiên bản | 1.4 |
-| Ngày | 29/11/2026 |
+| Phiên bản | 1.5 |
+| Ngày | 30/11/2026 |
 | Tài liệu cha | DDD-00 `DDD-00-TONG-QUAN.md` |
 | TSD nguồn | TSD-04 v1.2 (IF-RTM-01…05, SCH-RTM-01…10, ALG-RTM-01…07, IF-CLI-01…04, ALG-CLI-01…08, ALG-QA-01…06, TST-RTM-01…08, TST-QA-01…04, TST-CLI-01…08); TSD-00 v1.2 (ALG-GEN-05, SCH-GEN-07) |
 | SRS nguồn | SRS-04 v1.1 (FR-RTM-01…23, FR-QA-01…10, FR-CLI-01…12, NFR-RTM-01…03, NFR-QA-01…02, NFR-CLI-01, 02; CR-01 làm tiếp/cập nhật game) |
@@ -56,11 +56,11 @@ DDD này là hợp đồng chi tiết dùng chung: khung runtime (hệ thống, 
 | MOD-CLI-05 | `engine/cli/src/commands/publish.ts`, `engine/build/packager/src/publish.ts`, `tools/scripts/secret-scan.mjs` | Xuất bản tĩnh, quét bí mật, `publish.json`, đích `poc`/`web` |
 | MOD-CLI-06 | `engine/cli/src/commands/{status, upgrade, import, brief}.ts` | Lệnh CR-01 (IF-CLI-04): `status`, `upgrade`, `import`, `brief confirm`; `build.ts` thêm cờ `--stale`, `--dry-run` |
 | MOD-CLI-07 | `engine/cli/src/orchestrator/cache-index.ts`, `engine/cli/src/orchestrator/stale.ts`, `engine/cli/src/status/sources-fs.ts` | Chỉ mục cache `cache/index.json` (SCH-RTM-09) cập nhật nguyên tử; `planStaleFs` bọc `planStale` của `@gamestudio/status` (DDD-00 MOD-GEN-20); dựng `StatusSources` từ thư mục game |
-| MOD-CLI-08 | `engine/cli/src/upgrade/{workspace.ts, run.ts, apply.ts}` | Không gian `.upgrade/<ts>/`, cache phụ, đổi tên nguyên tử, giữ `data.bak-<ts>/` (ALG-CLI-06, QT-RTM-08) |
+| MOD-CLI-08 | `engine/cli/src/upgrade/{workspace.ts, run.ts, apply.ts}` (CR-07, T-0039: gộp trong `upgrade/run.ts`, lệnh `commands/upgrade.ts`) | Không gian `.upgrade/<ts>/`, cache phụ, đổi tên nguyên tử, giữ `data.bak-<ts>/` (ALG-CLI-06, QT-RTM-08) |
 | MOD-CLI-09 | `engine/cli/src/import/{unpack.ts, checks.ts, place.ts}` | Giải nén an toàn, kiểm `import/1` (SCH-RTM-10), chép vào `games/<id>/` hoặc áp `--into` (ALG-CLI-07) |
 | MOD-CLI-10 | `engine/build/packager/src/publish-diff.ts`, `engine/build/packager/src/source-snapshot.ts` | Bản chụp `.source-data.json.zst`, tính `changes[]` theo đối tượng (ALG-CLI-08) |
 | MOD-QA-01 | `engine/qa/src/{run.ts, light.ts, full.ts, server.ts, browser.ts}` | QA nhẹ/đầy đủ, máy chủ tĩnh cục bộ, Playwright |
-| MOD-QA-02 | `engine/qa/src/visual/{capture.ts, compare.ts, baseline.ts}` | Chụp góc, SSIM + pixelmatch, baseline |
+| MOD-QA-02 | `engine/qa/src/visual/{capture.ts, compare.ts, baseline.ts}` | Chụp góc, SSIM + pixelmatch, baseline. Hiện có (CR-07, T-0038): `visual/{png, compare, capture, run-visual}.ts`, SSIM khối 8×8 + tỉ lệ điểm ảnh khác tự viết (thay pixelmatch), chụp Chromium SwiftShader 640×360 qua bản build Unity player với `?view=x,y,z,yaw,pitch` (thời gian dừng, gió 0, báo `view-ready/1`, chờ ảnh đứng yên); baseline `games/<id>/qa/baseline/{<view>.png, baseline.json}` kèm người và lý do; lệnh `engine qa --visual [--accept-baseline ids\|all --reason --by]` |
 | MOD-QA-03 | `engine/qa/src/bot/{bot-runner.ts, goals.ts, detectors.ts}` | Bot playtest |
 | MOD-QA-04 | `engine/qa/src/inspector/{gl-wrap.ts, stats.ts}` | Bọc `WebGL2RenderingContext`, đếm lệnh vẽ, đọc pixel |
 | MOD-QA-05 | `engine/qa/src/report/{summarize.ts, merge.ts}` | Gộp báo cáo, `summary` ≤ 20 dòng |
@@ -181,7 +181,7 @@ export function diffPublish(prev: GameDataFiles, cur: GameDataFiles, max = 200):
 
 | Mã | Cấu trúc | Đặc tả |
 |---|---|---|
-| DTO-RTM-01 | `manifest.json` (SCH-RTM-04) | `{schema:'manifest/1', gameId, publishVersion?, engineVersion, schemaVersion, dataHash, tiers: Tier[], startZone, spawn: {zone, pos:[x,y,z], yaw}, zones: [{id, bounds: {min:[x,z], max:[x,z]}, neighbors: string[], parts: {[tier]: {core: FileRef[], full: FileRef[]}}, bytes: {[tier]: {core, full}}, lightmaps: {[todId]: {[tier]: FileRef[]}}, nav?: {[agentType]: FileRef}}], modules: {combat?: true, dialogueAi?: true} /*CR-02 thay chunks*/, player: {semver, loaderUrl, bytes} /*Unity player dùng chung, POC-U1 ≤ 10 MB Brotli*/, fallbacks: {texture: 'png'\|'jpg'}, surfaceMap: FileRef, runtimeData: RuntimeData, environment: {hdri: [{id, env, envRaw, sky, sh}], materials: FileRef[]}, audio: {ambience: [{zone, todIds, ref, volume, loop, loopPoints?, durationS, file, sidecar}]}, credits: CreditGroup[] /*rỗng tới khi có bước credits (E4)*/}` /*CR-06: environment, audio thêm ở T-0026, T-0030, T-0031*/; `FileRef = {path, bytes, sha256}` |
+| DTO-RTM-01 | `manifest.json` (SCH-RTM-04) | `{schema:'manifest/1', gameId, publishVersion?, engineVersion, schemaVersion, dataHash, tiers: Tier[], startZone, spawn: {zone, pos:[x,y,z], yaw}, zones: [{id, bounds: {min:[x,z], max:[x,z]}, neighbors: string[], parts: {[tier]: {core: FileRef[], full: FileRef[]}}, bytes: {[tier]: {core, full}}, lightmaps: {[todId]: {[tier]: FileRef[]}}, nav?: {[agentType]: FileRef}}], modules: {combat?: true, dialogueAi?: true} /*CR-02 thay chunks*/, player: {semver, loaderUrl, bytes} /*Unity player dùng chung, POC-U1 ≤ 10 MB Brotli*/, fallbacks: {texture: 'png'\|'jpg'}, surfaceMap: FileRef, runtimeData: RuntimeData, environment: {hdri: [{id, env, envRaw, sky, sh}], materials: FileRef[]}, audio: {ambience: [{zone, todIds, ref, volume, loop, loopPoints?, durationS, file, sidecar}]}, credits: CreditGroup[] /*rỗng tới khi có bước credits (E4)*/, water?, vegetation?: {trees: [{id, heightM, crownRadiusM, lod0, lod1, impostor, impostorInfo}]} /*cây ngoài parts, atlas impostor PNG*/, runtime?: {timeOfDay, atmosphere, postFx, weather}}` /*CR-06: environment, audio thêm ở T-0026, T-0030, T-0031; CR-07: water, vegetation, runtime ở T-0033, T-0035, T-0037*/; `FileRef = {path, bytes, sha256}` |
 | DTO-RTM-02 | `RuntimeData` / `RuntimeDataDiff` (IF-RTM-04) | `RuntimeData = {entities: {npc, animals, interactions, player}, dialogue, behaviors, state, atmosphere, postFx, timeOfDay, spawns, ambience}` (phần "chỉ runtime" của dữ liệu); `RuntimeDataDiff = {version: number, ops: JsonPatchOp[] /*tương đối RuntimeData*/}` |
 | DTO-RTM-03 | `publish.json` (SCH-RTM-06) | `{schema:'publish/1', gameId, publishVersion, publishedAt, engineVersion, schemaVersion, dataHash, tiers, qa: {result, reportRef}, notMet: bool, dev: bool, dialogueAi: bool, credits: FileRef}`; v0.2 (CR-01, FR-CLI-12) thêm `previousVersion?: number, dataVersion: number, changes: {kind: 'them'\|'sua'\|'xoa', file, objectId, fields: string[]}[] /*≤200*/, changesMore?: number` |
 | DTO-RTM-04 | `tier-table.json` (SCH-RTM-08) | `{rules: [{gpuRegex, tier, note}], defaults: {cao: {deviceMemoryMin: 12}, vua: {deviceMemoryMin: 8, minScreenPx: 1080}}, dprMax: {thap: 1.0, vua: 1.5, cao: 2.0, toi_da: 2.5}}` |
@@ -463,7 +463,7 @@ publish(target):
   qa = runQa(level 'nhe'); notMet = qa.result == 'fail' vì ngân sách
   secret-scan(buildDir) bằng gitleaks detect --no-git --source <dir> --redact → phát hiện → dừng, thoát 4
   publish.json (DTO-RTM-03); copy → publish/<publishVersion>/ (index.html, manifest, zones, engine path tham chiếu /engine/<semver>/)
-  (CR-06, T-0032: chưa làm ở E2, làm ở E3/E6 — QA nhẹ khi xuất bản: `qa.result = 'chua_chay'` tới khi có `@gamestudio/qa`; đích `poc`/`web`: hiện dùng `engine/unity/dev/publish-poc.ps1`)
+  (CR-06, T-0032; CR-07: `engine qa --visual` đã có ở T-0038, nối vào xuất bản ở E4 cùng `/qa-light` — QA nhẹ khi xuất bản: `qa.result = 'chua_chay'` tới khi có `@gamestudio/qa`; đích `poc`/`web`: hiện dùng `engine/unity/dev/publish-poc.ps1`)
   target poc: rsync -a --delete publish/<v>/ <poc-host>:/srv/play/<gameId>/<v>/ ; target web: gọi API-WEB-51 với gói
   không bao giờ đặt cờ "đã duyệt"/cổng (FR-CLI-07)
 ```
@@ -512,6 +512,7 @@ upgrade(o):
     mergeCache(ws/cache-side → build/<id>/cache); writeReport(kind='upgrade')
   catch e: rm -rf ws; throw ERR-CLI-02(step=e.step, exit = e.qa ? 2 : 4)
   finally: unlock
+  (CR-07, T-0039: chưa có migrate nào vì mọi game ở schemaVersion 1; build bản sao dùng cache chung theo nội dung thay cache phụ; chỉ thay data/ (brief, qa, assets chỉ sao để build); visual diff khi có bản build player + baseline; giữ 5 data.bak-*)
 ```
 
 ### PSC-CLI-07 `engine import` (ALG-CLI-07)
@@ -706,3 +707,4 @@ Bản test thêm `addInitScript` bọc `WebGL2RenderingContext.prototype.{drawEl
 | 1.2 | 26/11/2026 | Claude | CR-02 sau POC-U1: PSC-RTM-01 làm ấm shader trước "Chơi"; PSC-CLI-02 bước 1 (M4A, nguồn navmesh), 5 (texture core ≤ 1024 ETC1S), 6 (glb có `scene` mặc định), 8, 9; PSC-QA bot dùng `Physics.CheckCapsule` thay BVH |
 | 1.3 | 28/11/2026 | Claude | CR-03 (Huy duyệt 28/11/2026): MOD-RTM-16 đổi thư mục `Editor/` thành `EditorMode/` |
 | 1.4 | 29/11/2026 | Claude | CR-06 (Huy duyệt 29/11/2026): DTO-RTM-01 thêm `environment`, `audio`, `credits` rỗng tới E4; PSC-CLI-02 bước 1 (dùng chung texture theo cặp), bước 7 (core = địa hình LOD1); MOD-CLI-04 tệp hiện có và tệp hoãn E4; MOD-RTM-05 lật trục X, collider `.r32`; PSC-CLI-03 QA nhẹ và đích poc/web hoãn; MOD-RTM-15 bản C# Pcg32/Expr (T-0026…T-0032) |
+| 1.5 | 30/11/2026 | Claude | CR-07 (Huy duyệt 30/11/2026): DTO-RTM-01 thêm `water`, `vegetation`, `runtime`; MOD-QA-02 tệp hiện có và `?view=`; MOD-CLI-08, PSC-CLI-06 `engine upgrade` thực tế; PSC-CLI-03 QA khi xuất bản hoãn E4 (T-0033…T-0039) |

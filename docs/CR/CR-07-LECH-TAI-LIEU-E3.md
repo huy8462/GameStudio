@@ -4,7 +4,7 @@
 |---|---|
 | Mã | CR-07 |
 | Yêu cầu | Huy: làm trọn từng giai đoạn, duyệt một lần cuối giai đoạn (29/11/2026) |
-| Trạng thái | **Chờ duyệt** (cùng G-E3) |
+| Trạng thái | **Đã duyệt và đã áp** (Huy duyệt 30/11/2026) |
 | Người soạn | Claude, 29/11/2026 |
 | ADR kèm | Không (không đổi quyết định đã chốt) |
 
@@ -54,3 +54,17 @@ E3 làm nước, cây, thực vật, gió, cỏ, bầu trời, visual regression
 - Không đổi API công khai đã chốt; trường manifest mới đều là tuỳ chọn với player cũ.
 - Test: kỳ vọng impact trong `publish.test.ts` đổi theo mục PSC-GEN-03.
 - Rủi ro: baseline ảnh chụp bằng SwiftShader chỉ so được trên cùng máy/phiên bản Chromium.
+
+## 4. Đã áp
+
+Huy duyệt ngày 30/11/2026 ("Duyệt G-E3 và CR-07"). Claude sửa tài liệu cùng ngày; mỗi tài liệu có dòng lịch sử "CR-07 (Huy duyệt 30/11/2026)".
+
+| Tài liệu | Phiên bản mới |
+|---|---|
+| DDD-00 | 1.5 (PSC-GEN-03) |
+| DDD-02 | 1.3 (MOD-WLD-09, 10, 14, 15, 16; EP-WLD-06, 07; PSC-WLD-10, 11) |
+| DDD-04 | 1.5 (DTO-RTM-01, MOD-QA-02, MOD-CLI-08, PSC-CLI-03, 06) |
+| SRS-02 | 1.1 (FR-WLD-23, 34, 35, 40) |
+| SRS-04 | 1.6 (mục 6.2, FR-QA-09) |
+
+Script truy vết SRS, TSD, DDD, UIUX chạy sau khi sửa: không mã trùng, không tham chiếu thiếu.

@@ -3,8 +3,8 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | SRS-02 |
-| Phiên bản | 1.0 |
-| Ngày | 22/11/2026 |
+| Phiên bản | 1.1 |
+| Ngày | 30/11/2026 |
 | Tài liệu cha | SRS-00 `SRS-00-TONG-QUAN.md` |
 | BRD nguồn | BRD-02 v0.1; BRD-00 v0.5 (BR-10…14, BR-24, BR-45, BR-69, BR-104) |
 | Module | Build: `world`, `terrain`, `water`, `vegetation`, `placement`, `lighting`; Runtime: `fx`, phần ánh sáng của `core`; skill `engine-world`, `engine-lighting-bake`, `engine-blender` |
@@ -166,7 +166,7 @@ Ngoại lệ: tải OSM/DEM lỗi → ERR-WLD-01, dùng cache nếu có; thiếu
 |---|---|---|---|---|
 | FR-WLD-21 | Thư viện loài cây là công thức tham số (Sapling Tree Gen + code bổ sung): hình tán, chiều cao, mùa, màu lá, mật độ lá, seed; mỗi loài là một file `assets/recipes/tree-*.json` (SRS-03) | BR-12, BR-12.5 | M | E3 |
 | FR-WLD-22 | Lớp thực vật rải rừng, cây rải rác, bụi, cỏ theo mask và luật (mật độ/ha, khoảng cách tối thiểu, độ dốc tối đa); render bằng instancing | BR-12.6 | M | E3 |
-| FR-WLD-23 | Cây xa hơn `impostorDistance` (mặc định theo tier) chuyển sang impostor; cỏ chỉ hiện trong bán kính theo tier (đề xuất Thấp 20 m, Vừa 35 m, Cao 60 m) | BR-12.7 | M | E3 |
+| FR-WLD-23 | Cây xa hơn `impostorDistance` (mặc định theo tier) chuyển sang impostor; cỏ chỉ hiện trong bán kính theo tier (đề xuất Thấp 20 m, Vừa 35 m, Cao 60 m). CR-07 (T-0035, A56): impostorDistance của lớp mặc định 30 m, player chặn trên theo tier (Thấp 16, Vừa 20, Cao 30, Tối đa 40 m) | BR-12.7 | M | E3 |
 | FR-WLD-24 | Gió lay cây, cỏ bằng shader đỉnh; tắt ở tier Thấp; cường độ theo `weather.wind` | BR-12.8 | S | E3 |
 
 ### 4.7 Bố trí đối tượng
@@ -192,8 +192,8 @@ Ngoại lệ: tải OSM/DEM lỗi → ERR-WLD-01, dùng cache nếu có; thiếu
 | Mã | Yêu cầu | Nguồn | Ưu tiên | Pha |
 |---|---|---|---|---|
 | FR-WLD-33 | Bầu trời dùng HDRI CC0 (SRS-03) hoặc mô hình bầu trời thủ tục; mỗi mốc thời điểm chỉ định một bầu trời | BR-14, BR-14.1 | M | E3 |
-| FR-WLD-34 | Hiệu ứng khí quyển bật theo dữ liệu: sương theo khoảng cách và độ cao, mây, mưa, gió, sương mù sáng sớm; mỗi hiệu ứng có cờ bật theo tier | BR-14.2 | S | E3 |
-| FR-WLD-35 | Hậu kỳ: tone mapping, bloom, chỉnh màu theo style bible; tier Thấp chỉ tone mapping | BR-14.3 | M | E3 |
+| FR-WLD-34 | Hiệu ứng khí quyển bật theo dữ liệu: sương theo khoảng cách và độ cao, mây, mưa, gió, sương mù sáng sớm; mỗi hiệu ứng có cờ bật theo tier. CR-07: E3 có sương theo khoảng cách và gió; mây, mưa, sương theo độ cao, sương sớm làm ở E5 | BR-14.2 | S | E3 |
+| FR-WLD-35 | Hậu kỳ: tone mapping, bloom, chỉnh màu theo style bible; tier Thấp chỉ tone mapping. CR-07: `agx` chạy bằng Neutral của URP; chỉnh màu theo style bible làm ở E5 | BR-14.3 | M | E3 |
 
 ### 4.10 Chỉnh trên Web Studio
 
@@ -208,7 +208,7 @@ Ngoại lệ: tải OSM/DEM lỗi → ERR-WLD-01, dùng cache nếu có; thiếu
 | Mã | Yêu cầu | Nguồn | Ưu tiên | Pha |
 |---|---|---|---|---|
 | FR-WLD-39 | Provenance của heightfield ghi nguồn OSM (ODbL, "© OpenStreetMap contributors") và Copernicus (thông báo bắt buộc của Copernicus DEM); màn hình credit lấy từ đây (SRS-03 FR-AST-30) | BR-45, BR-45.1 | M | E1 |
-| FR-WLD-40 | HDRI và vật liệu CC0 dùng trong môi trường ghi nguồn dù license không bắt buộc | BR-45.2 | M | E3 |
+| FR-WLD-40 | HDRI và vật liệu CC0 dùng trong môi trường ghi nguồn dù license không bắt buộc. CR-07: E3 chưa dùng CC0 (vật liệu, HDRI sinh bằng mã); ghi nguồn qua `manifest.credits` khi có bước credits (E4) | BR-45.2 | M | E3 |
 
 ---
 
@@ -390,3 +390,4 @@ Các bước của SRS này chạy qua `engine build --zone <id> [--step <bướ
 |---|---|---|---|
 | 0.1 | 22/11/2026 | Claude | Bản đầu từ BRD-02 v0.1 |
 | 1.0 | 22/11/2026 | Claude | Huy duyệt; chấp nhận các giá trị "(đề xuất)" và đề xuất của Open item làm giá trị nền; đổi trạng thái sang Đã duyệt |
+| 1.1 | 30/11/2026 | Claude | CR-07 (Huy duyệt 30/11/2026): FR-WLD-23 impostorDistance theo tier; FR-WLD-34, 35, 40 phần hoãn E4/E5 (T-0035, T-0037) |
