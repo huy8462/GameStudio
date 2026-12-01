@@ -18,10 +18,13 @@ namespace GameStudio
         bool placed;
 
         public PlayerController Controller => controller;
+        /// <summary>T-0054: cho SaveSystem đặt lại vị trí từ bản lưu.</summary>
+        public static PlayerSystem Instance { get; private set; }
         public PlayerMoveState State => controller != null ? controller.State : PlayerMoveState.Dung;
 
         public override void Init(EngineContext c)
         {
+            Instance = this;
             ctx = c;
             var cfg = new PlayerConfig();
             controller = new PlayerController(cfg, null);

@@ -1,7 +1,7 @@
 {
   "id": "packager",
-  "version": "10",
-  "description": "T-0026, T-0031, T-0030 (MOD-CLI-04, PSC-CLI-02 bước 1, 5–10, DTO-RTM-01): đóng gói zone × tier cho Unity player: core (địa hình LOD1, collider, nav, layers, texture lõi ≤ coreTextureMax ETC1S), full (LOD0, 2, 3, texture full), glb có scene mặc định, modules, manifest.json; T-0031: âm thanh M4A của bước audio (âm nền zone xuất phát vào core, còn lại full) và manifest.audio.ambience; T-0030: env-rgbm.bin của HDRI; T-0033: water/ của zone vào core; T-0035: vegetation/ của zone vào core, cây (trees/<id>) và manifest.vegetation; T-0037: manifest.runtime (timeOfDay, atmosphere, postFx, weather); T-0045: placement/ của zone (placement.json + glb asset) vào core. Cần ktx, ffmpeg, ffprobe.",
+  "version": "11",
+  "description": "T-0026, T-0031, T-0030 (MOD-CLI-04, PSC-CLI-02 bước 1, 5–10, DTO-RTM-01): đóng gói zone × tier cho Unity player: core (địa hình LOD1, collider, nav, layers, texture lõi ≤ coreTextureMax ETC1S), full (LOD0, 2, 3, texture full), glb có scene mặc định, modules, manifest.json; T-0031: âm thanh M4A của bước audio (âm nền zone xuất phát vào core, còn lại full) và manifest.audio.ambience; T-0030: env-rgbm.bin của HDRI; T-0033: water/ của zone vào core; T-0035: vegetation/ của zone vào core, cây (trees/<id>) và manifest.vegetation; T-0037: manifest.runtime (timeOfDay, atmosphere, postFx, weather); T-0045: placement/ của zone (placement.json + glb asset) vào core; T-0054: manifest.runtime.state (game.json.state) và runtime.interactions (data/entities/interactions/*.json, interaction/1). Cần ktx, ffmpeg, ffprobe.",
   "deps": [
     "audio",
     "materials",
@@ -29,7 +29,7 @@
       "/world.json/dayNightCycle",
       "/world.json/lights"
     ],
-    "files": [],
+    "files": ["data/entities/interactions/*.json"],
     "params": {}
   },
   "runner": "node",

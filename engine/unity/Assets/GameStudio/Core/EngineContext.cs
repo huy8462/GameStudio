@@ -46,6 +46,8 @@ namespace GameStudio
         public bool CameraOverride;
         /// <summary>T-0045/T-0047: số việc nạp bất đồng bộ sau khi zone nạp (bố trí, động vật); ?view= chờ về 0 rồi mới báo sẵn sàng.</summary>
         public int PendingLoads;
+        /// <summary>T-0054: biến game (flag, counter, quest, item, hour) cho biểu thức điều kiện và hiệu ứng.</summary>
+        public GameState State;
     }
 
     [System.Serializable]

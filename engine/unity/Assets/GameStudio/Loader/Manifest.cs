@@ -28,6 +28,9 @@ namespace GameStudio
         public const string Schema = "manifest/1";
 
         public string GameId, EngineVersion, StartZone, SpawnZone;
+        /// <summary>T-0054: khoá bản lưu (DTO-RTM-06): publishVersion khi có, không thì dataHash.</summary>
+        public string DataHash;
+        public int PublishVersion;
         public int SchemaVersion;
         public string[] Tiers = new string[0];
         public Vector3 SpawnPos;
@@ -79,6 +82,8 @@ namespace GameStudio
             };
             if (!o.TryGetValue("schemaVersion", out var sv) || !(sv is double)) throw Bad("/schemaVersion", "thiếu");
             m.SchemaVersion = (int)(double)sv;
+            m.DataHash = MiniJson.Str(o, "dataHash") ?? "";
+            m.PublishVersion = (int)MiniJson.Num(o, "publishVersion", 0);
             if (m.SchemaVersion != SchemaVersion)
                 throw new ManifestException("ERR-RTM-04", "/schemaVersion", $"schemaVersion {m.SchemaVersion}, player đọc {SchemaVersion}");
             if (!Compatible(m.EngineVersion, PlayerVersion))

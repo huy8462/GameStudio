@@ -7,6 +7,7 @@ import cacheIndexV1 from '../schemas/cache-index/1.json' with { type: 'json' };
 import commonV1 from '../schemas/common/1.json' with { type: 'json' };
 import gameV1 from '../schemas/game/1.json' with { type: 'json' };
 import importV1 from '../schemas/import/1.json' with { type: 'json' };
+import interactionV1 from '../schemas/interaction/1.json' with { type: 'json' };
 import navSourcesV1 from '../schemas/nav-sources/1.json' with { type: 'json' };
 import paletteV1 from '../schemas/palette/1.json' with { type: 'json' };
 import provenanceV1 from '../schemas/provenance/1.json' with { type: 'json' };
@@ -17,7 +18,7 @@ import worldV1 from '../schemas/world/1.json' with { type: 'json' };
 import worldDefsV1 from '../schemas/world/defs-1.json' with { type: 'json' };
 import worldPartsV1 from '../schemas/world/parts-1.json' with { type: 'json' };
 
-export const SCHEMA_KINDS = ['budgets', 'game', 'palette', 'world', 'animal'] as const;
+export const SCHEMA_KINDS = ['budgets', 'game', 'palette', 'world', 'animal', 'interaction'] as const;
 export type SchemaKind = (typeof SCHEMA_KINDS)[number];
 
 /** Schema của build (T-0004): step.json, report.json, cache/index.json; status/1 (T-0014); import/1 (T-0016); audio/1 sidecar âm thanh (T-0018); nav-sources/1 nguồn NavMesh (T-0019). Không nằm trong data/ nên không có kindByPath. */
@@ -47,6 +48,7 @@ export const SCHEMA_DOCS: readonly object[] = [
   paletteV1,
   worldV1,
   animalV1,
+  interactionV1,
   stepV1,
   reportV1,
   cacheIndexV1,
@@ -65,6 +67,7 @@ export const ROOT_IDS: Readonly<Record<AnyKind, string>> = {
   palette: `${BASE}/palette/1.json`,
   world: `${BASE}/world/1.json`,
   animal: `${BASE}/animal/1.json`,
+  interaction: `${BASE}/interaction/1.json`,
   step: `${BASE}/step/1.json`,
   report: `${BASE}/report/1.json`,
   cacheIndex: `${BASE}/cache-index/1.json`,
@@ -83,6 +86,7 @@ const KIND_BY_PATH: readonly [RegExp, SchemaKind][] = [
   [/^data\/palette\.json$/, 'palette'],
   [/^data\/world\.json$/, 'world'],
   [/^data\/entities\/animals\/[^/]+\.json$/, 'animal'],
+  [/^data\/entities\/interactions\/[^/]+\.json$/, 'interaction'],
 ];
 
 export function kindByPath(relPath: string): SchemaKind | undefined {

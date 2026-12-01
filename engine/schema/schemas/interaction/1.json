@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gamestudio.local/schema/interaction/1.json",
+  "title": "entities/interactions/<id>.json (T-0054; FR-RTM-19, 20; PSC-RTM-05, 06; DTO-RTM-02)",
+  "description": "Điểm tương tác: vị trí cố định hoặc gắn vào entity, bán kính, điều kiện (biểu thức an toàn trên biến game), hành động và hiệu ứng lên biến game.",
+  "type": "object",
+  "required": ["id", "label", "action"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,62}$" },
+    "label": { "type": "string", "minLength": 1, "maxLength": 40, "description": "Chữ trên nút hành động của HUD" },
+    "zone": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "position": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 3,
+      "maxItems": 3,
+      "description": "[x, y, z] m; y là độ cao trên mặt đất khi snap=true"
+    },
+    "snap": { "type": "boolean", "default": true },
+    "attachTo": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "description": "id NPC hoặc loài động vật; điểm đi theo entity (thay cho position)"
+    },
+    "radiusM": { "type": "number", "minimum": 0.5, "maximum": 10, "default": 2 },
+    "condition": { "type": "string", "minLength": 1, "maxLength": 512, "description": "Biểu thức @gamestudio/expr, ví dụ quest.trau.state == 'dang_lam' && counter.lua >= 3" },
+    "once": { "type": "boolean", "default": false },
+    "action": {
+      "type": "object",
+      "required": ["kind"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["show_info", "start_dialogue", "pick_item", "change_zone", "fire_event"] },
+        "text": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "dialogue": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "item": { "type": "string", "pattern": "^[a-z_][a-z0-9_]{0,63}$" },
+        "count": { "type": "integer", "minimum": 1, "maximum": 999, "default": 1 },
+        "zone": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "event": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9_.-]{0,63}$" }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "show_info" } } }, "then": { "required": ["text"] } },
+        { "if": { "properties": { "kind": { "const": "start_dialogue" } } }, "then": { "required": ["dialogue"] } },
+        { "if": { "properties": { "kind": { "const": "pick_item" } } }, "then": { "required": ["item"] } },
+        { "if": { "properties": { "kind": { "const": "change_zone" } } }, "then": { "required": ["zone"] } },
+        { "if": { "properties": { "kind": { "const": "fire_event" } } }, "then": { "required": ["event"] } }
+      ]
+    },
+    "effects": {
+      "type": "array",
+      "maxItems": 16,
+      "items": { "$ref": "#/$defs/effect" }
+    }
+  },
+  "oneOf": [{ "required": ["position"] }, { "required": ["attachTo"] }],
+  "$defs": {
+    "effect": {
+      "description": "Hiệu ứng lên biến game (dùng chung với hội thoại FR-DLG-02)",
+      "type": "object",
+      "required": ["op", "target"],
+      "additionalProperties": false,
+      "properties": {
+        "op": { "enum": ["set_flag", "add_counter", "quest_start", "quest_complete", "give_item", "take_item"] },
+        "target": { "type": "string", "pattern": "^[a-z_][a-z0-9_]{0,63}$" },
+        "value": { "type": ["number", "boolean"] }
+      }
+    }
+  }
+}

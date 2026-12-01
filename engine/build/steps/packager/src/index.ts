@@ -6,11 +6,14 @@ import { join } from 'node:path';
 import { packGame, type PackZoneInput, type TierKey } from '@gamestudio/packager';
 import { jsonHash } from '@gamestudio/schema';
 
+import { readEntities } from './entities.js';
+
 /** Phần StepCtx (DTO-CLI-01) bước này dùng. */
 export interface PackagerCtx {
   gameId: string;
   tier: TierKey | null;
-  inputs: { data: Record<string, unknown>; params: Record<string, unknown> };
+  gameDir?: string;
+  inputs: { data: Record<string, unknown>; params: Record<string, unknown>; files?: string[] };
   upstream: Record<string, { outDir: string }>;
   outDir: string;
   progress?: (pct: number, msg: string) => void;
@@ -45,7 +48,7 @@ export async function run(ctx: PackagerCtx): Promise<{
   summary: string;
 }> {
   const d = ctx.inputs.data;
-  const game = d['/game.json'] as { id?: string } | undefined;
+  const game = d['/game.json'] as { id?: string; state?: Record<string, unknown> } | undefined;
   const zonesDef = (d['/world.json/zones'] ?? []) as { id: string; polygon: [number, number][] }[];
   if (!game || zonesDef.length === 0) throw new StepDataError('packager: thiếu game.json hoặc world.json/zones');
   const ids = zonesDef.map((z) => z.id);
@@ -97,6 +100,9 @@ export async function run(ctx: PackagerCtx): Promise<{
       weather: d['/world.json/weather'] ?? {},
       dayNightCycle: d['/world.json/dayNightCycle'] ?? { enabled: false },
       lights: d['/world.json/lights'] ?? [],
+      // T-0054: biến game khởi tạo và điểm tương tác (FR-RTM-19, 20).
+      state: game.state ?? {},
+      interactions: readEntities({ gameDir: ctx.gameDir, files: ctx.inputs.files }, 'interactions', 'interaction'),
     },
     ...(erode ? { heightDir: join(erode.outDir, 'hf') } : {}),
     dataHash: `sha256:${jsonHash(d)}`,

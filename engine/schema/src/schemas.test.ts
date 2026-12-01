@@ -17,8 +17,26 @@ const errPaths = (k: SchemaKind, data: unknown): string[] =>
   validate(k, data).map((e) => `${e.instancePath} ${e.keyword}`);
 
 describe('mẫu games/_template/data (TC-GEN-01)', () => {
-  it.each(SCHEMA_KINDS.filter((k) => k !== 'animal').map((k) => [k]))('%s.json hợp lệ', (k) => {
+  it.each(SCHEMA_KINDS.filter((k) => k !== 'animal' && k !== 'interaction').map((k) => [k]))('%s.json hợp lệ', (k) => {
     expect(validate(k, load(k))).toEqual([]);
+  });
+
+  it('interaction/1 (T-0054, FR-RTM-19): nhặt lúa có điều kiện và hiệu ứng; thiếu tham số hành động → lỗi', () => {
+    const lua = {
+      id: 'bo-lua-1',
+      label: 'Nhặt bó lúa',
+      position: [12, 0, -4],
+      radiusM: 2,
+      condition: "quest.gat_lua.state == 'dang_lam'",
+      once: true,
+      action: { kind: 'pick_item', item: 'lua', count: 1 },
+      effects: [{ op: 'add_counter', target: 'lua', value: 1 }],
+    };
+    expect(validate('interaction', lua)).toEqual([]);
+    expect(validate('interaction', { ...lua, action: { kind: 'pick_item' } }).length).toBeGreaterThan(0);
+    const { position: _p, ...noPos } = lua;
+    expect(validate('interaction', noPos).length).toBeGreaterThan(0); // cần position hoặc attachTo
+    expect(validate('interaction', { ...noPos, attachTo: 'ong-ba' })).toEqual([]);
   });
 
   it('animal/1 (T-0047, AC-05-02): chó vàng bằng JSON hợp lệ; họ sai → lỗi', () => {

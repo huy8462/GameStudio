@@ -44,6 +44,8 @@ namespace GameStudio
         /// <summary>Giờ hiện tại (mốc đang hiện hoặc giờ chu kỳ ngày đêm) cho đèn động (T-0052).</summary>
         public static float Hour => instance == null ? 12f : instance.cycle ? instance.cycleHour : instance.Current?.Hour ?? 12f;
 
+        /// <summary>T-0054: mốc đang hiện (bản lưu).</summary>
+        public static string CurrentId => instance?.Current?.Id;
         public static void Request(string id) => instance?.SetStop(id);
         public static void RequestNext()
         {
