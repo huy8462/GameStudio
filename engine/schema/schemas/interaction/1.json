@@ -25,7 +25,12 @@
       "description": "id NPC hoặc loài động vật; điểm đi theo entity (thay cho position)"
     },
     "radiusM": { "type": "number", "minimum": 0.5, "maximum": 10, "default": 2 },
-    "condition": { "type": "string", "minLength": 1, "maxLength": 512, "description": "Biểu thức @gamestudio/expr, ví dụ quest.trau.state == 'dang_lam' && counter.lua >= 3" },
+    "condition": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "Biểu thức @gamestudio/expr, ví dụ quest.trau.state == 'dang_lam' && counter.lua >= 3"
+    },
     "once": { "type": "boolean", "default": false },
     "action": {
       "type": "object",

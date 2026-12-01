@@ -20,16 +20,21 @@ namespace GameStudio
         {
             q = p;
             int id = Builder.AgentTypeId(t);
-            if (id < 0 || !NavMesh.SamplePosition(p, out var hit, maxDist, new NavMeshQueryFilter { agentTypeID = id, areaMask = NavMesh.AllAreas })) return false;
+            if (id == NavMeshZoneBuilder.NoAgent) return false;
+            if (!NavMesh.SamplePosition(p, out var hit, maxDist, new NavMeshQueryFilter { agentTypeID = id, areaMask = NavMesh.AllAreas })) return false;
             q = hit.position;
             return true;
         }
 
-        public bool FindPath(Vector3 from, Vector3 to, AgentType t, NavMeshPath outPath)
+        public bool FindPath(Vector3 from, Vector3 to, AgentType t, NavMeshPath outPath, bool allowPartial = false)
         {
             int id = Builder.AgentTypeId(t);
-            return id >= 0 && NavMesh.CalculatePath(from, to, new NavMeshQueryFilter { agentTypeID = id, areaMask = NavMesh.AllAreas }, outPath)
-                && outPath.status == NavMeshPathStatus.PathComplete;
+            if (id == NavMeshZoneBuilder.NoAgent) return false;
+            // T-0060: hai đầu kéo về NavMesh gần nhất trước (đích chọn ngẫu nhiên có thể nằm ngoài lưới).
+            if (NearestValid(from, t, out var a, 4f)) from = a;
+            if (NearestValid(to, t, out var b, 8f)) to = b;
+            bool ok(NavMeshPath x) => x.status == NavMeshPathStatus.PathComplete || allowPartial && x.status == NavMeshPathStatus.PathPartial;
+            return NavMesh.CalculatePath(from, to, new NavMeshQueryFilter { agentTypeID = id, areaMask = NavMesh.AllAreas }, outPath) && ok(outPath);
         }
     }
 

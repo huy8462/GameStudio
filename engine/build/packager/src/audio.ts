@@ -47,6 +47,8 @@ export interface PackedAudio {
   byZone: Map<string, { core: FileRef[]; full: FileRef[] }>;
   warnings: string[];
   clips: number;
+  /** T-0059 (FR-AST-21, 22): clip không phải âm nền (hiệu ứng) theo id → đường dẫn M4A, nạp lúc cần. */
+  sfx: Record<string, string>;
 }
 
 /** Zone của một mục âm nền: zoneId, hoặc zone chứa trọng tâm vùng regionId. */
@@ -65,7 +67,7 @@ export function packAudio(
   world: WorldLike,
   startZone: string,
 ): PackedAudio {
-  const out: PackedAudio = { ambience: [], byZone: new Map(), warnings: [], clips: 0 };
+  const out: PackedAudio = { ambience: [], byZone: new Map(), warnings: [], clips: 0, sfx: {} };
   if (!audioDir || !existsSync(join(audioDir, 'audio.json'))) return out;
   const index = JSON.parse(readFileSync(join(audioDir, 'audio.json'), 'utf8')) as {
     clips?: IndexClip[];
@@ -100,6 +102,7 @@ export function packAudio(
     let part = out.byZone.get(h.zone);
     if (!part) out.byZone.set(h.zone, (part = { core: [], full: [] }));
     (h.core ? part.core : part.full).push(file, sidecar);
+    if (!home.has(id)) out.sfx[id] = file.path;
     out.clips++;
   }
 

@@ -21,6 +21,12 @@ mergeInto(LibraryManager.library, {
   GsUi: function (ptr) {
     window.dispatchEvent(new CustomEvent('gs:ui', { detail: JSON.parse(UTF8ToString(ptr)) }));
   },
+  // T-0060: kết quả bot playtest.
+  GsBotReport: function (ptr) {
+    var json = UTF8ToString(ptr);
+    console.log('GS_BOT ' + json);
+    window.__GS_BOT__ = JSON.parse(json);
+  },
   GsPerfReport: function (ptr) {
     var json = UTF8ToString(ptr);
     console.log('GS_PERF ' + json);

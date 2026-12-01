@@ -20,6 +20,9 @@ namespace GameStudio
         AudioSource src;
         AmbienceLoop loop;
         bool started, disposed;
+        // T-0059 (FR-AST-20): âm nền đổi theo mốc thời điểm, mờ dần 1 s rồi hiện lại.
+        AmbienceEntry cur, pending;
+        float nextTod;
 
         public AudioSystem(string manifestUrl, Engine engine)
         {
@@ -49,6 +52,7 @@ namespace GameStudio
             src.loop = true;                  // lưới an toàn khi lỡ điểm nhảy (khung khựng > đệm 100 ms)
             src.volume = amb.Volume;
             if (amb.HasLoopPoints) loop = new AmbienceLoop(src, amb.LoopStartS, amb.LoopEndS);
+            cur = amb;
             if (c.Camera != null && UnityEngine.Object.FindAnyObjectByType<AudioListener>() == null)
                 c.Camera.gameObject.AddComponent<AudioListener>();
             Load(AudioManifest.Resolve(manifestUrl, amb.File.Path), amb.Ref);
@@ -72,7 +76,8 @@ namespace GameStudio
                 src.clip = clip;
                 if (ctx.Perf != null)
                     ctx.Perf.Extra["audio"] = $"{{\"ambience\":\"{id}\",\"hz\":{clip.frequency},\"lenS\":{clip.length.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)}}}";
-                if (engine.State == EngineState.DangChay) Begin();
+                if (started) src.Play();
+                else if (engine.State == EngineState.DangChay) Begin();
             }
             catch (Exception e)
             {
@@ -105,7 +110,27 @@ namespace GameStudio
             }
         }
 
-        public override void Tick(float dt, float t) => loop?.Update();
+        public override void Tick(float dt, float t)
+        {
+            loop?.Update();
+            if (src == null || cur == null) return;
+            if (t >= nextTod)
+            {
+                nextTod = t + 1f;
+                var want = AudioManifest.ForZoneTod(ctx.Manifest, ctx.Manifest.StartZone, TimeOfDaySystem.CurrentId);
+                if (want != null && want.Ref != cur.Ref && pending == null) pending = want;
+            }
+            if (pending != null)
+            {
+                src.volume = Mathf.Max(0f, src.volume - dt);
+                if (src.volume > 0f) return;
+                cur = pending;
+                pending = null;
+                loop = cur.HasLoopPoints ? new AmbienceLoop(src, cur.LoopStartS, cur.LoopEndS) : null;
+                Load(AudioManifest.Resolve(manifestUrl, cur.File.Path), cur.Ref);
+            }
+            else if (src.volume < cur.Volume) src.volume = Mathf.Min(cur.Volume, src.volume + dt * 0.5f);
+        }
 
         public override void Dispose()
         {

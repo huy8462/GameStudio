@@ -39,6 +39,8 @@ namespace GameStudio
         public readonly HashSet<string> Modules = new HashSet<string>();
         /// <summary>T-0031: manifest.audio.ambience (ngoài DTO-RTM-01, chờ CR); AudioManifest.Read điền.</summary>
         public readonly List<AmbienceEntry> Ambience = new List<AmbienceEntry>();
+        /// <summary>T-0059: manifest.audio.sfx: id clip hiệu ứng → đường dẫn M4A trong gói.</summary>
+        public readonly Dictionary<string, string> Sfx = new Dictionary<string, string>();
         /// <summary>T-0030: manifest.environment.hdri[0].sh/envRaw (ngoài DTO-RTM-01, chờ CR); null khi không có.</summary>
         public string EnvShPath, EnvRawPath;
         /// <summary>T-0035: manifest.vegetation.trees (ngoài DTO-RTM-01, chờ CR).</summary>

@@ -7,9 +7,11 @@ import { join } from 'node:path';
 
 import { type AudioKind, decodeToRaw, encodeAac, probe, profileFor, readRaw } from './encode.js';
 import { makeLoop, measureSeam } from './loop.js';
-import { correctionGain, measure, normalizeToRaw, SAMPLE_RATE, TARGET_LUFS } from './loudnorm.js';
+import { correctionGain, measure, normalizeToRaw, SAMPLE_RATE, TARGET_LUFS, TARGET_TP } from './loudnorm.js';
 
 export const LUFS_TOLERANCE = 0.5;
+/** T-0059: hiệu ứng ngắn (< 2 s) lệch sau mã hoá AAC nhiều hơn (ít khối đo): ±1,5 LU. */
+export const SFX_LUFS_TOLERANCE = 1.5;
 export const SEAM_LIMIT = 0.01;
 export const DURATION_TOLERANCE_S = 0.02;
 export const LOOP_PAD_S = 0.1;
@@ -143,9 +145,14 @@ export async function processAudio(job: AudioJob): Promise<AudioReport> {
       },
       {
         id: 'lufs',
-        ok: Math.abs(after.i - TARGET_LUFS) <= LUFS_TOLERANCE,
+        // T-0059: clip ngắn có đỉnh cao (bước chân, tiếng kêu) chạm trần đỉnh −1,5 dBTP trước khi tới −16 LUFS: chấp nhận khi
+        // còn nhỏ hơn đích vì bị giới hạn đỉnh (không thể to hơn mà không méo).
+        ok:
+          Math.abs(after.i - TARGET_LUFS) <=
+            (job.kind === 'sfx' && durationS < 2 ? SFX_LUFS_TOLERANCE : LUFS_TOLERANCE) ||
+          (after.i < TARGET_LUFS && peak * gain >= 10 ** (TARGET_TP / 20) * 0.97),
         value: round(after.i, 2),
-        limit: LUFS_TOLERANCE,
+        limit: job.kind === 'sfx' && durationS < 2 ? SFX_LUFS_TOLERANCE : LUFS_TOLERANCE,
       },
       {
         id: 'duration',

@@ -25,6 +25,8 @@ namespace GameStudio
         {
             var audio = MiniJson.Obj(o.TryGetValue("audio", out var av) ? av : null);
             if (audio == null) return;
+            var sfx = MiniJson.Obj(audio.TryGetValue("sfx", out var sv) ? sv : null);
+            if (sfx != null) foreach (var kv in sfx) if (kv.Value is string p) m.Sfx[kv.Key] = p;
             var list = MiniJson.Arr(audio.TryGetValue("ambience", out var lv) ? lv : null);
             if (list == null) return;
             for (int i = 0; i < list.Count; i++) m.Ambience.Add(Entry(MiniJson.Obj(list[i]), $"/audio/ambience/{i}"));
@@ -72,6 +74,15 @@ namespace GameStudio
                 if (first == null) first = e;
             }
             return first;
+        }
+
+        /// <summary>T-0059 (FR-AST-20): âm nền của zone theo mốc: mục có todIds chứa mốc, không thì mục không gắn mốc.</summary>
+        public static AmbienceEntry ForZoneTod(Manifest m, string zone, string tod)
+        {
+            if (tod != null)
+                for (int i = 0; i < m.Ambience.Count; i++)
+                    if (m.Ambience[i].Zone == zone && System.Array.IndexOf(m.Ambience[i].TodIds, tod) >= 0) return m.Ambience[i];
+            return ForZone(m, zone);
         }
 
         /// <summary>URL tệp trong gói: cùng thư mục với manifest (như ZoneStreamer).</summary>

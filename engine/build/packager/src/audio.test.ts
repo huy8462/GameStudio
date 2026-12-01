@@ -91,6 +91,7 @@ describe('packAudio', () => {
       ambience: [],
       byZone: new Map(),
       warnings: [],
+      sfx: {},
       clips: 0,
     });
     expect(packAudio(tmp(), tmp(), world, 'z1').clips).toBe(0);

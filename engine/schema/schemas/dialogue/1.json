@@ -64,10 +64,17 @@
         "type": "object",
         "required": ["text"],
         "additionalProperties": false,
-        "properties": { "text": { "type": "string", "minLength": 1, "maxLength": 60 }, "if": { "$ref": "#/$defs/expr" } }
+        "properties": {
+          "text": { "type": "string", "minLength": 1, "maxLength": 60 },
+          "if": { "$ref": "#/$defs/expr" }
+        }
       }
     },
-    "fallbackLines": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 120 }, "maxItems": 16 }
+    "fallbackLines": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 120 },
+      "maxItems": 16
+    }
   },
   "$defs": {
     "nodeId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$" },

@@ -13,6 +13,7 @@ import { readCacheIndex } from '../orchestrator/cache-index.js';
 import { StepCache } from '../orchestrator/cache.js';
 import { printHuman, printJson } from '../output.js';
 import { findVersionsFile } from './doctor.js';
+import { runBotCommand, type BotOpts } from './qa-bot.js';
 
 interface Opts {
   game?: string;
@@ -46,14 +47,33 @@ export function registerQa(program: Command, setExit: (code: number) => void): v
     .option('--accept-baseline <ids>', 'ghi ảnh hiện tại làm baseline cho các góc (id cách nhau dấu phẩy, hoặc all)')
     .option('--reason <text>', 'lý do đổi baseline (bắt buộc với --accept-baseline)')
     .option('--by <name>', 'người xác nhận baseline (mặc định "claude")')
-    .option('--json', 'in một dòng qa-visual/1')
-    .action(async (opts: Opts) => {
+    .option('--json', 'in một dòng qa-visual/1 (qa-bot/1 với --bot)')
+    .option('--bot', 'T-0060: bot playtest (FR-QA-08)')
+    .option('--seed <n>', 'seed bot (mặc định 1)')
+    .option('--duration <s>', 'thời lượng bot, giây thời gian game (mặc định 600)')
+    .option('--repeat <k>', 'số lần chạy cùng seed để so (mặc định 2)')
+    .option('--goals <x,z;…>', 'kịch bản mục tiêu của bot')
+    .action(async (opts: Opts & BotOpts & { bot?: boolean }) => {
       const cwd = process.cwd();
       const v = findVersionsFile(cwd);
       const root = v === undefined ? cwd : dirname(dirname(v));
       const gameDir = resolve(cwd, opts.game ?? '.');
+      if (opts.bot === true) {
+        const packDir0 = latestPackDir(gameDir);
+        const playerDir0 = resolve(cwd, opts.player ?? join(root, 'engine/unity/Build/player'));
+        if (!packDir0 || !existsSync(join(playerDir0, 'index.html'))) {
+          printHuman('Chưa có gói packager hoặc bản build player: chạy engine build và build Unity trước.');
+          setExit(EXIT.NEEDS_CONFIRM);
+          return;
+        }
+        const r = await runBotCommand(opts, playerDir0, packDir0, gameDir);
+        if (opts.json === true) printJson(r);
+        else printHuman(`Bot seed ${r.seed}, ${r.durationS} s × ${r.runs.length}: ${r.result} ${r.reasons.join('; ')}`);
+        setExit(r.result === 'fail' ? EXIT.FAIL : EXIT.OK);
+        return;
+      }
       if (opts.visual !== true) {
-        printHuman('Chỉ có --visual ở phiếu này (T-0038).');
+        printHuman('Cần --visual hoặc --bot.');
         setExit(EXIT.DATA);
         return;
       }

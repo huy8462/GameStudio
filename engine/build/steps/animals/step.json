@@ -1,11 +1,17 @@
 {
   "id": "animals",
-  "version": "1",
+  "version": "2",
   "description": "T-0047 (FR-CHR-24, 25; DTO-CHR-03; FR-AST-29): gom entities/animals/*.json có spawn.around trong zone, kiểm schema animal/1 và provenance mô hình (thiếu → lỗi chỉ rõ asset); animals/animals.json (họ, clip, tốc độ chuẩn, màu, spawn) + glb mô hình.",
   "deps": [],
   "inputs": {
     "dataPointers": ["/world.json/zones/[id={zone}]"],
-    "files": ["data/entities/animals/*.json", "assets/registry.json", "assets/provenance/*.json", "assets/models/**/*"],
+    "files": [
+      "data/entities/animals/*.json",
+      "data/entities/npc/*.json",
+      "assets/registry.json",
+      "assets/provenance/*.json",
+      "assets/models/**/*"
+    ],
     "params": {}
   },
   "runner": "node",

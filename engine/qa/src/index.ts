@@ -11,3 +11,4 @@ export {
   type VisualViewResult,
 } from './visual/run-visual.js';
 export { captureTurntables, contactSheet, YAWS } from './turntable.js';
+export { runBot, sameRun, type BotReport, type BotRun } from './bot.js';

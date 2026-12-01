@@ -8,6 +8,8 @@ import { checkAssets, readRegistry, resolveRef } from '@gamestudio/asset-import'
 import { validate } from '@gamestudio/schema';
 import { pointInPolygon } from '@gamestudio/step-water';
 
+import { packNpcs } from './npcs.js';
+
 export interface AnimalsCtx {
   zone: string | null;
   gameDir: string;
@@ -31,6 +33,10 @@ interface Animal {
   speed?: { walk: number; run: number };
   spawn?: { count: number; around: [number, number]; radiusM?: number };
   fleeRadius?: number;
+  temperament?: string;
+  herd?: boolean;
+  minDepth?: number;
+  sounds?: Record<string, string[]>;
 }
 
 function zonePolygon(ctx: AnimalsCtx): [number, number][] {
@@ -93,16 +99,24 @@ export function run(ctx: AnimalsCtx): { metrics: Record<string, number>; warning
       behavior: a.behavior ?? 'graph:wander',
       spawn: { count: a.spawn?.count ?? 0, around: a.spawn?.around ?? [0, 0], radiusM: a.spawn?.radiusM ?? 15 },
       fleeRadius: a.fleeRadius ?? 0,
+      // T-0058: tính cách, đàn, độ sâu tối thiểu (cá).
+      temperament: a.temperament ?? (a.fleeRadius ? 'nhut_nhat' : 'tho_o'),
+      herd: a.herd ?? false,
+      minDepth: a.minDepth ?? 0.4,
+      // T-0059: tiếng theo hành vi (id clip của bước audio).
+      sounds: a.sounds ?? {},
     };
   });
   mkdirSync(join(ctx.outDir, 'animals'), { recursive: true });
+  // T-0057: NPC của zone cùng tệp (cùng cách nạp mô hình sinh-vat).
+  const npcs = packNpcs(ctx.gameDir, ctx.inputs.files, poly, ctx.outDir);
   writeFileSync(
     join(ctx.outDir, 'animals/animals.json'),
-    `${JSON.stringify({ schema: 'animals-zone/1', zone: ctx.zone, animals: out }, null, 2)}\n`,
+    `${JSON.stringify({ schema: 'animals-zone/1', zone: ctx.zone, animals: out, npcs }, null, 2)}\n`,
   );
   const n = out.reduce((s, a) => s + a.spawn.count, 0);
   return {
-    metrics: { species: out.length, individuals: n },
+    metrics: { species: out.length, individuals: n, npcs: npcs.length },
     warnings,
     summary: `animals ${ctx.zone ?? ''}: ${out.length} loài, ${n} cá thể`,
   };

@@ -17,6 +17,9 @@ namespace GameStudio
         public NavTileQueue Queue;
         public NavMeshData[] Data;
         public NavMeshDataInstance[] Instances;
+        /// <summary>T-0060: vùng đã dựng của từng họ (hợp các lát); lần cập nhật sau dùng hợp này để không xoá ô đã dựng.</summary>
+        public Bounds[] Built;
+        public bool[] HasBuilt;
         public readonly List<NavMeshBuildSource> Sources = new List<NavMeshBuildSource>();
         public readonly List<Bounds> SourceBounds = new List<Bounds>();
         public bool Attached;
@@ -64,6 +67,8 @@ namespace GameStudio
             if (AgentLimit > 0 && doc.Agents.Count > AgentLimit) doc.Agents.RemoveRange(AgentLimit, doc.Agents.Count - AgentLimit);
             n.Data = new NavMeshData[doc.Agents.Count];
             n.Instances = new NavMeshDataInstance[doc.Agents.Count];
+            n.Built = new Bounds[doc.Agents.Count];
+            n.HasBuilt = new bool[doc.Agents.Count];
             for (int a = 0; a < doc.Agents.Count; a++) n.Data[a] = new NavMeshData(Settings(doc.Agents[a], doc.VoxelSize).agentTypeID);
             var pt = TileOf(doc, player);
             n.Queue = new NavTileQueue(doc.Tiles, doc.Agents.Count, pt.x, pt.y);
@@ -91,7 +96,9 @@ namespace GameStudio
 
         public bool ZoneReady(string zoneId) => cache.Peek(zoneId, out var n) && n.Attached && n.Queue.AllDone;
 
-        public int AgentTypeId(AgentType t) => settings.TryGetValue(t, out var s) ? s.agentTypeID : -1;
+        /// <summary>T-0060: id họ tác nhân tạo lúc chạy có thể âm; không có họ → NoAgent (trước đây −1 và kiểm id &lt; 0 làm mọi truy vấn hỏng).</summary>
+        public const int NoAgent = int.MinValue;
+        public int AgentTypeId(AgentType t) => settings.TryGetValue(t, out var s) ? s.agentTypeID : NoAgent;
 
         /// <summary>Ô chứa p của zone đang dựng đã xong cho họ tác nhân t (agent ở ô chưa xong đứng Idle).</summary>
         public bool TileReady(Vector3 p, AgentType t)
@@ -147,6 +154,12 @@ namespace GameStudio
             // Thu nhỏ 1 cm để không chạm ô kề của lưới tile nội bộ của Unity.
             b.SetMinMax(new Vector3(tb.min.x + ix * w + 0.01f, tb.min.y, tb.min.z + iz * d + 0.01f),
                 new Vector3(tb.min.x + (ix + 1) * w - 0.01f, tb.max.y, tb.min.z + (iz + 1) * d - 0.01f));
+            // T-0060: UpdateNavMeshDataAsync bỏ mọi ô ngoài bounds và dựng lại ô mà nguồn đổi. Trước đây mỗi lát chỉ truyền nguồn
+            // và bao của lát nên lát sau xoá lát trước (cả zone còn 64 đỉnh, tìm đường luôn hỏng). Nay: bao = hợp các lát đã dựng
+            // của họ này + lát mới, nguồn = mọi nguồn trong bao đó; ô đã dựng không đổi nguồn nên Unity giữ nguyên (tăng dần).
+            int ag = job.Agent;
+            if (n.HasBuilt[ag]) { var u = n.Built[ag]; u.Encapsulate(b); b = u; } else { n.Built[ag] = b; n.HasBuilt[ag] = true; }
+            n.Built[ag] = b;
             var probe = b;
             probe.Expand(new Vector3(2f, 0f, 2f)); // lề cho bán kính tác nhân ở mép
             scratch.Clear();

@@ -20,6 +20,8 @@ namespace GameStudio
         public PlayerController Controller => controller;
         /// <summary>T-0054: cho SaveSystem đặt lại vị trí từ bản lưu.</summary>
         public static PlayerSystem Instance { get; private set; }
+        /// <summary>T-0060: hướng camera (độ) cho bot playtest đặt lệnh đi.</summary>
+        public float CameraYaw => cam != null ? cam.Yaw : 0f;
         public PlayerMoveState State => controller != null ? controller.State : PlayerMoveState.Dung;
 
         public override void Init(EngineContext c)

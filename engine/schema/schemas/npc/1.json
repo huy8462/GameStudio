@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gamestudio.local/schema/npc/1.json",
+  "title": "entities/npc/<id>.json (T-0057; SCH-CHR-02, DTO-CHR-02; FR-CHR-13, 15, 16, 17, 21)",
+  "description": "NPC: mô hình họ nguoi, nhà, lịch trình theo giờ trong game (idle, wander, goto, patrol, follow), hội thoại tĩnh, quay đầu nhìn người chơi.",
+  "type": "object",
+  "required": ["id", "name"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,62}$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "role": { "type": "string", "maxLength": 60 },
+    "count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "description": "bản nháp intake: số người (đám đông FR-CHR-14 hoãn)"
+    },
+    "behavior": { "type": "string", "pattern": "^graph:[a-z0-9_-]+$", "description": "bản nháp intake" },
+    "model": {
+      "type": "string",
+      "pattern": "^asset:[a-z0-9][a-z0-9-]*@\\d+$",
+      "description": "mô hình họ nguoi (sinh-vat)"
+    },
+    "colors": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" } },
+    "scale": { "type": "number", "exclusiveMinimum": 0, "maximum": 2 },
+    "home": { "$ref": "#/$defs/xz" },
+    "yaw": { "type": "number" },
+    "speed": {
+      "type": "object",
+      "required": ["walk", "run"],
+      "additionalProperties": false,
+      "properties": { "walk": { "type": "number", "minimum": 0 }, "run": { "type": "number", "minimum": 0 } }
+    },
+    "dialogue": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "id cây thoại (data/dialogue)" },
+    "interactable": { "type": "boolean", "default": true },
+    "lookAtPlayer": { "type": "boolean", "default": true },
+    "schedule": {
+      "type": "array",
+      "maxItems": 24,
+      "items": {
+        "type": "object",
+        "required": ["from", "to", "behavior"],
+        "additionalProperties": false,
+        "properties": {
+          "from": { "type": "number", "minimum": 0, "maximum": 24 },
+          "to": { "type": "number", "minimum": 0, "maximum": 24 },
+          "behavior": { "enum": ["idle", "wander", "goto", "patrol", "follow"] },
+          "target": { "$ref": "#/$defs/xz" },
+          "path": { "type": "array", "items": { "$ref": "#/$defs/xz" }, "minItems": 2, "maxItems": 32 },
+          "radiusM": { "type": "number", "minimum": 0.5, "maximum": 200 },
+          "clip": { "type": "string", "pattern": "^[a-z_]+$", "description": "clip khi đứng (idle, talk…)" }
+        }
+      }
+    }
+  },
+  "$defs": { "xz": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 } }
+}

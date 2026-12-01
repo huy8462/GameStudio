@@ -49,9 +49,9 @@
 
   function load() {
     try { return Object.assign({ volume: 1, sens: 1, vibrate: true }, JSON.parse(localStorage.getItem('gs-settings') || '{}')); }
-    catch (e) { return { volume: 1, sens: 1, vibrate: true }; }
+    catch { return { volume: 1, sens: 1, vibrate: true }; }
   }
-  function save() { try { localStorage.setItem('gs-settings', JSON.stringify(s)); } catch (e) {} }
+  function save() { try { localStorage.setItem('gs-settings', JSON.stringify(s)); } catch { /* localStorage bị chặn (chế độ riêng tư) */ } }
   function apply() { send('UiCommand', 'volume:' + s.volume); send('UiCommand', 'sens:' + s.sens); }
 
   $('gs-act').onclick = function () { if (s.vibrate && navigator.vibrate) navigator.vibrate(20); send('UiCommand', 'interact'); };

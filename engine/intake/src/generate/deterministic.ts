@@ -111,8 +111,8 @@ export function buildDeterministic(i: DeterministicInput): { gameId: string; fil
       id,
       name: npc.name,
       role: npc.role,
+      // T-0057 (npc/1): bản nháp, chưa có mô hình/nhà; bước animals bỏ qua NPC chưa có model.
       count: npc.count,
-      appearance: { model: null },
       behavior: 'graph:dan-lang',
     };
   }

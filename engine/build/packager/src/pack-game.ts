@@ -296,7 +296,7 @@ export async function packGame(input: PackGameInput): Promise<PackGameResult> {
     modules: modulesOf(input.game),
     fallbacks: { texture: 'jpg' },
     environment,
-    audio: { ambience: audio.ambience },
+    audio: { ambience: audio.ambience, sfx: audio.sfx },
     runtime: input.runtime ?? {},
     vegetation: { trees: packTrees(input.treesDir, input.outDir, usedSpecies(input.zones.map((z) => z.vegDir))) },
     credits: [],

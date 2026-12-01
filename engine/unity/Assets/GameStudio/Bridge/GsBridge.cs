@@ -14,6 +14,7 @@ namespace GameStudio
         [DllImport("__Internal")] static extern void GsPerfReport(string json);
         [DllImport("__Internal")] static extern string GsDeviceInfo();
         [DllImport("__Internal")] static extern void GsUi(string json);
+        [DllImport("__Internal")] static extern void GsBotReport(string json);
 #else
         static double GsNowMs() => Time.realtimeSinceStartupAsDouble * 1000.0;
         static string GsQuery() => "";
@@ -22,6 +23,7 @@ namespace GameStudio
         static void GsPerfReport(string json) => Debug.Log("GS_PERF " + json);
         static string GsDeviceInfo() => "{}";
         static void GsUi(string json) { LastUi = json; }
+        static void GsBotReport(string json) => Debug.Log("GS_BOT " + json);
 #endif
 
         /// <summary>Mili giây kể từ lúc trang bắt đầu điều hướng.</summary>
@@ -34,6 +36,8 @@ namespace GameStudio
         /// <summary>T-0055: gửi trạng thái giao diện (JSON) cho trang; ngoài Web giữ bản cuối để test.</summary>
         public static void Ui(string json) => GsUi(json);
         public static string LastUi;
+        /// <summary>T-0060: kết quả bot playtest (bot/1) → window.__GS_BOT__.</summary>
+        public static void BotReport(string json) => GsBotReport(json);
 
         public static bool QueryHas(string flag)
         {

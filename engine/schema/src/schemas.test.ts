@@ -17,8 +17,28 @@ const errPaths = (k: SchemaKind, data: unknown): string[] =>
   validate(k, data).map((e) => `${e.instancePath} ${e.keyword}`);
 
 describe('mẫu games/_template/data (TC-GEN-01)', () => {
-  it.each(SCHEMA_KINDS.filter((k) => !['animal', 'interaction', 'dialogue'].includes(k)).map((k) => [k]))('%s.json hợp lệ', (k) => {
-    expect(validate(k, load(k))).toEqual([]);
+  it.each(SCHEMA_KINDS.filter((k) => !['animal', 'interaction', 'dialogue', 'npc'].includes(k)).map((k) => [k]))(
+    '%s.json hợp lệ',
+    (k) => {
+      expect(validate(k, load(k))).toEqual([]);
+    },
+  );
+
+  it('npc/1 (T-0057, FR-CHR-13, 21): NPC có lịch trình hợp lệ; hành vi lạ → lỗi', () => {
+    const ongBa = {
+      id: 'ong-ba',
+      name: 'Ông Ba',
+      model: 'asset:nong-dan@3',
+      home: [2, 3],
+      dialogue: 'ong-ba',
+      schedule: [
+        { from: 6, to: 11, behavior: 'goto', target: [20, -10], clip: 'talk' },
+        { from: 11, to: 18, behavior: 'wander', radiusM: 8 },
+        { from: 18, to: 6, behavior: 'idle' },
+      ],
+    };
+    expect(validate('npc', ongBa)).toEqual([]);
+    expect(validate('npc', { ...ongBa, schedule: [{ from: 1, to: 2, behavior: 'bay' }] }).length).toBeGreaterThan(0);
   });
 
   it('interaction/1 (T-0054, FR-RTM-19): nhặt lúa có điều kiện và hiệu ứng; thiếu tham số hành động → lỗi', () => {

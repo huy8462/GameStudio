@@ -1,0 +1,13 @@
+[
+  { "id": "c1", "desc": "Điều kiện G-E5: draw call đỉnh ≤ 120, tam giác ≤ 650k trên A56 (T-0053)", "kind": "manual", "check": "a56" },
+  { "id": "c2", "desc": "Điều kiện G-E5: NavMesh không khựng > 100 ms lúc chơi (navmesh.framesOver100Playing = 0)", "kind": "manual", "check": "a56" },
+  { "id": "c3", "desc": "FR-RTM-19, 20, 21: điểm tương tác, biến game, lưu tiến trình", "kind": "auto" },
+  { "id": "c4", "desc": "FR-RTM-18, 22: HUD, menu, cài đặt, credit, ngôn ngữ, cỡ chữ", "kind": "auto" },
+  { "id": "c5", "desc": "AC-07-01: cây thoại 3 nhánh, điều kiện + hành động đúng, dialogue.check không báo nhánh cụt", "kind": "auto" },
+  { "id": "c6", "desc": "AC-05-03, 04, 05, 07: trâu thờ ơ theo đàn, gà tán loạn rồi tụ lại, NPC theo giờ, cá không ra khỏi ao", "kind": "auto" },
+  { "id": "c7", "desc": "FR-AST-20…22, FR-CHR-11, 28: bước chân, tiếng động vật ≤ 8 nguồn, âm nền theo mốc", "kind": "auto" },
+  { "id": "c8", "desc": "AC-04-07: bot 10 phút seed cố định × 2 cùng kết quả, không kẹt", "kind": "auto" },
+  { "id": "c9", "desc": "pnpm test, lint, tsc, depcruise, format; pytest, ruff; Unity EditMode; player ≤ 10 MB", "kind": "auto" },
+  { "id": "c10", "desc": "A56: chơi vòng tối thiểu (nói chuyện ông Ba, nhặt 3 bó lúa, nộp), nghe tiếng, thấy động vật phản ứng", "kind": "manual", "check": "a56" },
+  { "id": "m1", "desc": "Huy duyệt CR-10 (lệch tài liệu T-0053…T-0060) và phần hoãn", "kind": "manual" }
+]

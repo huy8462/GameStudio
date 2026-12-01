@@ -48,6 +48,7 @@ namespace GameStudio
 
                 Atmosphere.Apply(manifest, ctx, ctx.SkyMaterial); // T-0037: mốc thời điểm, trời, sương, gió, hậu kỳ (trước các hệ thống dùng gió)
                 engine.Register(new InputSystemGs());
+            engine.Register(new BotSystem()); // T-0060: bot playtest (?bot=)
                 engine.Register(new PlayerSystem());
                 engine.Register(new NavSystem()); // T-0019: NavMesh theo ô lúc nạp zone
                 engine.Register(new GrassSystem()); // T-0036
@@ -62,6 +63,7 @@ namespace GameStudio
             engine.Register(new UiBridgeSystem()); // T-0055: HUD/menu HTML trên trang
                 engine.Register(new RenderSystem());
                 engine.Register(new AudioSystem(opt.manifestUrl, engine)); // T-0031: âm nền zone xuất phát (M4A, loopPoints)
+            engine.Register(new SfxSystem(opt.manifestUrl)); // T-0059: bước chân, tiếng động vật, âm UI
                 foreach (var m in manifest.Modules) engine.EnableModule(m);
 
                 engine.BeginLoad();

@@ -1,9 +1,9 @@
-// T-0047 (FR-CHR-10, 24, 25; MOD-CHR-04 phần animation, MOD-CHR-08 Wander/Graze/Flee tối thiểu; AC-05-02). Động vật theo
-// dữ liệu: zones/<id>/animals/animals.json (bước animals) → mỗi loài nạp glb một lần (glTFast, animation Legacy), tạo
-// spawn.count cá thể quanh `around` (Pcg32 theo seed cá thể), màu theo phần ghi đè bằng `colors`. Hành vi tối giản (graph
-// đầy đủ E6): thú/gia cầm/người: nghỉ (clip nghỉ của họ) ↔ đi tới điểm ngẫu nhiên trong bán kính, tránh nước; chạy trốn
-// khi người chơi < fleeRadius; chim bay vòng; cá bơi vòng dưới mặt nước. Chuyển clip CrossFade 0,2 s; tốc độ clip = vận tốc /
-// baseSpeed để chân không trượt (FR-CHR-10). IK chân: chưa (ghi CR).
+// T-0047 (FR-CHR-10, 24, 25; MOD-CHR-04; AC-05-02), T-0057, T-0058 (FR-CHR-13, 17, 19, 26…33, 37, 38, 40). Động vật và NPC theo
+// dữ liệu zones/<id>/animals/animals.json (bước animals: `animals[]`, `npcs[]`): mỗi mô hình nạp glb một lần (glTFast, animation
+// Legacy) rồi nhân bản; màu theo bảng màu + colors. Hành vi: AnimalBrain (thú, gia cầm, chim, cá) và NpcBrain (lịch trình).
+// LOD hành vi (FR-CHR-37): < 30 m mỗi khung, 30–80 m 8 Hz, > 80 m 2 Hz (dt dồn lại nên vị trí "nhảy cóc" đúng thời gian đã
+// trôi); ẩn hình > 60 m (chim 120 m). Tránh va chạm cục bộ (FR-CHR-19): lực đẩy giữa cá thể gần < 1 m, chỉ trong vùng gần.
+// NPC có hội thoại: đăng ký điểm tương tác "Nói chuyện" gắn theo NPC (InteractionSystem.Anchors).
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using GLTFast;
@@ -11,49 +11,22 @@ using UnityEngine;
 
 namespace GameStudio
 {
-    public sealed class AnimalSystem : SystemBase
+    public sealed class AnimalSystem : SystemBase, AnimalBrain.IWorld
     {
         public override string Id => "animals";
         public override int Order => GameStudio.Order.Characters;
-        public const float Blend = 0.2f;
-        /// <summary>Ẩn cá thể xa camera (bớt draw call skinning; A56 T-0047). Chim xa hơn vì bay cao.</summary>
-        public const float VisibleM = 60f, VisibleBirdM = 120f;
-        float nextCull;
-
-        static void SetVisible(Agent a, bool on)
-        {
-            if (a.Visible == on) return;
-            a.Visible = on;
-            foreach (var r in a.Renderers) r.enabled = on;
-        }
-
-        sealed class Species
-        {
-            public string Id, Family;
-            public float Walk, Run, BaseWalk, BaseRun, Scale, Flee;
-            public Vector2 Home;
-            public float Radius;
-            public string[] Rest;
-        }
-
-        sealed class Agent
-        {
-            public Species S;
-            public Transform T;
-            public Animation A;
-            public Pcg32 Rng;
-            public Vector3 Target;
-            public float Until, Speed, Angle;
-            public bool Moving, Visible = true;
-            public Renderer[] Renderers;
-            public string Clip;
-        }
+        public const float VisibleM = 60f, VisibleBirdM = 120f, NearM = 30f, MidM = 80f, MidHz = 8f, FarHz = 2f, PushM = 1f;
+        float nextCull, nextBark;
 
         EngineContext ctx;
         readonly List<Agent> agents = new List<Agent>();
         public int Count => agents.Count;
+        public int NpcCount { get; private set; }
+        public IReadOnlyList<Agent> Agents => agents;
 
-        public override void Init(EngineContext c) { ctx = c; }
+        public static AnimalSystem Instance { get; private set; }
+
+        public override void Init(EngineContext c) { ctx = c; Instance = this; }
 
         public override void OnZoneLoaded(LoadedZone z) => _ = Guarded(z.Id);
 
@@ -71,6 +44,7 @@ namespace GameStudio
             "thu4_lon" => new[] { "idle", "graze", "tail" },
             "gia_cam" => new[] { "idle", "peck" },
             "nguoi" => new[] { "idle", "talk" },
+            "chim" => new[] { "idle", "peck" },
             _ => new[] { "idle" },
         };
 
@@ -79,79 +53,115 @@ namespace GameStudio
             var json = ctx.Zones?.Text($"zones/{zone}/animals/animals.json");
             if (json == null) return;
             var doc = MiniJson.Obj(MiniJson.Parse(json));
-            var arr = MiniJson.Arr(doc != null && doc.TryGetValue("animals", out var av) ? av : null);
-            if (arr == null) return;
             var root = new GameObject($"animals-{zone}").transform;
-            foreach (var it in arr)
-            {
-                var o = MiniJson.Obj(it);
-                if (o == null) continue;
-                var sp = MiniJson.Obj(o.TryGetValue("speed", out var spv) ? spv : null);
-                var bs = MiniJson.Obj(o.TryGetValue("baseSpeed", out var bsv) ? bsv : null);
-                var spawn = MiniJson.Obj(o.TryGetValue("spawn", out var sv) ? sv : null);
-                var around = MiniJson.Arr(spawn != null && spawn.TryGetValue("around", out var ar) ? ar : null);
-                var s = new Species
-                {
-                    Id = MiniJson.Str(o, "id"),
-                    Family = MiniJson.Str(o, "family"),
-                    Walk = (float)MiniJson.Num(sp, "walk", 1),
-                    Run = (float)MiniJson.Num(sp, "run", 3),
-                    BaseWalk = (float)MiniJson.Num(bs, "walk", 1),
-                    BaseRun = (float)MiniJson.Num(bs, "run", 3),
-                    Scale = (float)MiniJson.Num(o, "scale", 1),
-                    Flee = (float)MiniJson.Num(o, "fleeRadius", 0),
-                    Home = around != null && around.Count >= 2 ? new Vector2(System.Convert.ToSingle(around[0]), System.Convert.ToSingle(around[1])) : Vector2.zero,
-                    Radius = (float)MiniJson.Num(spawn, "radiusM", 15),
-                };
-                s.Rest = RestClips(s.Family);
-                int count = (int)MiniJson.Num(spawn, "count", 0);
-                var colors = MiniJson.Obj(o.TryGetValue("colors", out var cv) ? cv : null);
-                var import = new GltfImport(null, null, new PropMaterials(ctx.TreeBarkMaterial, ctx.TreeLeafMaterial));
-                var settings = new ImportSettings { AnimationMethod = AnimationMethod.Legacy };
-                if (!await import.Load(ctx.Zones.Url($"zones/{zone}/animals/{MiniJson.Str(o, "model")}"), settings))
-                {
-                    ctx.Log.Warn("animals: không nạp được " + s.Id);
-                    continue;
-                }
-                // Dựng một bản bằng glTFast rồi nhân bản đồng bộ (Object.Instantiate giữ Animation + clip), tránh chờ glTFast
-                // dựng lại từng cá thể (đo T-0047: 27 cá thể đôi khi treo khi chụp ?view=).
-                Transform proto = null;
-                for (int i = 0; i < count; i++)
-                {
-                    var go = new GameObject($"{s.Id}-{i}");
-                    go.transform.SetParent(root, false);
-                    Transform body;
-                    if (proto == null)
-                    {
-                        body = new GameObject("model").transform;
-                        body.SetParent(go.transform, false);
-                        body.localScale = new Vector3(-s.Scale, s.Scale, s.Scale); // glTFast lật X
-                        if (!await import.InstantiateMainSceneAsync(body)) { Object.Destroy(go); break; }
-                        ApplyLook(body, MiniJson.Arr(o.TryGetValue("parts", out var pv) ? pv : null), colors, s.Family == "nguoi" || s.Family == "thu4_lon");
-                        proto = body;
-                    }
-                    else body = Object.Instantiate(proto, go.transform, false);
-                    var anim = body.GetComponentInChildren<Animation>();
-                    var rng = new Pcg32(Pcg32.DeriveSeed("animal", zone, s.Id, i));
-                    var a = new Agent { S = s, T = go.transform, A = anim, Rng = rng, Angle = (float)rng.Float() * 360f, Renderers = go.GetComponentsInChildren<Renderer>() };
-                    var p = RandomPoint(s, rng);
-                    go.transform.position = Ground(p, s.Family);
-                    go.transform.rotation = Quaternion.Euler(0, a.Angle, 0);
-                    Rest(a, 0f);
-                    agents.Add(a);
-                }
-            }
-            ctx.Perf?.Extra.Add("animals", $"{{\"zone\":\"{zone}\",\"agents\":{agents.Count}}}");
+            foreach (var it in MiniJson.Arr(doc != null && doc.TryGetValue("animals", out var av) ? av : null) ?? new List<object>())
+                await Spawn(zone, root, MiniJson.Obj(it), false);
+            foreach (var it in MiniJson.Arr(doc != null && doc.TryGetValue("npcs", out var nv) ? nv : null) ?? new List<object>())
+                await Spawn(zone, root, MiniJson.Obj(it), true);
+            ctx.Perf?.Extra.Add("animals", $"{{\"zone\":\"{zone}\",\"agents\":{agents.Count},\"npcs\":{NpcCount}}}");
         }
 
-        /// <summary>T-0047 (A56: 357 draw call): mô hình một vật liệu "palette" + ảnh bảng màu N×1 theo `parts`; dựng lại ảnh với
-        /// màu ghi đè của animal.colors (Closest, không mip), gán cho mọi bản sao của loài. Tắt bóng với con nhỏ (&lt; 0,6 m).</summary>
+        async Task Spawn(string zone, Transform root, Dictionary<string, object> o, bool npc)
+        {
+            if (o == null) return;
+            var sp = MiniJson.Obj(o.TryGetValue("speed", out var spv) ? spv : null);
+            var bs = MiniJson.Obj(o.TryGetValue("baseSpeed", out var bsv) ? bsv : null);
+            var spawn = MiniJson.Obj(o.TryGetValue("spawn", out var sv) ? sv : null);
+            var around = MiniJson.Arr(npc ? (o.TryGetValue("home", out var hv) ? hv : null) : spawn != null && spawn.TryGetValue("around", out var ar) ? ar : null);
+            var k = new AgentKind
+            {
+                Id = MiniJson.Str(o, "id"), Family = MiniJson.Str(o, "family") ?? "nguoi",
+                Walk = (float)MiniJson.Num(sp, "walk", 1), Run = (float)MiniJson.Num(sp, "run", 3),
+                BaseWalk = (float)MiniJson.Num(bs, "walk", 1), BaseRun = (float)MiniJson.Num(bs, "run", 3),
+                Scale = (float)MiniJson.Num(o, "scale", 1), Flee = (float)MiniJson.Num(o, "fleeRadius", 0),
+                Home = around != null && around.Count >= 2 ? new Vector2(System.Convert.ToSingle(around[0]), System.Convert.ToSingle(around[1])) : Vector2.zero,
+                Radius = (float)MiniJson.Num(spawn, "radiusM", 15), MinDepth = (float)MiniJson.Num(o, "minDepth", 0.4),
+                Temperament = MiniJson.Str(o, "temperament") ?? "tho_o", Herd = o.TryGetValue("herd", out var hb) && hb is bool hbb && hbb,
+            };
+            k.Rest = RestClips(k.Family);
+            var snd = MiniJson.Obj(o.TryGetValue("sounds", out var sdv) ? sdv : null);
+            if (snd != null && snd.Count > 0)
+            {
+                k.Sounds = new Dictionary<string, string[]>();
+                foreach (var kv in snd) { var l = MiniJson.Arr(kv.Value); if (l != null) k.Sounds[kv.Key] = l.ConvertAll(x => x as string).FindAll(x => x != null).ToArray(); }
+            }
+            int count = npc ? 1 : (int)MiniJson.Num(spawn, "count", 0);
+            var import = new GltfImport(null, null, new PropMaterials(ctx.TreeBarkMaterial, ctx.TreeLeafMaterial));
+            if (!await import.Load(ctx.Zones.Url($"zones/{zone}/animals/{MiniJson.Str(o, "model")}"), new ImportSettings { AnimationMethod = AnimationMethod.Legacy }))
+            {
+                ctx.Log.Warn("animals: không nạp được " + k.Id);
+                return;
+            }
+            var colors = MiniJson.Obj(o.TryGetValue("colors", out var cv) ? cv : null);
+            Transform proto = null;
+            for (int i = 0; i < count; i++)
+            {
+                var go = new GameObject($"{k.Id}-{i}");
+                go.transform.SetParent(root, false);
+                Transform body;
+                if (proto == null)
+                {
+                    body = new GameObject("model").transform;
+                    body.SetParent(go.transform, false);
+                    body.localScale = new Vector3(-k.Scale, k.Scale, k.Scale); // glTFast lật X
+                    if (!await import.InstantiateMainSceneAsync(body)) { Object.Destroy(go); break; }
+                    ApplyLook(body, MiniJson.Arr(o.TryGetValue("parts", out var pv) ? pv : null), colors, k.Family == "nguoi" || k.Family == "thu4_lon");
+                    proto = body;
+                }
+                else body = Object.Instantiate(proto, go.transform, false);
+                var rng = new Pcg32(Pcg32.DeriveSeed("animal", zone, k.Id, i));
+                var a = new Agent { K = k, Index = i, T = go.transform, A = body.GetComponentInChildren<Animation>(), Rng = rng, Angle = (float)rng.Float() * 360f, Renderers = go.GetComponentsInChildren<Renderer>() };
+                if (npc) a.Npc = ReadNpc(o);
+                var p = npc ? new Vector3(k.Home.x, 0, k.Home.y) : RandomPoint(k, rng);
+                go.transform.SetPositionAndRotation(Ground(p, k.Family), Quaternion.Euler(0, npc ? a.Npc.Yaw : a.Angle, 0));
+                AnimalBrain.Rest(a, 0f);
+                a.NextSound = 3f + (float)rng.Float() * 10f;
+                k.Members.Add(a);
+                agents.Add(a);
+                if (npc) Register(a);
+            }
+        }
+
+        static NpcInfo ReadNpc(Dictionary<string, object> o)
+        {
+            var n = new NpcInfo
+            {
+                Id = MiniJson.Str(o, "id"), Name = MiniJson.Str(o, "name"), Dialogue = MiniJson.Str(o, "dialogue"), Yaw = (float)MiniJson.Num(o, "yaw", 0),
+                LookAt = !(o.TryGetValue("lookAtPlayer", out var lv) && lv is bool lb && !lb), Interactable = o.TryGetValue("interactable", out var iv) && iv is bool ib && ib,
+            };
+            foreach (var it in MiniJson.Arr(o.TryGetValue("schedule", out var sv) ? sv : null) ?? new List<object>())
+            {
+                var e = MiniJson.Obj(it);
+                var s = new ScheduleEntry { From = (float)MiniJson.Num(e, "from"), To = (float)MiniJson.Num(e, "to"), Behavior = MiniJson.Str(e, "behavior") ?? "idle", Clip = MiniJson.Str(e, "clip"), Radius = (float)MiniJson.Num(e, "radiusM", 6) };
+                var tg = MiniJson.Arr(e.TryGetValue("target", out var tv) ? tv : null);
+                if (tg != null && tg.Count == 2) { s.Target = new Vector2(System.Convert.ToSingle(tg[0]), System.Convert.ToSingle(tg[1])); s.HasTarget = true; }
+                foreach (var q in MiniJson.Arr(e.TryGetValue("path", out var pv) ? pv : null) ?? new List<object>())
+                {
+                    var xz = MiniJson.Arr(q);
+                    if (xz != null && xz.Count == 2) s.Path.Add(new Vector2(System.Convert.ToSingle(xz[0]), System.Convert.ToSingle(xz[1])));
+                }
+                n.Schedule.Add(s);
+            }
+            return n;
+        }
+
+        void Register(Agent a)
+        {
+            NpcCount++;
+            InteractionSystem.Anchors[a.Npc.Id] = a.T;
+            if (!a.Npc.Interactable || a.Npc.Dialogue == null || InteractionSystem.Instance == null) return;
+            InteractionSystem.Instance.Points.Add(new InteractionSystem.Point
+            {
+                Id = "npc-" + a.Npc.Id, Label = "Nói chuyện với " + a.Npc.Name, Attach = a.Npc.Id, Kind = "start_dialogue", Dialogue = a.Npc.Dialogue, Radius = 2.5f,
+            });
+        }
+
+        /// <summary>T-0047: mô hình một vật liệu "palette"; ảnh bảng màu rộng 2ⁿ ≥ 4 × cao 4 theo `parts` + colors. Tắt bóng con nhỏ.</summary>
         static void ApplyLook(Transform body, List<object> parts, Dictionary<string, object> colors, bool shadows)
         {
             Texture2D pal = null;
             if (parts != null && parts.Count > 0)
             {
-                // Cùng kích thước ảnh bảng màu trong glb: rộng luỹ thừa 2 ≥ 4, cao 4 (creature_gen.py).
                 int w = 4;
                 while (w < parts.Count) w *= 2;
                 pal = new Texture2D(w, 4, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = "palette" };
@@ -172,25 +182,28 @@ namespace GameStudio
             }
         }
 
-        Vector3 RandomPoint(Species s, Pcg32 rng)
+        // AnimalBrain.IWorld
+        public Vector3 RandomPoint(AgentKind k, Pcg32 rng)
         {
-            for (int k = 0; k < 8; k++)
+            for (int i = 0; i < 8; i++)
             {
-                float a = (float)rng.Float() * Mathf.PI * 2f, r = Mathf.Sqrt((float)rng.Float()) * s.Radius;
-                var p = new Vector3(s.Home.x + Mathf.Cos(a) * r, 0, s.Home.y + Mathf.Sin(a) * r);
-                if (s.Family == "ca" || s.Family == "chim" || !InWater(p)) return p;
+                float a = (float)rng.Float() * Mathf.PI * 2f, r = Mathf.Sqrt((float)rng.Float()) * k.Radius;
+                var p = new Vector3(k.Home.x + Mathf.Cos(a) * r, 0, k.Home.y + Mathf.Sin(a) * r);
+                if (k.Family == "ca" || !InWater(p)) return p;
             }
-            return new Vector3(s.Home.x, 0, s.Home.y);
+            return new Vector3(k.Home.x, 0, k.Home.y);
         }
 
-        bool InWater(Vector3 p)
+        public float Depth(Vector3 p)
         {
             var w = ctx.Water?.Find(p.x, p.z);
             var g = ctx.Terrain?.Find(p.x, p.z);
-            return w != null && g != null && w.HeightAt(p.x, p.z) > g.HeightAt(p.x, p.z) + 0.05f;
+            return w != null && g != null ? w.HeightAt(p.x, p.z) - g.HeightAt(p.x, p.z) : 0f;
         }
 
-        Vector3 Ground(Vector3 p, string fam)
+        public bool InWater(Vector3 p) => Depth(p) > 0.05f;
+
+        public Vector3 Ground(Vector3 p, string fam)
         {
             var g = ctx.Terrain?.Find(p.x, p.z);
             float y = g != null ? g.HeightAt(p.x, p.z) : 0f;
@@ -199,80 +212,54 @@ namespace GameStudio
                 var w = ctx.Water?.Find(p.x, p.z);
                 y = w != null ? w.HeightAt(p.x, p.z) - 0.35f : y + 0.2f;
             }
-            else if (fam == "chim") y += 9f;
             return new Vector3(p.x, y, p.z);
-        }
-
-        void Play(Agent a, string clip, float speed = 1f)
-        {
-            if (a.A == null || a.A.GetClip(clip) == null) return;
-            if (a.Clip != clip)
-            {
-                a.A[clip].wrapMode = clip == "lie" || clip == "sit" || clip == "bend" ? WrapMode.ClampForever : WrapMode.Loop;
-                a.A.CrossFade(clip, Blend);
-                a.Clip = clip;
-            }
-            a.A[clip].speed = speed;
-        }
-
-        void Rest(Agent a, float t)
-        {
-            a.Moving = false;
-            a.Until = t + 2f + (float)a.Rng.Float() * 5f;
-            Play(a, a.S.Rest[(int)a.Rng.Int(0, a.S.Rest.Length - 1)]);
         }
 
         public override void Tick(float dt, float t)
         {
             if (agents.Count == 0 || dt <= 0f) return;
             var player = ctx.Player != null ? ctx.Player.position : new Vector3(1e6f, 0, 0);
+            var cam = ctx.Camera != null ? ctx.Camera.transform.position : player;
             bool cull = t >= nextCull;
             if (cull) nextCull = t + 0.5f;
-            var cam = ctx.Camera != null ? ctx.Camera.transform.position : player;
+            bool bark = t >= nextBark;
+            if (bark) nextBark = t + 1f;
             foreach (var a in agents)
             {
                 var pos = a.T.position;
-                if (cull) SetVisible(a, (pos - cam).sqrMagnitude < (a.S.Family == "chim" ? VisibleBirdM * VisibleBirdM : VisibleM * VisibleM));
-                if (a.S.Family == "chim" || a.S.Family == "ca")
+                float d2 = (pos - cam).sqrMagnitude;
+                bool bird = a.K.Family == "chim";
+                if (cull) a.SetVisible(d2 < (bird ? VisibleBirdM * VisibleBirdM : VisibleM * VisibleM));
+                // LOD hành vi: dồn dt, chạy khi đủ chu kỳ của dải khoảng cách.
+                a.Accum += dt;
+                float period = d2 < NearM * NearM ? 0f : d2 < MidM * MidM ? 1f / MidHz : 1f / FarHz;
+                if (a.Accum < period) continue;
+                float step = Mathf.Min(a.Accum, 1f);
+                a.Accum = 0f;
+                if (a.Npc != null)
                 {
-                    // Bay/bơi vòng quanh nhà: vận tốc theo walk, clip fly/swim.
-                    a.Angle += dt * a.S.Walk / Mathf.Max(2f, a.S.Radius) * Mathf.Rad2Deg;
-                    var c = new Vector3(a.S.Home.x, 0, a.S.Home.y);
-                    var dir = Quaternion.Euler(0, a.Angle, 0) * Vector3.forward;
-                    var p = Ground(c + dir * a.S.Radius * 0.6f, a.S.Family);
-                    a.T.SetPositionAndRotation(p, Quaternion.LookRotation(Quaternion.Euler(0, 90, 0) * dir));
-                    Play(a, a.S.Family == "chim" ? (Mathf.Sin(t * 0.3f + a.Angle) > 0.3f ? "glide" : "fly") : "swim");
-                    continue;
+                    NpcBrain.Tick(a, this, player, step, t, ctx.Log, ctx.Nav);
+                    if (bark) { var line = NpcBrain.Bark(a, player, t, ctx.State); if (line != null) GsBridge.Ui("{\"t\":\"info\",\"text\":" + UiBridgeSystem.Q(line) + "}"); }
                 }
-                bool flee = a.S.Flee > 0f && (player - pos).sqrMagnitude < a.S.Flee * a.S.Flee;
-                if (flee && (!a.Moving || a.Speed < a.S.Run))
-                {
-                    var away = pos - player;
-                    away.y = 0;
-                    a.Target = pos + away.normalized * a.S.Flee * 1.5f;
-                    a.Moving = true;
-                    a.Speed = a.S.Run;
-                    a.Until = t + 4f;
-                }
-                if (!a.Moving)
-                {
-                    if (t < a.Until) continue;
-                    a.Target = RandomPoint(a.S, a.Rng);
-                    a.Moving = true;
-                    a.Speed = a.S.Walk;
-                    a.Until = t + 20f;
-                }
-                var to = a.Target - pos;
-                to.y = 0;
-                if (to.sqrMagnitude < 0.09f || t > a.Until) { Rest(a, t); continue; }
-                var step = to.normalized * Mathf.Min(a.Speed * dt, to.magnitude);
-                var next = Ground(pos + step, a.S.Family);
-                if (InWater(next)) { Rest(a, t); continue; }
-                a.T.SetPositionAndRotation(next, Quaternion.Slerp(a.T.rotation, Quaternion.LookRotation(to.normalized), Mathf.Clamp01(dt * 6f)));
-                bool run = a.Speed > (a.S.Walk + a.S.Run) * 0.5f;
-                string clip = run ? "run" : (a.A != null && a.A.GetClip("walk") != null ? "walk" : "walk_slow");
-                Play(a, clip, a.Speed / Mathf.Max(0.05f, run ? a.S.BaseRun : a.S.BaseWalk));
+                else AnimalBrain.Tick(a, this, player, step, t);
+                if (period == 0f && !bird && a.K.Family != "ca") Push(a);
             }
+        }
+
+        /// <summary>Tránh va chạm cục bộ: đẩy nhẹ khỏi cá thể và người chơi gần hơn PushM (chỉ dải gần, n nhỏ).</summary>
+        void Push(Agent a)
+        {
+            var pos = a.T.position;
+            var acc = Vector3.zero;
+            foreach (var b in agents)
+            {
+                if (b == a || b.K.Family == "chim" || b.K.Family == "ca") continue;
+                var d = pos - b.T.position;
+                d.y = 0;
+                float dd = d.sqrMagnitude;
+                if (dd < PushM * PushM && dd > 1e-6f) acc += d.normalized * (PushM - Mathf.Sqrt(dd)) * 0.5f;
+            }
+            if (acc.sqrMagnitude > 1e-6f) a.T.position = Ground(pos + acc, a.K.Family);
         }
     }
 }

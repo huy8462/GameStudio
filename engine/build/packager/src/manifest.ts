@@ -64,6 +64,8 @@ export interface Manifest {
       file: FileRef;
       sidecar: FileRef;
     }[];
+    /** T-0059: clip hiệu ứng (bước chân, tiếng động vật, UI) theo id → đường dẫn M4A trong gói. */
+    sfx: Record<string, string>;
   };
   credits: unknown[];
 }

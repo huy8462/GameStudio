@@ -75,4 +75,9 @@ export default tseslint.config(
     files: ['engine/runtime/**/*.{ts,tsx}', 'web/app/**/*.{ts,tsx}'],
     languageOptions: { globals: { ...globals.browser } },
   },
+  {
+    // T-0055: HUD HTML của trang nạp Unity player (chạy trong trình duyệt, script cổ điển).
+    files: ['engine/unity/Assets/WebGLTemplates/**/*.js'],
+    languageOptions: { sourceType: 'script', globals: { ...globals.browser } },
+  },
 );
