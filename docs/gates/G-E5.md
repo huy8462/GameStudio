@@ -19,7 +19,8 @@ risks:
   - "Một bộ lightmap toàn cục: khi nhiều zone cùng hiện chỉ zone nạp sau cùng có lightmap đúng (game thử một zone)."
   - "Ảnh QA chưa hoàn toàn tất định: lá cây (alpha clip) đôi khi lệch vài trăm điểm ảnh giữa các lần chạy (1/5 lần vượt ngưỡng 0,5 %), cùng số cây và LOD; nghi do thứ tự raster SwiftShader. Theo dõi ở E6; nếu lặp lại thì tách ngưỡng riêng cho vùng tán lá."
   - "Bảng màu 1 hàng không lũy thừa 2 làm màu sai và ảnh không tất định trên WebGL; đã đổi sang rộng 2ⁿ × cao 4 cho asset generator và sinh vật."
-proposal: "Chờ số đo A56 (c7, c8); c9, m1 Huy đã xác nhận."
+a56: { lan1: { fpsAvg: 60.4, fpsP5: 54.8, frameMsP95: 18.25, frameMsMax: 31, drawCallsMax: 175, drawCallsAvg: 118, setPassMax: 48, trisMax: 673264, trisAvg: 281270, loadInteractiveS: 14.4, todSwitch: { from: trua, to: hoang-hon, ms: 2994, maxFrameMs: 18.0 }, note: "c7 đạt (18 ms ≤ 50); c8: draw call tb 118 đạt, đỉnh 175 (G-E4: 188) và tam giác đỉnh 673k vượt; fps 60" } }
+proposal: "Đề xuất QUA G-E5 có điều kiện: AC-02-05 đạt (khung chậm nhất khi chuyển mốc 18 ms), ~60 fps, draw call trung bình 118 ≤ 120; đỉnh draw call 175 và tam giác 673k vượt ngân sách → phiếu đầu E6 tối ưu đỉnh (cull lõi địa hình theo góc phần tư, LOD0 cây gần, gộp thêm đồ bố trí) cùng việc NavMesh khựng lúc nạp."
 huyConfirm: { by: Huy, at: 2026-12-01T15:07, note: "Duyệt: xác nhận" (bước nhảy chất lượng, CR-09); c7, c8 chờ số đo A56 }
 status: cho_duyet
 ---
