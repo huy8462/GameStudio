@@ -3,8 +3,8 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | DDD-04 |
-| Phiên bản | 1.6 |
-| Ngày | 30/11/2026 |
+| Phiên bản | 1.7 |
+| Ngày | 01/12/2026 |
 | Tài liệu cha | DDD-00 `DDD-00-TONG-QUAN.md` |
 | TSD nguồn | TSD-04 v1.2 (IF-RTM-01…05, SCH-RTM-01…10, ALG-RTM-01…07, IF-CLI-01…04, ALG-CLI-01…08, ALG-QA-01…06, TST-RTM-01…08, TST-QA-01…04, TST-CLI-01…08); TSD-00 v1.2 (ALG-GEN-05, SCH-GEN-07) |
 | SRS nguồn | SRS-04 v1.1 (FR-RTM-01…23, FR-QA-01…10, FR-CLI-01…12, NFR-RTM-01…03, NFR-QA-01…02, NFR-CLI-01, 02; CR-01 làm tiếp/cập nhật game) |
@@ -181,7 +181,7 @@ export function diffPublish(prev: GameDataFiles, cur: GameDataFiles, max = 200):
 
 | Mã | Cấu trúc | Đặc tả |
 |---|---|---|
-| DTO-RTM-01 | `manifest.json` (SCH-RTM-04) | `{schema:'manifest/1', gameId, publishVersion?, engineVersion, schemaVersion, dataHash, tiers: Tier[], startZone, spawn: {zone, pos:[x,y,z], yaw}, zones: [{id, bounds: {min:[x,z], max:[x,z]}, neighbors: string[], parts: {[tier]: {core: FileRef[], full: FileRef[]}}, bytes: {[tier]: {core, full}}, lightmaps: {[todId]: {[tier]: FileRef[]}}, nav?: {[agentType]: FileRef}}], modules: {combat?: true, dialogueAi?: true} /*CR-02 thay chunks*/, player: {semver, loaderUrl, bytes} /*Unity player dùng chung, POC-U1 ≤ 10 MB Brotli*/, fallbacks: {texture: 'png'\|'jpg'}, surfaceMap: FileRef, runtimeData: RuntimeData, environment: {hdri: [{id, env, envRaw, sky, sh}], materials: FileRef[]}, audio: {ambience: [{zone, todIds, ref, volume, loop, loopPoints?, durationS, file, sidecar}]}, credits: CreditGroup[] /*rỗng tới khi có bước credits (E4)*/, water?, vegetation?: {trees: [{id, heightM, crownRadiusM, lod0, lod1, impostor, impostorInfo}]} /*cây ngoài parts, atlas impostor PNG*/, runtime?: {timeOfDay, atmosphere, postFx, weather}}` /*CR-06: environment, audio thêm ở T-0026, T-0030, T-0031; CR-07: water, vegetation, runtime ở T-0033, T-0035, T-0037*/; `FileRef = {path, bytes, sha256}` |
+| DTO-RTM-01 | `manifest.json` (SCH-RTM-04) | `{schema:'manifest/1', gameId, publishVersion?, engineVersion, schemaVersion, dataHash, tiers: Tier[], startZone, spawn: {zone, pos:[x,y,z], yaw}, zones: [{id, bounds: {min:[x,z], max:[x,z]}, neighbors: string[], parts: {[tier]: {core: FileRef[], full: FileRef[]}}, bytes: {[tier]: {core, full}}, lightmaps: {[todId]: {[tier]: FileRef[]}}, nav?: {[agentType]: FileRef}}], modules: {combat?: true, dialogueAi?: true} /*CR-02 thay chunks*/, player: {semver, loaderUrl, bytes} /*Unity player dùng chung, POC-U1 ≤ 10 MB Brotli*/, fallbacks: {texture: 'png'\|'jpg'}, surfaceMap: FileRef, runtimeData: RuntimeData, environment: {hdri: [{id, env, envRaw, sky, sh}], materials: FileRef[]}, audio: {ambience: [{zone, todIds, ref, volume, loop, loopPoints?, durationS, file, sidecar}]}, credits: CreditGroup[] /*rỗng tới khi có bước credits (E4)*/, water?, vegetation?: {trees: [{id, heightM, crownRadiusM, lod0, lod1, impostor, impostorInfo}]} /*cây ngoài parts, atlas impostor PNG*/, runtime?: {timeOfDay, atmosphere, postFx, weather}}` /*CR-06: environment, audio thêm ở T-0026, T-0030, T-0031; CR-07: water, vegetation, runtime ở T-0033, T-0035, T-0037*/; `FileRef = {path, bytes, sha256}`. CR-09 (T-0050, T-0052): lõi zone thêm `lighting/{lighting.json, lm-<mốc>.ktx2}`; `runtime` thêm `dayNightCycle`, `lights` |
 | DTO-RTM-02 | `RuntimeData` / `RuntimeDataDiff` (IF-RTM-04) | `RuntimeData = {entities: {npc, animals, interactions, player}, dialogue, behaviors, state, atmosphere, postFx, timeOfDay, spawns, ambience}` (phần "chỉ runtime" của dữ liệu); `RuntimeDataDiff = {version: number, ops: JsonPatchOp[] /*tương đối RuntimeData*/}` |
 | DTO-RTM-03 | `publish.json` (SCH-RTM-06) | `{schema:'publish/1', gameId, publishVersion, publishedAt, engineVersion, schemaVersion, dataHash, tiers, qa: {result, reportRef}, notMet: bool, dev: bool, dialogueAi: bool, credits: FileRef}`; v0.2 (CR-01, FR-CLI-12) thêm `previousVersion?: number, dataVersion: number, changes: {kind: 'them'\|'sua'\|'xoa', file, objectId, fields: string[]}[] /*≤200*/, changesMore?: number` |
 | DTO-RTM-04 | `tier-table.json` (SCH-RTM-08) | `{rules: [{gpuRegex, tier, note}], defaults: {cao: {deviceMemoryMin: 12}, vua: {deviceMemoryMin: 8, minScreenPx: 1080}}, dprMax: {thap: 1.0, vua: 1.5, cao: 2.0, toi_da: 2.5}}` |
@@ -438,6 +438,8 @@ runBuild(o):
 ```
 
 ### PSC-CLI-02 Packager (ALG-CLI-02)
+
+> CR-09 (T-0048): bước 3 gộp lưới: địa hình lõi theo góc phần tư (`terrain-merge.ts`, gltf-transform join + Meshopt); asset generator một vật liệu bảng màu. Packager v10 (deps thêm `lighting.bake`).
 ```
 pack(ctx) cho mỗi tier trong game.tiers:
   1 thu: chunks địa hình, instances veg/placement, asset glb dùng tới, nhân vật, âm thanh M4A (ADR-037), lightmap mốc baked, nguồn navmesh (`nav/sources.json`, DDD-05 DTO-CHR-06); (CR-06, T-0026) packager là một bước toàn game, các tier cùng cặp (`maxTexture`, `coreTextureMax`) dùng chung texture `tex/t<max>-<core>/`
@@ -709,3 +711,4 @@ Bản test thêm `addInitScript` bọc `WebGL2RenderingContext.prototype.{drawEl
 | 1.4 | 29/11/2026 | Claude | CR-06 (Huy duyệt 29/11/2026): DTO-RTM-01 thêm `environment`, `audio`, `credits` rỗng tới E4; PSC-CLI-02 bước 1 (dùng chung texture theo cặp), bước 7 (core = địa hình LOD1); MOD-CLI-04 tệp hiện có và tệp hoãn E4; MOD-RTM-05 lật trục X, collider `.r32`; PSC-CLI-03 QA nhẹ và đích poc/web hoãn; MOD-RTM-15 bản C# Pcg32/Expr (T-0026…T-0032) |
 | 1.5 | 30/11/2026 | Claude | CR-07 (Huy duyệt 30/11/2026): DTO-RTM-01 thêm `water`, `vegetation`, `runtime`; MOD-QA-02 tệp hiện có và `?view=`; MOD-CLI-08, PSC-CLI-06 `engine upgrade` thực tế; PSC-CLI-03 QA khi xuất bản hoãn E4 (T-0033…T-0039) |
 | 1.6 | 30/11/2026 | Claude | CR-08 (Huy duyệt 30/11/2026): MOD-QA-02 chụp không bóng, chờ nạp (T-0040) |
+| 1.7 | 01/12/2026 | Claude | CR-09 (Huy duyệt 01/12/2026): DTO-RTM-01 lightmap, dayNightCycle, lights; PSC-CLI-02 gộp lưới (T-0048, T-0050, T-0052) |

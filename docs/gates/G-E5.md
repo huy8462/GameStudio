@@ -19,7 +19,8 @@ risks:
   - "Một bộ lightmap toàn cục: khi nhiều zone cùng hiện chỉ zone nạp sau cùng có lightmap đúng (game thử một zone)."
   - "Ảnh QA chưa hoàn toàn tất định: lá cây (alpha clip) đôi khi lệch vài trăm điểm ảnh giữa các lần chạy (1/5 lần vượt ngưỡng 0,5 %), cùng số cây và LOD; nghi do thứ tự raster SwiftShader. Theo dõi ở E6; nếu lặp lại thì tách ngưỡng riêng cho vùng tán lá."
   - "Bảng màu 1 hàng không lũy thừa 2 làm màu sai và ảnh không tất định trên WebGL; đã đổi sang rộng 2ⁿ × cao 4 cho asset generator và sinh vật."
-proposal: "Chờ số đo A56 (c7, c8) và xác nhận của Huy (c9, m1)."
+proposal: "Chờ số đo A56 (c7, c8); c9, m1 Huy đã xác nhận."
+huyConfirm: { by: Huy, at: 2026-12-01T15:07, note: "Duyệt: xác nhận" (bước nhảy chất lượng, CR-09); c7, c8 chờ số đo A56 }
 status: cho_duyet
 ---
 

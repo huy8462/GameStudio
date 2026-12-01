@@ -4,7 +4,7 @@
 |---|---|
 | Mã | CR-09 |
 | Yêu cầu | Huy: làm trọn từng giai đoạn, duyệt một lần cuối giai đoạn |
-| Trạng thái | **Chờ duyệt** (cùng G-E5) |
+| Trạng thái | **Đã duyệt và đã áp** (Huy duyệt 01/12/2026) |
 | Người soạn | Claude, 01/12/2026 |
 | ADR kèm | Không |
 
@@ -42,3 +42,7 @@ E5 làm điều kiện của G-E4 (gộp lưới), nướng ánh sáng, chuyển
 
 - Bước mới `lighting.bake` cần Blender; build game có mốc `baked` chạy thêm vài phút lần đầu (cache sau đó).
 - Packager v10.
+
+## 4. Đã áp
+
+Huy duyệt 01/12/2026 ("Duyệt: xác nhận"). Tài liệu đã sửa, mỗi tài liệu có dòng lịch sử "CR-09 (Huy duyệt 01/12/2026)": DDD-02 1.5, DDD-03 1.4, DDD-04 1.7. Truy vết SRS, TSD, DDD, UIUX sạch.

@@ -3,8 +3,8 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | DDD-03 |
-| Phiên bản | 1.3 |
-| Ngày | 30/11/2026 |
+| Phiên bản | 1.4 |
+| Ngày | 01/12/2026 |
 | Tài liệu cha | DDD-00 `DDD-00-TONG-QUAN.md` |
 | TSD nguồn | TSD-03 v1.2 (IF-AST-01…06, SCH-AST-01…06, ALG-AST-01…15, TST-AST-01…10) |
 | SRS nguồn | SRS-03 v1.1 (FR-AST-01…40, NFR-AST-01…04) |
@@ -234,6 +234,8 @@ chỉ áp cho mô hình CC0 (OIT-AST-01); vật liệu scan giữ nguyên
 ```
 
 ### PSC-AST-05 Generator theo họ (ALG-AST-05)
+
+> Hiện có (CR-09, T-0048): glb generator một primitive, vật liệu `palette` (ảnh rộng lũy thừa 2 ≥ 4 × cao 4, NEAREST; UV0 trỏ giữa ô màu); bỏ UV lát và kim loại riêng theo khe. Sinh vật cùng quy ước (`creature_gen.py`, `AnimalSystem.ApplyLook`).
 ```
 runRecipe(recipe):
   g = getGenerator(recipe.family); assertSemver(g.version, recipe.generatorVersion)
@@ -437,3 +439,4 @@ LIMIT 48 OFFSET $page*48;
 | 1.1 | 26/11/2026 | Claude | CR-02 (ADR-036), POC-U1, ADR-037: MOD-AST-10 và PSC-AST-06 turntable bằng Unity player `?turntable=`; MOD-AST-11, PSC-AST-09 texture thủ tục bằng numpy; MOD-AST-12, PSC-AST-10 HDRI cubemap + SH bằng Python; MOD-AST-13, PSC-AST-11, DTO-AST-01, 05, CFG-AST-05 âm thanh chỉ AAC/M4A |
 | 1.2 | 29/11/2026 | Claude | CR-06 (Huy duyệt 29/11/2026): MOD-AST-11, 12 (phần Python và bước materials đã có; gói TS hoãn E4), PSC-AST-09 (nút liền mép, `_settings.json`), PSC-AST-10 (`env-rgbm.bin`, SH kẹp ≤ 2, SphericalHarmonicsL2, RGBA32), MOD-AST-13, PSC-AST-11 (bước audio, AudioSystem; đổi âm nền theo zone/mốc giờ hoãn), schema vật liệu/hdri-sh/audio-index hoãn E4 (T-0025, T-0030, T-0031) |
 | 1.3 | 30/11/2026 | Claude | CR-08 (Huy duyệt 30/11/2026): MOD-AST-01, 03, 04, 05, 07, 08, 09, 10, 17, DTO-AST-01, CFG-AST-02 theo mã E4 và phần hoãn (T-0041…T-0046) |
+| 1.4 | 01/12/2026 | Claude | CR-09 (Huy duyệt 01/12/2026): PSC-AST-05 vật liệu bảng màu một primitive (T-0048) |

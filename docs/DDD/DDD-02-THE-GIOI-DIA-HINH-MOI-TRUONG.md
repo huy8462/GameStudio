@@ -3,8 +3,8 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | DDD-02 |
-| Phiên bản | 1.4 |
-| Ngày | 30/11/2026 |
+| Phiên bản | 1.5 |
+| Ngày | 01/12/2026 |
 | Tài liệu cha | DDD-00 `DDD-00-TONG-QUAN.md` |
 | TSD nguồn | TSD-02 v1.2 (SCH-WLD-01…05, ALG-WLD-01…16, TST-WLD-01…08) |
 | SRS nguồn | SRS-02 v1.0 (FR-WLD-01…40, NFR-WLD-01…05) |
@@ -34,11 +34,11 @@ Thiết kế chi tiết các bước build dựng không gian chơi và phần r
 | MOD-WLD-09 | `steps/water/{step.json, index.ts, triangulate.ts, sdf.ts}` | Mesh nước, SDF bờ + độ sâu, `water-mask.png`. Hiện có (CR-07, T-0033): lưới ô 4 m ở `level` (không earcut, không `sdf.ts`), chỉ lưu `depth.r8` trên lưới collider LOD1 (bọt bờ tính từ độ sâu trong shader), `water.json` |
 | MOD-WLD-10 | `steps/vegetation/{step.json, index.ts, poisson.ts, species.ts, tree-recipes.ts}`, `engine/build/blender/sapling/tree_gen.py`, `engine/build/blender/impostor/octa_bake.py` | Rải cây/bụi, sinh cây Sapling theo recipe, nướng impostor. Hiện có (CR-07, T-0034, T-0035): sinh cây tách thành bước `trees` (toàn game, cache theo công thức), `vegetation` dep `trees`; `tree_gen.py` tự dựng ống thân/cành từ điểm Sapling (LOD0 ≤ 8k), màu lá nhân sẵn vào `leaf.png`, impostor nướng trong `tree_gen.py` bằng Cycles CPU (EEVEE lỗi khi headless); chưa làm ở E3, làm ở E4: UV/texture vỏ, `variants`, turntable, provenance generator đầy đủ |
 | MOD-WLD-11 | `steps/placement/{step.json, index.ts, rules.ts, occupancy.ts, align.ts}` | Bố trí theo luật, lưới chiếm chỗ dùng chung. Hiện có (CR-08, T-0045): bước `engine/build/steps/placement` (lưới chiếm chỗ `occupancy.ts`, kiểm provenance), player `World/Placement/PlacementSystem.cs`; alignToNormal, avoidRoadM chưa làm |
-| MOD-WLD-12 | `steps/lighting-bake/{step.json}`, `engine/build/blender/bake/{bake_zone.py, rgbm.py, atlas.py}` | Bake lightmap + AO, mã RGBM, KTX2 |
-| MOD-WLD-13 | `engine/unity/Assets/GameStudio/World/Terrain/{TerrainSystem.cs, ChunkPool.cs, TerrainMaterial.cs, TerrainCollider.cs}`, `Shaders/TerrainSplat.shadergraph` | Quản lý chunk/LOD, vật liệu splat URP, triplanar (tier ≥ Cao), `MeshCollider` LOD1. Hiện có (CR-06, T-0028, T-0029): `World/Terrain/{HeightGrid.cs (HeightGrid, TerrainHeights = heightAt/normalAt), TerrainColliderBuilder.cs, TerrainMaterialBinder.cs}` và `Render/Shaders/TerrainSplat.shader` (HLSL viết tay thay `.shadergraph`, để kiểm soát biến thể làm ấm); chưa làm ở E2, làm ở E3 (thế giới) và E5 (hình ảnh): `ChunkPool`, triplanar tier ≥ Cao, normal map theo lớp, lớp 5–8. CR-08 (T-0047): lưới địa hình không đổ bóng (chỉ nhận); gộp khối địa hình lõi: phiếu đầu E5 |
+| MOD-WLD-12 | `steps/lighting-bake/{step.json}`, `engine/build/blender/bake/{bake_zone.py, rgbm.py, atlas.py}` | Bake lightmap + AO, mã RGBM, KTX2. Hiện có (CR-09, T-0050): bước `engine/build/steps/lighting-bake` (`index.ts`) + `engine/build/blender/bake/bake_zone.py` (RGBM trong script, không `rgbm.py`, `atlas.py`); chỉ địa hình, UV lightmap = vị trí thế giới trên chữ nhật zone; AO riêng, OIDN, lightmap đồ tĩnh hoãn |
+| MOD-WLD-13 | `engine/unity/Assets/GameStudio/World/Terrain/{TerrainSystem.cs, ChunkPool.cs, TerrainMaterial.cs, TerrainCollider.cs}`, `Shaders/TerrainSplat.shadergraph` | Quản lý chunk/LOD, vật liệu splat URP, triplanar (tier ≥ Cao), `MeshCollider` LOD1. Hiện có (CR-06, T-0028, T-0029): `World/Terrain/{HeightGrid.cs (HeightGrid, TerrainHeights = heightAt/normalAt), TerrainColliderBuilder.cs, TerrainMaterialBinder.cs}` và `Render/Shaders/TerrainSplat.shader` (HLSL viết tay thay `.shadergraph`, để kiểm soát biến thể làm ấm); chưa làm ở E2, làm ở E3 (thế giới) và E5 (hình ảnh): `ChunkPool`, triplanar tier ≥ Cao, normal map theo lớp, lớp 5–8. CR-08 (T-0047): lưới địa hình không đổ bóng (chỉ nhận); gộp khối địa hình lõi: phiếu đầu E5. CR-09 (T-0048, T-0051): lõi LOD1 gộp 2 × 2 khối (`zones/<id>/terrain/core-lod1/q*.glb`); `TerrainSplat.shader` nhận lightmap toàn cục, cỏ lấy lightmap tại gốc |
 | MOD-WLD-14 | `engine/unity/Assets/GameStudio/World/Water/{WaterSystem.cs, WaterMaterial.cs, Reflection.cs}`, `Shaders/Water.shadergraph` | Shader nước URP theo tier, phản chiếu (planar/reflection probe) tier Cao. Hiện có (CR-07, T-0033): `World/Water/WaterZone.cs` + `Render/Shaders/Water.shader` HLSL (màu theo độ sâu, sóng, Vừa+: phản chiếu trời, bọt bờ), người chơi dừng ở nước sâu > 1,2 m; chưa làm ở E3, làm ở E5: phản chiếu cảnh, khúc xạ tier Cao, bơi (`abilities.swim`), hướng chảy theo `flow` từng vùng |
 | MOD-WLD-15 | `engine/unity/Assets/GameStudio/World/Vegetation/{VegetationSystem.cs, InstancedSpecies.cs, ImpostorMaterial.cs, GrassField.cs}`, `Shaders/{Impostor, Grass, Wind}.shadergraph` | Instancing (`Graphics.RenderMeshInstanced`) theo (loài, LOD, chunk), impostor cross-fade, cỏ GPU, gió. Hiện có (CR-07, T-0035, T-0036): `World/Vegetation/{VegetationData, TreeAssets, VegetationSystem, GrassSystem}.cs`, shader HLSL `Impostor`, `TreeWind` (pass màu, bóng, depth cùng gió), `Grass`; cull theo khối chunk 64 m; impostorDistance chặn trên theo tier (Thấp 16, Vừa 20, Cao 30, Tối đa 40 m; A56: 548k tam giác, 104 draw call với 10.107 cây); cỏ sinh trên CPU theo ô 4 m (WebGL2 không có compute); va chạm thân cây bằng hồ 48 capsule cho cây LOD0 gần |
-| MOD-WLD-16 | `engine/unity/Assets/GameStudio/Fx/{FxSystem.cs, Sky.cs, Fog.cs, Weather.cs, TimeOfDay.cs, DynamicLights.cs, PostFx.cs}` | Hệ thống `fx` (order 70): trời, sương, mưa, mây, chuyển mốc thời điểm, đèn động, hậu kỳ. Hiện có (CR-07, T-0037): `Render/Atmosphere.cs` đọc `manifest.runtime`: mốc ban đầu (mốc đầu có mặt trời > 10°), Skybox/Procedural, sương theo khoảng cách, URP Volume (tone mapping mọi tier, `agx` chạy bằng Neutral; bloom tier ≥ Vừa), gió một cường độ `weather.wind` + hướng; chưa làm ở E3, làm ở E5: đổi mốc lúc chạy, mây, mưa, sương theo độ cao, sương sớm, chỉnh màu theo style bible, gió giật/vùng gió, đèn động |
+| MOD-WLD-16 | `engine/unity/Assets/GameStudio/Fx/{FxSystem.cs, Sky.cs, Fog.cs, Weather.cs, TimeOfDay.cs, DynamicLights.cs, PostFx.cs}` | Hệ thống `fx` (order 70): trời, sương, mưa, mây, chuyển mốc thời điểm, đèn động, hậu kỳ. Hiện có (CR-07, T-0037): `Render/Atmosphere.cs` đọc `manifest.runtime`: mốc ban đầu (mốc đầu có mặt trời > 10°), Skybox/Procedural, sương theo khoảng cách, URP Volume (tone mapping mọi tier, `agx` chạy bằng Neutral; bloom tier ≥ Vừa), gió một cường độ `weather.wind` + hướng; chưa làm ở E3, làm ở E5: đổi mốc lúc chạy, mây, mưa, sương theo độ cao, sương sớm, chỉnh màu theo style bible, gió giật/vùng gió, đèn động. CR-09 (T-0051, T-0052): `Render/TimeOfDaySystem.cs` (lightmap _GsLmA/B/Blend/Rect/On, trộn 3 s, đêm tắt dần lightmap, giảm SH và phản chiếu, chu kỳ ngày đêm, `?tod=`, `?lm=0`, `?todbtn=1`, số đo `todSwitch`), `Render/LightsSystem.cs` (`world.lights[]`, `TierBudget.DynamicLights` 0/2/4/8); lightmap theo từng zone khi nhiều zone cùng hiện, đổi HDRI theo mốc hoãn |
 | MOD-WLD-17 | `web/app/src/features/world/{world-form-panel.tsx, region-editor-panel.tsx, polygon-tools.ts}` | SCR-WLD-01 (form sinh từ `world-fields.json`), SCR-WLD-02 (vẽ đa giác) |
 | MOD-WLD-18 | `engine/schema/editor/world-fields.json`, `engine/schema/surface-types.json`, `engine/build/steps/world-heightfield/road-widths.json`, `engine/build/data-sources.json` | Dữ liệu cấu hình tĩnh (DTO-WLD-05…08) |
 
@@ -112,8 +112,7 @@ def main(ctx_path: str) -> int:           # đọc ctx.json, ghi outDir/*, repor
 | EP-WLD-06 | `water` | `terrain.mesh` | `/world.json/water` | node, true | node. CR-07 (T-0033): dep thực tế `terrain.erode` (heightfield), dùng lại lưới chunk của terrain.mesh qua mã |
 | EP-WLD-07 | `vegetation` | `terrain.splat`, `assets` | `/world.json/vegetation` (trừ `*/grass`: thuộc runtime) | node (+ blender cây), true | node, blender, sapling. CR-07 (T-0034…36): dep thêm `trees`; v2 chuyển `grass` vào `vegetation.json` cho player, impostorDistance mặc định 30 |
 | EP-WLD-08 | `placement` | `terrain.mesh`, `water`, `vegetation`, `assets` | `/world.json/placementRules`, `/world.json/placedObjects`, `/world.json/regions` | node, true | node. CR-08 (T-0045): deps thực tế `terrain.erode, water`; schema thêm `placementRule.scale`, `placedObject.snap` |
-| EP-WLD-09 | `lighting.bake` | `placement` | `/world.json/timeOfDay/*` (chỉ phần tử `baked=true`) | blender, true | blender, oidn, ktx |
-
+| EP-WLD-09 | `lighting.bake` | `placement` | `/world.json/timeOfDay/*` (chỉ phần tử `baked=true`) | blender, true | blender, oidn, ktx. CR-09 (T-0050): deps thực tế `terrain.erode, trees, vegetation, placement`; dataPointers `/world.json/timeOfDay`, zone; tệp `assets/lighting/_settings.json` ghi đè tham số; công cụ blender, ktx (chưa OIDN) |
 Thời gian chờ tối đa mỗi bước (DDD đề xuất): `world.fetch` 10 phút; `lighting.bake` 4 giờ (ERR-WLD-06); còn lại 30 phút.
 
 ---
@@ -338,6 +337,8 @@ report.json: {rule, target, placed, rejected: {slope, occupied, outside}}
 ```
 
 ### PSC-WLD-13 Bake ánh sáng (ALG-WLD-13)
+
+> Hiện có (CR-09, T-0050): lưới địa hình dựng thẳng từ heightfield; cây LOD1 và đồ bố trí làm vật che; bake DIFFUSE trực tiếp + gián tiếp, trời màu theo độ cao mặt trời (nút Background, ×2,2 khớp SH player); RGBM M = 8 → KTX2 UASTC tuyến tính; cache theo mốc `build/lighting-cache` (khoá: hình học zone + vật che + tham số + mặt trời của mốc). Hoãn: OIDN, AO riêng, HDRI mốc làm nền nướng, lightmap đồ tĩnh (UV2 xatlas).
 ```
 bake_zone.py --ctx: (chạy trong blender -b --factory-startup --disable-autoexec --python-exit-code 1)
   import zone static glTF (đã gộp, có UV2 'uv2'); bỏ nhân vật/động
@@ -353,6 +354,8 @@ runtime decode: c = rgbm.rgb · rgbm.a · 8
 ```
 
 ### PSC-WLD-14 Chuyển mốc (ALG-WLD-14)
+
+> Hiện có (CR-09, T-0051): trộn SmoothStep 3 s lightmap A→B, hướng/màu/cường độ nắng, màu sương; mốc không baked (đêm) tắt dần `_GsLmOn`; số đo `todSwitch.maxFrameMs` (AC-02-05).
 ```
 setHour(h): (a, b) = hai mốc kề h trong timeOfDay đã sắp theo hour (vòng 24 h); u = (h - a.hour)/(b.hour - a.hour)
   nếu dayNightCycle.enabled: gọi mỗi khung với h += dt·24/(minutesPerDay·60)
@@ -404,8 +407,8 @@ mỗi 0,25 s: cands = lights trong frustum, sắp theo khoảng cách² tới ca
 | CFG-WLD-02 | Khoảng LOD địa hình theo tier | Thấp 60/150/350; Vừa 80/200/450; Cao 120/300/700 m (TSD đề xuất cho Vừa; Thấp/Cao DDD đề xuất) | `engine/unity/Assets/GameStudio/World/Terrain/lod-table.json` |
 | CFG-WLD-03 | Bán kính cỏ | Thấp 20, Vừa 35, Cao 60 m (TSD đề xuất); Tối đa 80 m (DDD đề xuất) | `fx`/`vegetation` tier table |
 | CFG-WLD-04 | Xói mòn | quán tính 0,05; sức mang 4; lắng 0,3; bốc hơi 0,01; bán kính 3; talus 35° | `steps/terrain-erode/params.json` |
-| CFG-WLD-05 | Bake | 128 mẫu, OIDN, atlas Vừa 2048 (OIT-WLD-02), timeout 4 giờ | `steps/lighting-bake/step.json params` |
-| CFG-WLD-06 | Chuyển mốc | 3 s trộn; giải phóng mốc cũ sau 1 s; chờ lightmap tối đa 10 s | `Fx/TimeOfDay.cs` |
+| CFG-WLD-05 | Bake | 128 mẫu, OIDN, atlas Vừa 2048 (OIT-WLD-02), timeout 4 giờ | `steps/lighting-bake/step.json params`. CR-09 (T-0050): mặc định 64 mẫu, atlas 1024 (lõi zone), lưới 2 m, thời hạn 4 giờ |
+| CFG-WLD-06 | Chuyển mốc | 3 s trộn; giải phóng mốc cũ sau 1 s; chờ lightmap tối đa 10 s | `Fx/TimeOfDay.cs`. CR-09 (T-0051): `Render/TimeOfDaySystem.cs`, trộn 3 s; lightmap mọi mốc nạp sẵn ở lõi zone (không giải phóng, không chờ) |
 | CFG-WLD-07 | Impostor | 8×8 khung, 256 px, cross-fade 0,5 s, trễ 5 m | `steps/vegetation/params.json` |
 
 ---
@@ -473,3 +476,4 @@ mỗi 0,25 s: cands = lights trong frustum, sắp theo khoảng cách² tới ca
 | 1.2 | 29/11/2026 | Claude | CR-06 (Huy duyệt 29/11/2026): MOD-WLD-13 tệp hiện có (HeightGrid/TerrainHeights, TerrainColliderBuilder, TerrainMaterialBinder, shader HLSL TerrainSplat), phần chưa làm ghi pha E3/E5; EP-WLD-05 `terrain.splat` v3 và DTO-WLD-03 `layers.json` thêm `material` (T-0025, T-0028, T-0029) |
 | 1.3 | 30/11/2026 | Claude | CR-07 (Huy duyệt 30/11/2026): MOD-WLD-09, 10, 14, 15, 16 tệp hiện có và phần hoãn (E4/E5); EP-WLD-06, 07 dep thực tế; PSC-WLD-10 mật độ đo theo ứng viên, cỏ sinh trên CPU; PSC-WLD-11 khoá cache, impostor 8 hướng ngang, LOD theo tier, cull theo khối (T-0033…T-0037) |
 | 1.4 | 30/11/2026 | Claude | CR-08 (Huy duyệt 30/11/2026): MOD-WLD-11, 13, EP-WLD-08 (bố trí, địa hình không đổ bóng; T-0045, T-0047) |
+| 1.5 | 01/12/2026 | Claude | CR-09 (Huy duyệt 01/12/2026): MOD-WLD-12, 13, 16, EP-WLD-09, PSC-WLD-13, 14, CFG-WLD-05, 06 theo mã E5 (lightmap, mốc thời điểm, đèn động, gộp lõi địa hình; T-0048, T-0050…T-0052) |
