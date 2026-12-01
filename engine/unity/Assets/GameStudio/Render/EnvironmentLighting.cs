@@ -129,7 +129,8 @@ namespace GameStudio
             {
                 var shJson = await Get(AudioManifest.Resolve(manifestUrl, m.EnvShPath));
                 var doc = MiniJson.Obj(MiniJson.Parse(shJson.text));
-                RenderSettings.ambientMode = AmbientMode.Skybox;
+                // T-0060: Custom (không Skybox): Unity không tự tính lại SH từ bầu trời thủ tục giữa chừng (ảnh QA lệch màu giữa các lần).
+                RenderSettings.ambientMode = AmbientMode.Custom;
                 RenderSettings.ambientProbe = ToUnity(ParseSh(shJson.text));
                 var env = MiniJson.Obj(doc != null && doc.TryGetValue("env", out var ev) ? ev : null);
                 if (env != null && !string.IsNullOrEmpty(m.EnvRawPath))

@@ -40,6 +40,7 @@ namespace GameStudio
         static TimeOfDaySystem instance;
         UnityEngine.Rendering.SphericalHarmonicsL2 baseProbe;
         bool haveProbe;
+        UnityEngine.Rendering.SphericalHarmonicsL2 lastApplied;
 
         /// <summary>Giờ hiện tại (mốc đang hiện hoặc giờ chu kỳ ngày đêm) cho đèn động (T-0052).</summary>
         public static float Hour => instance == null ? 12f : instance.cycle ? instance.cycleHour : instance.Current?.Hour ?? 12f;
@@ -161,7 +162,7 @@ namespace GameStudio
             RenderSettings.fogColor = Color.Lerp(new Color(0.72f, 0.8f, 0.9f), Atmosphere.SunColor(elev), 0.15f) * (elev <= 0f ? 0.25f : 1f);
             // Đêm: giảm ánh sáng môi trường SH (ambientIntensity không tác động SH tuỳ biến của player).
             float day = Mathf.Clamp01((elev + 6f) / 16f);
-            if (haveProbe) RenderSettings.ambientProbe = baseProbe * Mathf.Lerp(0.12f, 1f, day);
+            if (haveProbe) RenderSettings.ambientProbe = lastApplied = baseProbe * Mathf.Lerp(0.12f, 1f, day);
             RenderSettings.reflectionIntensity = Mathf.Lerp(0.1f, 1f, day); // phản chiếu cubemap HDRI ban ngày, đêm gần như tắt
         }
 

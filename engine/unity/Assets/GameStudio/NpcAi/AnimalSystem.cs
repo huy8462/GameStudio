@@ -217,7 +217,14 @@ namespace GameStudio
 
         public override void Tick(float dt, float t)
         {
+            // ?view= (ảnh QA, T-0038): đứng yên ở vị trí xuất hiện để ảnh lặp lại được.
             if (agents.Count == 0 || dt <= 0f) return;
+            if (ctx.CameraOverride)
+            {
+                // Dáng đứng yên ở khung 0 của clip hiện tại.
+                foreach (var a in agents) if (a.A != null && a.Clip != null && a.A[a.Clip] != null) { a.A[a.Clip].time = 0f; a.A[a.Clip].speed = 0f; }
+                return;
+            }
             var player = ctx.Player != null ? ctx.Player.position : new Vector3(1e6f, 0, 0);
             var cam = ctx.Camera != null ? ctx.Camera.transform.position : player;
             bool cull = t >= nextCull;
