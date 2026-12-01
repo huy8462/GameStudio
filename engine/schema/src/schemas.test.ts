@@ -17,7 +17,7 @@ const errPaths = (k: SchemaKind, data: unknown): string[] =>
   validate(k, data).map((e) => `${e.instancePath} ${e.keyword}`);
 
 describe('mẫu games/_template/data (TC-GEN-01)', () => {
-  it.each(SCHEMA_KINDS.filter((k) => k !== 'animal' && k !== 'interaction').map((k) => [k]))('%s.json hợp lệ', (k) => {
+  it.each(SCHEMA_KINDS.filter((k) => !['animal', 'interaction', 'dialogue'].includes(k)).map((k) => [k]))('%s.json hợp lệ', (k) => {
     expect(validate(k, load(k))).toEqual([]);
   });
 

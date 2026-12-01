@@ -33,6 +33,7 @@
   <textarea id="gs-result" readonly></textarea>
   <div id="gs-perf"><button id="gs-copy">Sao chép JSON</button><button id="gs-toggle">Xem</button></div>
   <button id="gs-tod" style="position:fixed;left:8px;bottom:8px;z-index:10;padding:10px 14px;font-size:15px;display:none">Đổi giờ</button>
+  <script src="gs-hud.js"></script>
   <script>
     (function () {
       var q = new URLSearchParams(location.search);
@@ -121,8 +122,10 @@
             unity = instance;
             window.__gsUnity = instance; // T-0044: trang chụp turntable gửi TurntableYaw
             var seed = Number(q.get('seed'));
+            var manifestUrl = new URL(q.get('manifest') || 'data/manifest.json', location.href).href;
+            if (window.__gsHud) window.__gsHud.attach(instance, manifestUrl); // T-0055: HUD, menu, cài đặt, credit
             instance.SendMessage('GameStudio', 'Boot', JSON.stringify({
-              manifestUrl: new URL(q.get('manifest') || 'data/manifest.json', location.href).href,
+              manifestUrl: manifestUrl,
               mode: q.get('mode') || (q.get('test') === '1' ? 'test' : 'play'),
               seed: Number.isFinite(seed) ? Math.trunc(seed) : 0,
               tier: q.get('tier') || 'auto',

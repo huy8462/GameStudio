@@ -23,6 +23,10 @@ namespace GameStudio
         public override int Order => GameStudio.Order.Input;
 
         InputState state;
+        /// <summary>T-0055: độ nhạy nhìn (cài đặt SCR-RTM-04), 0,5…2.</summary>
+        public static float LookScale = 1f;
+        /// <summary>T-0056: khung thoại đang mở → bỏ input di chuyển/nhìn/tương tác.</summary>
+        public static bool Blocked;
         readonly TouchJoystick joystick = new TouchJoystick();
         readonly TouchLook touchLook = new TouchLook();
 
@@ -43,6 +47,8 @@ namespace GameStudio
                 state.Look += touchLook.Read(ts, half);
             }
             if (state.Move.sqrMagnitude > 1f) state.Move.Normalize();
+            state.Look *= LookScale;
+            if (Blocked) state.Clear();
         }
     }
 }

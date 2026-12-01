@@ -13,6 +13,7 @@ namespace GameStudio
         [DllImport("__Internal")] static extern void GsState(string state, string message);
         [DllImport("__Internal")] static extern void GsPerfReport(string json);
         [DllImport("__Internal")] static extern string GsDeviceInfo();
+        [DllImport("__Internal")] static extern void GsUi(string json);
 #else
         static double GsNowMs() => Time.realtimeSinceStartupAsDouble * 1000.0;
         static string GsQuery() => "";
@@ -20,6 +21,7 @@ namespace GameStudio
         static void GsState(string state, string message) => Debug.Log($"GS_STATE {state} {message}");
         static void GsPerfReport(string json) => Debug.Log("GS_PERF " + json);
         static string GsDeviceInfo() => "{}";
+        static void GsUi(string json) { LastUi = json; }
 #endif
 
         /// <summary>Mili giây kể từ lúc trang bắt đầu điều hướng.</summary>
@@ -29,6 +31,9 @@ namespace GameStudio
         public static void State(EngineState state, string message = "") => GsState(state.ToString(), message ?? "");
         public static void PerfReport(string json) => GsPerfReport(json);
         public static string DeviceJson() => GsDeviceInfo() ?? "{}";
+        /// <summary>T-0055: gửi trạng thái giao diện (JSON) cho trang; ngoài Web giữ bản cuối để test.</summary>
+        public static void Ui(string json) => GsUi(json);
+        public static string LastUi;
 
         public static bool QueryHas(string flag)
         {

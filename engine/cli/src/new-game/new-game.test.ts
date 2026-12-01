@@ -174,6 +174,7 @@ describe('engine new-game', { timeout: 240_000 }, () => {
     expect(b.report.checks.map((c) => c.id)).toEqual([
       'animals@z1',
       'audio@-',
+      'dialogue.check@-',
       'materials@-',
       'trees@-',
       'world.fetch@-',

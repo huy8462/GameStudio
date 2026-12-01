@@ -83,6 +83,7 @@ describe(
       expect(r1.report.checks.map((c) => `${c.id}:${c.message ?? ''}`)).toEqual([
         'animals@z1:ran',
         'audio@-:ran',
+        'dialogue.check@-:ran',
         'materials@-:ran',
         'trees@-:ran',
         'world.fetch@-:ran',
@@ -198,6 +199,7 @@ describe(
       expect(r.report.checks.map((c) => c.message)).toEqual([
         'cached',
         'cached',
+        'cached', // T-0056 dialogue.check
         'cached',
         'cached',
         'cached',
@@ -245,6 +247,7 @@ describe(
       expect((await build(a)).report.checks.map((c) => c.message)).toEqual([
         'cached',
         'cached',
+        'cached', // T-0056 dialogue.check
         'cached',
         'cached',
         'cached',

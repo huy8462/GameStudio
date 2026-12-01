@@ -1,0 +1,17 @@
+{
+  "id": "dialogue.check",
+  "version": "1",
+  "description": "T-0056 (EP-DLG-05, MOD-DLG-09, PSC-DLG-01; FR-DLG-05, 06): kiểm data/dialogue/*.json (dialogue/1): nút không tới được, nhánh cụt, nút đích thiếu, điều kiện lỗi hoặc luôn sai theo game.json.state, tham chiếu biến lạ; NPC ai/hybrid cần ≥ 3 câu dự phòng. Lỗi → Fail ERR-DLG-08.",
+  "deps": [],
+  "inputs": {
+    "dataPointers": ["/game.json/state", "/game.json/features/dialogueMode"],
+    "files": ["data/dialogue/*.json"],
+    "params": {}
+  },
+  "runner": "node",
+  "entry": "dist/index.js",
+  "perZone": false,
+  "outputs": ["dialogue/dialogues.json"],
+  "tools": ["node"],
+  "timeoutS": 120
+}

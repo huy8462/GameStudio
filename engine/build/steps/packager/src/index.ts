@@ -1,12 +1,13 @@
 // Bước packager (T-0026, T-0031; MOD-CLI-04, PSC-CLI-02, DTO-RTM-01, FR-CLI-04). Bước node: export run(ctx) (IF-CLI-02).
 // Gom đầu ra audio (T-0031), materials, terrain.erode và các bước theo zone (terrain.mesh, terrain.splat, navmesh) rồi gọi packGame.
 // Bước toàn game sau bước theo zone: upstream có khoá '<bước>' (một zone) hoặc '<bước>@<zone>' (nhiều zone).
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { packGame, type PackZoneInput, type TierKey } from '@gamestudio/packager';
 import { jsonHash } from '@gamestudio/schema';
 
-import { readEntities } from './entities.js';
+import { credits, readEntities, usedRefs } from './entities.js';
 
 /** Phần StepCtx (DTO-CLI-01) bước này dùng. */
 export interface PackagerCtx {
@@ -48,7 +49,7 @@ export async function run(ctx: PackagerCtx): Promise<{
   summary: string;
 }> {
   const d = ctx.inputs.data;
-  const game = d['/game.json'] as { id?: string; state?: Record<string, unknown> } | undefined;
+  const game = d['/game.json'] as { id?: string; language?: string; state?: Record<string, unknown> } | undefined;
   const zonesDef = (d['/world.json/zones'] ?? []) as { id: string; polygon: [number, number][] }[];
   if (!game || zonesDef.length === 0) throw new StepDataError('packager: thiếu game.json hoặc world.json/zones');
   const ids = zonesDef.map((z) => z.id);
@@ -102,6 +103,11 @@ export async function run(ctx: PackagerCtx): Promise<{
       lights: d['/world.json/lights'] ?? [],
       // T-0054: biến game khởi tạo và điểm tương tác (FR-RTM-19, 20).
       state: game.state ?? {},
+      // T-0055: ngôn ngữ giao diện (FR-RTM-22) và credit asset (SCR-RTM-05).
+      language: game.language ?? 'vi',
+      credits: credits(ctx.gameDir, usedRefs(place.values(), anim.values())),
+      // T-0056: cây thoại tĩnh đã kiểm (bước dialogue.check) và vật phẩm chúng nhắc tới.
+      ...dialogues(ctx.upstream['dialogue.check']?.outDir),
       interactions: readEntities({ gameDir: ctx.gameDir, files: ctx.inputs.files }, 'interactions', 'interaction'),
     },
     ...(erode ? { heightDir: join(erode.outDir, 'hf') } : {}),
@@ -118,4 +124,12 @@ export async function run(ctx: PackagerCtx): Promise<{
     artifacts: ['manifest.json'],
     summary: `packager: ${m.zones.length} zone × ${m.tiers.length} tier, zone xuất phát ${m.startZone}`,
   };
+}
+
+/** runtime.dialogues, runtime.dialogueItems từ dialogue/dialogues.json của bước dialogue.check (rỗng khi game không có thoại). */
+function dialogues(dir: string | undefined): { dialogues: unknown[]; dialogueItems: string[] } {
+  const f = dir ? join(dir, 'dialogue/dialogues.json') : '';
+  if (!f || !existsSync(f)) return { dialogues: [], dialogueItems: [] };
+  const doc = JSON.parse(readFileSync(f, 'utf8')) as { dialogues?: unknown[]; items?: string[] };
+  return { dialogues: doc.dialogues ?? [], dialogueItems: doc.items ?? [] };
 }

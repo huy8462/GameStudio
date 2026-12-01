@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 import { afterAll, describe, expect, it } from 'vitest';
 
-import { readEntities } from './entities.js';
+import { credits, readEntities, usedRefs } from './entities.js';
 
 const dir = mkdtempSync(join(tmpdir(), 'gs-ent-'));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -48,5 +48,34 @@ describe('readEntities (interaction/1)', () => {
       action: { kind: 'fire_event', event: 'e' },
     });
     expect(() => readEntities({ gameDir: dir, files: [b, dup] }, 'interactions', 'interaction')).toThrow(/trùng id/);
+  });
+});
+
+describe('credits (T-0055)', () => {
+  it('ref từ placement.json và animals.json; CC0 có tác giả, generator có họ; thiếu provenance thì bỏ', () => {
+    put('z/place/placement/placement.json', { assets: { 'chum-a@1': {}, 'nha-b@2': {} } });
+    put('z/anim/animals/animals.json', { animals: [{ model: 'assets/cho-vang@3/lod0.glb' }] });
+    put('assets/provenance/chum-a@1.json', {
+      type: 'cc0',
+      title: 'Chum',
+      author: 'Ai đó',
+      license: 'CC0-1.0',
+      url: 'https://x.test/chum',
+    });
+    put('assets/provenance/cho-vang@3.json', { type: 'generator', family: 'sinh-vat' });
+    const refs = usedRefs([join(dir, 'z/place'), join(dir, 'khong-co')], [join(dir, 'z/anim')]);
+    expect(refs.sort()).toEqual(['cho-vang@3', 'chum-a@1', 'nha-b@2']);
+    expect(credits(dir, refs)).toEqual([
+      { asset: 'cho-vang@3', type: 'generator', family: 'sinh-vat' },
+      {
+        asset: 'chum-a@1',
+        type: 'cc0',
+        title: 'Chum',
+        author: 'Ai đó',
+        license: 'CC0-1.0',
+        url: 'https://x.test/chum',
+      },
+    ]);
+    expect(credits(undefined, refs)).toEqual([]);
   });
 });

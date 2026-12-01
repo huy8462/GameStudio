@@ -1,0 +1,25 @@
+{
+  "name": "@gamestudio/step-dialogue-check",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Buoc build dialogue.check (EP-DLG-05, MOD-DLG-08, 09, PSC-DLG-01): kiem cay thoai tinh (nut khong toi duoc, nhanh cut, nut thieu, dieu kien loi/luon sai, tham chieu la).",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "step.json"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@gamestudio/expr": "workspace:*",
+    "@gamestudio/schema": "workspace:*"
+  }
+}

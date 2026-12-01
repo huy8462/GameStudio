@@ -57,7 +57,9 @@ namespace GameStudio
                 engine.Register(new TimeOfDaySystem()); // T-0051: mốc thời điểm, lightmap, chuyển mốc
                 engine.Register(new LightsSystem()); // T-0052: đèn động theo dữ liệu
             engine.Register(new InteractionSystem()); // T-0054: biến game, điểm tương tác
+            engine.Register(new DialogueSystem()); // T-0056: hội thoại tĩnh
             engine.Register(new SaveSystem()); // T-0054: lưu tiến trình IndexedDB
+            engine.Register(new UiBridgeSystem()); // T-0055: HUD/menu HTML trên trang
                 engine.Register(new RenderSystem());
                 engine.Register(new AudioSystem(opt.manifestUrl, engine)); // T-0031: âm nền zone xuất phát (M4A, loopPoints)
                 foreach (var m in manifest.Modules) engine.EnableModule(m);

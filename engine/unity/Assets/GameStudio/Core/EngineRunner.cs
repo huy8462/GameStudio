@@ -65,6 +65,9 @@ namespace GameStudio
         public void SetTimeOfDay(string id) => TimeOfDaySystem.Request(id);
         public void NextTimeOfDay(string _) => TimeOfDaySystem.RequestNext();
 
+        /// <summary>T-0055: lệnh từ HUD HTML (interact, volume:x, sens:x).</summary>
+        public void UiCommand(string cmd) => UiBridgeSystem.Command(cmd);
+
         public void Pause() => Engine?.Pause();
         public void Resume() => Engine?.Resume();
 

@@ -284,6 +284,15 @@ importers:
         specifier: workspace:*
         version: link:../../../schema
 
+  engine/build/steps/dialogue-check:
+    dependencies:
+      '@gamestudio/expr':
+        specifier: workspace:*
+        version: link:../../../shared/expr
+      '@gamestudio/schema':
+        specifier: workspace:*
+        version: link:../../../schema
+
   engine/build/steps/lighting-bake:
     dependencies:
       '@gamestudio/asset-import':

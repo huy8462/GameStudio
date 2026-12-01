@@ -17,6 +17,10 @@ mergeInto(LibraryManager.library, {
     window.__GS_STATE__ = detail.state;
     window.dispatchEvent(new CustomEvent('gs:state', { detail: detail }));
   },
+  // T-0055 (MOD-RTM-10, FR-RTM-18): trạng thái HUD/thông báo ra trang (gs-hud.js vẽ bằng HTML).
+  GsUi: function (ptr) {
+    window.dispatchEvent(new CustomEvent('gs:ui', { detail: JSON.parse(UTF8ToString(ptr)) }));
+  },
   GsPerfReport: function (ptr) {
     var json = UTF8ToString(ptr);
     console.log('GS_PERF ' + json);
