@@ -15,6 +15,10 @@ ShaderVariantCollection:
         passType: 8
       - keywords: 
         passType: 13
+      - keywords: _ADDITIONAL_LIGHTS
+        passType: 13
+      - keywords: _ADDITIONAL_LIGHTS _MAIN_LIGHT_SHADOWS
+        passType: 13
       - keywords: _MAIN_LIGHT_SHADOWS
         passType: 13
   - first: {fileID: 4800000, guid: 35d8e2a2d1c803446bd47c8e34a6ba5b, type: 3}
@@ -23,6 +27,10 @@ ShaderVariantCollection:
       - keywords: 
         passType: 8
       - keywords: 
+        passType: 13
+      - keywords: _ADDITIONAL_LIGHTS
+        passType: 13
+      - keywords: _ADDITIONAL_LIGHTS _MAIN_LIGHT_SHADOWS
         passType: 13
       - keywords: _MAIN_LIGHT_SHADOWS
         passType: 13
@@ -60,11 +68,27 @@ ShaderVariantCollection:
         passType: 13
       - keywords: INSTANCING_ON
         passType: 13
+      - keywords: INSTANCING_ON _ADDITIONAL_LIGHTS
+        passType: 13
+      - keywords: INSTANCING_ON _ADDITIONAL_LIGHTS _ALPHATEST_ON
+        passType: 13
+      - keywords: INSTANCING_ON _ADDITIONAL_LIGHTS _ALPHATEST_ON _MAIN_LIGHT_SHADOWS
+        passType: 13
+      - keywords: INSTANCING_ON _ADDITIONAL_LIGHTS _MAIN_LIGHT_SHADOWS
+        passType: 13
       - keywords: INSTANCING_ON _ALPHATEST_ON
         passType: 13
       - keywords: INSTANCING_ON _ALPHATEST_ON _MAIN_LIGHT_SHADOWS
         passType: 13
       - keywords: INSTANCING_ON _MAIN_LIGHT_SHADOWS
+        passType: 13
+      - keywords: _ADDITIONAL_LIGHTS
+        passType: 13
+      - keywords: _ADDITIONAL_LIGHTS _ALPHATEST_ON
+        passType: 13
+      - keywords: _ADDITIONAL_LIGHTS _ALPHATEST_ON _MAIN_LIGHT_SHADOWS
+        passType: 13
+      - keywords: _ADDITIONAL_LIGHTS _MAIN_LIGHT_SHADOWS
         passType: 13
       - keywords: _ALPHATEST_ON
         passType: 13

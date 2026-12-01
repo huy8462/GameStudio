@@ -5,17 +5,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { put } from './io.js';
-import type { FileRef } from './manifest.js';
+import type { FileRef, TreeEntry } from './manifest.js';
 
-export interface TreeEntry {
-  id: string;
-  heightM: number;
-  crownRadiusM: number;
-  lod0: FileRef;
-  lod1: FileRef;
-  impostor?: FileRef;
-  impostorInfo?: { views: number; sizePx: number; spanM: number; pivotY: number };
-}
+export type { TreeEntry } from './manifest.js';
 
 interface TreesIndex {
   trees: { id: string; dir: string; heightM: number; crownRadiusM: number; impostor?: TreeEntry['impostorInfo'] }[];
@@ -77,4 +69,12 @@ export function animalFiles(dir: string | undefined): string[] {
   if (!dir || !existsSync(p)) return [];
   const doc = JSON.parse(readFileSync(p, 'utf8')) as { animals?: { model: string }[] };
   return ['animals/animals.json', ...[...new Set((doc.animals ?? []).map((a) => `animals/${a.model}`))].sort()];
+}
+
+/** T-0050: lightmap của zone (lighting.json + lm-<mốc>.ktx2) — chép vào core để chuyển mốc không chờ tải. */
+export function lightingFiles(dir: string | undefined): string[] {
+  const p = dir ? join(dir, 'lighting/lighting.json') : '';
+  if (!dir || !existsSync(p)) return [];
+  const doc = JSON.parse(readFileSync(p, 'utf8')) as { stops?: { file: string }[] };
+  return ['lighting/lighting.json', ...(doc.stops ?? []).map((s) => `lighting/${s.file}`)];
 }

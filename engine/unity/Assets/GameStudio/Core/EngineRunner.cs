@@ -61,6 +61,10 @@ namespace GameStudio
         /// <summary>Người chơi chạm "Chơi" (STM-RTM-01 SanSang → DangChay).</summary>
         public void Play() => Engine?.Start();
 
+        /// <summary>T-0051: trang đổi mốc thời điểm (id) hoặc sang mốc kế (AC-02-05).</summary>
+        public void SetTimeOfDay(string id) => TimeOfDaySystem.Request(id);
+        public void NextTimeOfDay(string _) => TimeOfDaySystem.RequestNext();
+
         public void Pause() => Engine?.Pause();
         public void Resume() => Engine?.Resume();
 

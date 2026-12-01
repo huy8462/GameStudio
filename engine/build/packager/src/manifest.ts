@@ -2,8 +2,6 @@
 // Kiểu manifest cho Unity player (engine/unity Loader/Manifest.cs đọc) và các phép tính thuần: bounds, spawn, module.
 import { createHash } from 'node:crypto';
 
-import type { TreeEntry } from './vegetation.js';
-
 export type TierKey = 'thap' | 'vua' | 'cao' | 'toi_da';
 export const TIER_ORDER: readonly TierKey[] = ['thap', 'vua', 'cao', 'toi_da'];
 
@@ -11,6 +9,17 @@ export interface FileRef {
   path: string;
   bytes: number;
   sha256: string;
+}
+
+/** Mục manifest.vegetation.trees (T-0035; đặt ở đây để vegetation.ts → manifest.ts không vòng). */
+export interface TreeEntry {
+  id: string;
+  heightM: number;
+  crownRadiusM: number;
+  lod0: FileRef;
+  lod1: FileRef;
+  impostor?: FileRef;
+  impostorInfo?: { views: number; sizePx: number; spanM: number; pivotY: number };
 }
 
 export interface ZoneEntry {

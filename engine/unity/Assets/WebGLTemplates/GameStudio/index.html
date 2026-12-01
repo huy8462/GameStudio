@@ -3,7 +3,7 @@
 <head>
   <!-- T-0022 (IF-RTM-01, SEQ-RTM-01, EP-RTM-01, ERR-RTM-01; CMP-GEN-33): trang nạp player Unity Web.
        Tham số: ?manifest=<url> (mặc định data/manifest.json), ?mode=play|preview|test, ?seed=, ?tier=, ?dpr= (trần DPR, mặc định 1,5),
-       ?turntable=<glb> (T-0044, chụp asset), ?perf=1 (tự bấm Chơi, đo 20 s, nút Sao chép JSON + Xem/Ẩn ở góc; JSON mặc định thu gọn), ?autoplay=1 (tự bấm Chơi), ?dev=1. -->
+       ?turntable=<glb> (T-0044, chụp asset), ?tod=<mốc>, ?todbtn=1 (T-0051, nút đổi giờ), ?perf=1 (tự bấm Chơi, đo 20 s, nút Sao chép JSON + Xem/Ẩn ở góc; JSON mặc định thu gọn), ?autoplay=1 (tự bấm Chơi), ?dev=1. -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>{{{ PRODUCT_NAME }}}</title>
@@ -32,6 +32,7 @@
   </div>
   <textarea id="gs-result" readonly></textarea>
   <div id="gs-perf"><button id="gs-copy">Sao chép JSON</button><button id="gs-toggle">Xem</button></div>
+  <button id="gs-tod" style="position:fixed;left:8px;bottom:8px;z-index:10;padding:10px 14px;font-size:15px;display:none">Đổi giờ</button>
   <script>
     (function () {
       var q = new URLSearchParams(location.search);
@@ -82,6 +83,10 @@
       });
 
       function start() { if (unity) unity.SendMessage('GameStudio', 'Play'); }
+      // T-0051 (AC-02-05): ?todbtn=1 hiện nút đổi sang mốc thời điểm kế tiếp (đo khung chậm nhất trong lúc chuyển).
+      var tod = $('#gs-tod');
+      if (q.get('todbtn') === '1') tod.style.display = 'block';
+      tod.onclick = function () { if (unity) unity.SendMessage('GameStudio', 'NextTimeOfDay', ''); };
       play.onclick = start; // chạm của người chơi cũng mở khoá âm thanh của trình duyệt
       function show(on) { ta.style.display = on ? 'block' : 'none'; toggle.textContent = on ? 'Ẩn' : 'Xem'; }
       toggle.onclick = function () { show(ta.style.display !== 'block'); };

@@ -34,6 +34,12 @@ function game(worldPatch: Record<string, unknown> = {}, audio = false): string {
     join(dir, 'assets/materials/_settings.json'),
     JSON.stringify({ size: 64, hdri: { equirectWidth: 128, face: 16, mips: 3, samples: 8, skyFace: 16 } }),
   );
+  // T-0050: nướng lightmap thử nhanh (atlas 64², 4 mẫu, lưới 16 m; bước lighting.bake đọc _settings.json).
+  mkdirSync(join(dir, 'assets/lighting'), { recursive: true });
+  writeFileSync(
+    join(dir, 'assets/lighting/_settings.json'),
+    JSON.stringify({ atlasPx: 64, samples: 4, gridStepM: 16 }),
+  );
   // T-0031: âm nền thử (nhiễu nâu lọc thấp 3 s, seed cố định) cho bước audio; world.ambience trỏ nó ở zone z1.
   if (audio) {
     mkdirSync(join(dir, 'assets/audio'), { recursive: true });
@@ -88,6 +94,7 @@ describe(
         'water@z1:ran',
         'placement@z1:ran',
         'vegetation@z1:ran',
+        'lighting.bake@z1:ran',
         'packager@-:ran',
       ]);
       const splat = r1.outcome.steps.find((s) => s.step === 'terrain.splat')?.outDir ?? '';
@@ -154,14 +161,16 @@ describe(
       expect(man).toMatchObject({ schema: 'manifest/1', startZone: 'z1', tiers: ['thap', 'vua', 'cao', 'toi_da'] });
       const vua = man.zones[0]?.parts['vua'];
       const core = vua?.core.map((f) => f.path) ?? [];
-      expect(core.filter((p) => p.endsWith('.glb')).every((p) => p.endsWith('/lod1.glb'))).toBe(true);
-      expect(core.filter((p) => p.endsWith('.glb'))).toHaveLength(64);
+      // T-0048: lõi địa hình LOD1 gộp thành 4 khối góc phần tư (giảm draw call, điều kiện G-E4).
+      expect(core.filter((p) => p.startsWith('zones/z1/terrain/'))).toEqual(
+        [0, 1, 2, 3].map((q) => `zones/z1/terrain/core-lod1/q${q}.glb`),
+      );
       expect(core).toContain('zones/z1/nav/sources.json');
       expect(core).toContain('tex/t2048-1024/core/z1-splat-0.ktx2');
       expect(core).toContain('tex/t2048-1024/core/dat-co-basecolor.ktx2');
       expect(vua?.full.map((f) => f.path)).toContain('zones/z1/terrain/0_0/lod0.glb');
       for (const f of vua?.core ?? []) expect(existsSync(join(pk, f.path)), f.path).toBe(true);
-      const glb = readFileSync(join(pk, 'zones/z1/terrain/0_0/lod1.glb'));
+      const glb = readFileSync(join(pk, 'zones/z1/terrain/core-lod1/q0.glb'));
       expect(JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString('utf8'))).toMatchObject({ scene: 0 });
       expect(man.environment.hdri.map((h) => h.id)).toEqual(['troi-thu-tuc']);
       expect(man.environment.materials).toHaveLength(4);
@@ -192,6 +201,7 @@ describe(
         'cached',
         'cached',
         'cached',
+        'ran',
         'ran',
         'ran',
         'ran',
@@ -239,6 +249,7 @@ describe(
         'cached',
         'cached',
         'cached',
+        'ran',
         'ran',
         'ran',
         'ran',

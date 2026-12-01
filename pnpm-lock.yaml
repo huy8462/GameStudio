@@ -284,6 +284,15 @@ importers:
         specifier: workspace:*
         version: link:../../../schema
 
+  engine/build/steps/lighting-bake:
+    dependencies:
+      '@gamestudio/asset-import':
+        specifier: workspace:*
+        version: link:../../asset-import
+      '@gltf-transform/functions':
+        specifier: 4.5.1
+        version: 4.5.1(@types/node@24.19.2)
+
   engine/build/steps/navmesh:
     devDependencies:
       '@gamestudio/schema':

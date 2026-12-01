@@ -43,6 +43,28 @@
     "placementRules": { "type": "array", "items": { "$ref": "defs-1.json#/$defs/placementRule" } },
     "placedObjects": { "type": "array", "items": { "$ref": "defs-1.json#/$defs/placedObject" } },
     "regions": { "type": "array", "items": { "$ref": "defs-1.json#/$defs/region" } },
+    "lights": {
+      "description": "T-0052 (FR-WLD-32): nguồn sáng động (đèn lồng, đuốc); số đèn bật đồng thời tối đa theo tier, vượt thì tắt đèn xa nhất",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "position"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "../common/1.json#/$defs/id" },
+          "position": { "$ref": "../common/1.json#/$defs/vec3" },
+          "snap": { "type": "boolean", "description": "y tính từ mặt đất" },
+          "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+          "intensity": { "type": "number", "minimum": 0, "maximum": 20 },
+          "rangeM": { "type": "number", "exclusiveMinimum": 0, "maximum": 60 },
+          "hours": {
+            "$ref": "../common/1.json#/$defs/range",
+            "description": "giờ bật [từ, tới] (vòng 24 h); thiếu = luôn bật"
+          },
+          "flicker": { "type": "boolean" }
+        }
+      }
+    },
     "timeOfDay": { "type": "array", "minItems": 1, "items": { "$ref": "defs-1.json#/$defs/timeOfDay" } },
     "dayNightCycle": {
       "type": "object",

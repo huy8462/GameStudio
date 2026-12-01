@@ -3,6 +3,9 @@
 //   splat uv = (xz - _SplatRect.xy) / _SplatRect.zw  (hàng 0 của splat-0.png là z nhỏ nhất, T-0011),
 //   lớp i uv = xz / _Tiling[i] (m mỗi lần lặp).
 // Màu từ baseColor, độ nhám từ kênh G của ORM; ánh sáng URP PBR (UniversalFragmentPBR), bóng mặt trời theo tier.
+// T-0051 (PSC-WLD-13, 14): lightmap nướng sẵn RGBM (M = 8) theo vị trí thế giới: lm = lerp(decode(_GsLmA), decode(_GsLmB),
+//   _GsLmBlend), uv = (xz − _GsLmRect.xy) / _GsLmRect.zw; màu = albedo · lm · (0,75 + 0,25 · bóng thời gian thực của vật động),
+//   trộn với PBR thời gian thực theo _GsLmOn (0 khi chưa có lightmap hoặc mốc đêm).
 // Chưa có: normal map lớp, triplanar (tier ≥ Cao), height blend, lớp 5–8 (splat-1).
 Shader "GameStudio/TerrainSplat"
 {
@@ -35,6 +38,7 @@ Shader "GameStudio/TerrainSplat"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS // T-0052 đèn động
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fog
 
@@ -52,6 +56,10 @@ Shader "GameStudio/TerrainSplat"
                 float4 _SplatRect;
                 float4 _Tiling;
             CBUFFER_END
+            TEXTURE2D(_GsLmA); SAMPLER(sampler_GsLmA);
+            TEXTURE2D(_GsLmB);
+            float4 _GsLmRect;
+            float _GsLmBlend, _GsLmOn, _GsLmDebug;
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; };
             struct Varyings
@@ -108,6 +116,18 @@ Shader "GameStudio/TerrainSplat"
                 s.normalTS = half3(0, 0, 1);
 
                 half4 c = UniversalFragmentPBR(input, s);
+                if (_GsLmOn > 0.001)
+                {
+                    float2 luv = (xz - _GsLmRect.xy) / _GsLmRect.zw;
+                    half4 a = SAMPLE_TEXTURE2D(_GsLmA, sampler_GsLmA, luv);
+                    half4 b = SAMPLE_TEXTURE2D(_GsLmB, sampler_GsLmA, luv);
+                    half3 lm = lerp(a.rgb * a.a, b.rgb * b.a, _GsLmBlend) * 8.0h;
+                    Light main = GetMainLight(input.shadowCoord);
+                    // AO đã có trong lightmap (gián tiếp); kênh R của ORM vật liệu thủ tục bằng 0 nên không nhân thêm.
+                    half3 baked = albedo * lm * (0.75h + 0.25h * main.shadowAttenuation);
+                    c.rgb = lerp(c.rgb, baked, _GsLmOn);
+                    if (_GsLmDebug > 0.5) return half4(lm * 0.25h, 1);
+                }
                 c.rgb = MixFog(c.rgb, input.fogCoord);
                 return c;
             }

@@ -20,9 +20,11 @@ namespace GameStudio.Build
         public static string[][] GlobalSets(Tier tier)
         {
             var b = TierBudget.For(tier);
-            if (b.ShadowCascades <= 0) return new[] { new string[0] };
-            string shadow = b.ShadowCascades > 1 ? "_MAIN_LIGHT_SHADOWS_CASCADE" : "_MAIN_LIGHT_SHADOWS";
-            return new[] { new string[0], new[] { shadow } };
+            var sets = new List<string[]> { new string[0] };
+            if (b.ShadowCascades > 0) sets.Add(new[] { b.ShadowCascades > 1 ? "_MAIN_LIGHT_SHADOWS_CASCADE" : "_MAIN_LIGHT_SHADOWS" });
+            // T-0052: tier có đèn động → thêm biến thể _ADDITIONAL_LIGHTS cho mỗi tập trên.
+            if (b.DynamicLights > 0) foreach (var s in sets.ToArray()) sets.Add(Concat(s, new[] { "_ADDITIONAL_LIGHTS" }));
+            return sets.ToArray();
         }
 
         public static void EnsureAll()

@@ -1,0 +1,12 @@
+[
+  { "id": "c1", "desc": "Điều kiện G-E4: gộp khối địa hình lõi 2 × 2 và vật liệu bảng màu cho đồ bố trí (T-0048)", "kind": "auto" },
+  { "id": "c2", "desc": "FR-WLD-28: lightmap địa hình theo zone × mốc baked (sáng, trưa, hoàng hôn), RGBM → KTX2", "kind": "auto" },
+  { "id": "c3", "desc": "FR-WLD-30: build lại chỉ nướng lại mốc đổi (cache theo mốc)", "kind": "auto" },
+  { "id": "c4", "desc": "FR-WLD-29, 31: chuyển mốc trộn lightmap + nắng + sương 3 s; đêm tắt dần lightmap; chu kỳ ngày đêm theo dữ liệu", "kind": "auto" },
+  { "id": "c5", "desc": "FR-WLD-32: đèn động theo dữ liệu, số đèn bật theo tier (0/2/4/8), có giờ bật, nhấp nháy tất định", "kind": "auto" },
+  { "id": "c6", "desc": "pnpm test, lint, tsc, depcruise, format; pytest, ruff; Unity EditMode; player ≤ 10 MB; visual regression lặp lại", "kind": "auto" },
+  { "id": "c7", "desc": "AC-02-05 trên A56: sáng → hoàng hôn không khựng > 50 ms (todSwitch.maxFrameMs), không lỗi lightmap", "kind": "manual", "check": "a56" },
+  { "id": "c8", "desc": "Điều kiện G-E4 trên A56: draw call ≤ 120, tam giác ≤ 650k, fps ≥ 30", "kind": "manual", "check": "a56" },
+  { "id": "c9", "desc": "Huy xác nhận bước nhảy chất lượng (ảnh so có/không lightmap, bốn mốc)", "kind": "manual" },
+  { "id": "m1", "desc": "Huy duyệt CR-09 (lệch tài liệu T-0048…T-0052) và phần hoãn", "kind": "manual" }
+]

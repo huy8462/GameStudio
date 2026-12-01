@@ -31,6 +31,12 @@ function game(): string {
     join(dir, 'assets/materials/_settings.json'),
     JSON.stringify({ size: 64, hdri: { equirectWidth: 128, face: 16, mips: 3, samples: 8, skyFace: 16 } }),
   );
+  // T-0050: nướng lightmap thử nhanh (atlas 64², 4 mẫu, lưới 16 m; bước lighting.bake đọc _settings.json).
+  mkdirSync(join(dir, 'assets/lighting'), { recursive: true });
+  writeFileSync(
+    join(dir, 'assets/lighting/_settings.json'),
+    JSON.stringify({ atlasPx: 64, samples: 4, gridStepM: 16 }),
+  );
   mkdirSync(join(dir, 'brief/v1'), { recursive: true });
   writeFileSync(join(dir, 'brief/v1/hash.txt'), `sha256:${'d'.repeat(64)}\n`);
   return dir;
@@ -89,8 +95,8 @@ describe('phiên bản dữ liệu, impact, xuất bản lần hai', { timeout: 
       // đóng gói lại (chỉ packager, ~giây), không còn "chỉ runtime".
       pointersRuntime: [],
     });
-    // Chưa có bước lighting.bake (E5): chỉ packager đọc thời điểm/hậu kỳ → đóng gói lại, không zone.
-    expect(imp.ok && imp.report.buildSteps).toEqual(['packager']);
+    // T-0050 (E5): lighting.bake đọc timeOfDay → nướng lại theo zone (mốc không đổi mặt trời lấy cache), rồi đóng gói lại.
+    expect(imp.ok && imp.report.buildSteps).toEqual(['lighting.bake', 'packager']);
 
     expect(publish(g).exit).toBe(EXIT.NEEDS_CONFIRM); // build chưa hiện hành (game.json đổi)
     const b2 = await build(g);

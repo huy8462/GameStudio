@@ -34,6 +34,7 @@ Shader "GameStudio/Grass"
                 half4 _Root, _Tip;
                 float _FadeStart, _FadeEnd;
             CBUFFER_END
+            TEXTURE2D(_GsLmA); SAMPLER(sampler_GsLmA); TEXTURE2D(_GsLmB); float4 _GsLmRect; float _GsLmBlend, _GsLmOn; // T-0051
             float _GsTime; // T-0038: thời gian shader do EngineRunner đặt (0 khi chụp ?view= cho visual regression)
             float _GsWind;
             float4 _GsWindDir;
@@ -59,6 +60,12 @@ Shader "GameStudio/Grass"
                 o.fogFactor = ComputeFogFactor(o.positionCS.z);
                 Light sun = GetMainLight();
                 o.light = sun.color * (0.45 + 0.4 * saturate(sun.direction.y)) + SampleSH(float3(0, 1, 0)) * 0.6;
+                if (_GsLmOn > 0.001) // T-0051: cỏ lấy ánh sáng nướng của mặt đất tại gốc
+                {
+                    float2 luv = (ws.xz - _GsLmRect.xy) / _GsLmRect.zw;
+                    half4 a = SAMPLE_TEXTURE2D_LOD(_GsLmA, sampler_GsLmA, luv, 0), b = SAMPLE_TEXTURE2D_LOD(_GsLmB, sampler_GsLmA, luv, 0);
+                    o.light = lerp(o.light, lerp(a.rgb * a.a, b.rgb * b.a, _GsLmBlend) * 8.0, _GsLmOn);
+                }
                 return o;
             }
 

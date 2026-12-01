@@ -244,7 +244,8 @@ namespace GameStudio
             }
             if (f.Path.EndsWith(".ktx2", StringComparison.OrdinalIgnoreCase))
             {
-                var tex = await Ktx2Loader.Load(url);
+                // T-0051: lightmap RGBM là dữ liệu tuyến tính (nạp như sRGB làm đất tối hẳn).
+                var tex = await Ktx2Loader.Load(url, f.Path.Contains("/lighting/"));
                 if (tex == null) return false;
                 textures[f.Path] = tex;
                 return true;

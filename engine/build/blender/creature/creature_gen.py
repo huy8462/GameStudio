@@ -123,16 +123,18 @@ def build_mesh(bones, colors: dict) -> bpy.types.Object:
     # T-0047 (A56: 357 draw call): một vật liệu cho cả con — ảnh bảng màu N×1 (mỗi phần một điểm ảnh, lọc Closest),
     # UV mỗi mặt trỏ tâm điểm ảnh của phần; player đổi màu bằng cách dựng lại ảnh bảng màu (animal.colors).
     n = len(parts)
-    img = bpy.data.images.new("palette", n, 1, alpha=False)
-    px = []
-    for part in parts:
-        px += [*hex_rgb_srgb(colors.get(part, DEFAULT_COLORS.get(part, "#808080"))), 1.0]
-    img.pixels.foreach_set(px)
+    w = max(4, 1 << (n - 1).bit_length())  # luỹ thừa 2, ≥ 4 (ảnh 1 hàng ra màu rác trên WebGL)
+    img = bpy.data.images.new("palette", w, 4, alpha=False)
+    row = []
+    for i in range(w):
+        part = parts[min(i, n - 1)]
+        row += [*hex_rgb_srgb(colors.get(part, DEFAULT_COLORS.get(part, "#808080"))), 1.0]
+    img.pixels.foreach_set(row * 4)
     img.pack()
     uv = mesh.uv_layers.new(name="UVMap")
     for f, m in zip(mesh.polygons, mats, strict=True):
         for li in f.loop_indices:
-            uv.data[li].uv = ((m + 0.5) / n, 0.5)
+            uv.data[li].uv = ((m + 0.5) / w, 0.5)
     mat = bpy.data.materials.new("palette")
     mat.use_nodes = True
     bsdf = mat.node_tree.nodes["Principled BSDF"]

@@ -72,6 +72,7 @@ Shader "GameStudio/TreeWind"
             #pragma fragment Frag
             #pragma multi_compile_instancing
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS // T-0052 đèn động
             #pragma multi_compile_fog
             #pragma shader_feature_local_fragment _ALPHATEST_ON
 

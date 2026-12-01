@@ -17,13 +17,19 @@ export const SLOT_COLORS: Readonly<Record<string, string>> = {
   rom: '#c9a25a',
 };
 
-/** PNG RGB 8 bit tối giản (một hàng), tất định — ảnh bảng màu cho asset một vật liệu. */
+/** Cạnh ảnh bảng màu: luỹ thừa 2 ≥ số khe, tối thiểu 4 (ảnh 1 hàng/không luỹ thừa 2 ra màu rác trên WebGL, T-0051). */
+export const paletteWidth = (n: number): number => Math.max(4, 2 ** Math.ceil(Math.log2(Math.max(1, n))));
+export const PALETTE_H = 4;
+
+/** PNG RGB 8 bit tối giản (paletteWidth × 4, mỗi khe một cột), tất định — ảnh bảng màu cho asset một vật liệu. */
 export function paletteToPng(hexes: readonly string[]): Uint8Array {
-  const w = hexes.length;
-  const raw = Buffer.alloc(1 + w * 3);
-  hexes.forEach((h, i) => {
-    for (let c = 0; c < 3; c++) raw[1 + i * 3 + c] = parseInt(h.slice(1 + c * 2, 3 + c * 2), 16);
-  });
+  const w = paletteWidth(hexes.length);
+  const row = Buffer.alloc(1 + w * 3);
+  for (let i = 0; i < w; i++) {
+    const h = hexes[Math.min(i, hexes.length - 1)] ?? '#808080';
+    for (let c = 0; c < 3; c++) row[1 + i * 3 + c] = parseInt(h.slice(1 + c * 2, 3 + c * 2), 16);
+  }
+  const raw = Buffer.concat(Array.from({ length: PALETTE_H }, () => row));
   const chunk = (type: string, data: Buffer): Buffer => {
     const len = Buffer.alloc(4);
     len.writeUInt32BE(data.length);
@@ -34,7 +40,7 @@ export function paletteToPng(hexes: readonly string[]): Uint8Array {
   };
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(w, 0);
-  ihdr.writeUInt32BE(1, 4);
+  ihdr.writeUInt32BE(PALETTE_H, 4);
   ihdr[8] = 8; // bit depth
   ihdr[9] = 2; // RGB
   return Buffer.concat([
@@ -64,7 +70,7 @@ export function toDocument(mb: MeshBuilder, name: string, colors: Readonly<Recor
     const base = pos.length / 3;
     pos.push(...p.pos);
     nrm.push(...p.nrm);
-    for (let i = 0; i < p.pos.length / 3; i++) uv.push((k + 0.5) / slots.length, 0.5);
+    for (let i = 0; i < p.pos.length / 3; i++) uv.push((k + 0.5) / paletteWidth(slots.length), 0.5);
     for (const i of p.idx) idx.push(base + i);
   });
   const tex = doc.createTexture('palette').setImage(paletteToPng(hexes)).setMimeType('image/png');

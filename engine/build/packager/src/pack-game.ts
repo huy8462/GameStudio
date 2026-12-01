@@ -9,7 +9,7 @@ import { type BudgetCheck, type CheckResult, evaluate } from '@gamestudio/schema
 
 import { packAudio } from './audio.js';
 import { mergeTerrainLod } from './terrain-merge.js';
-import { animalFiles, packTrees, placementFiles, usedSpecies, vegetationFiles } from './vegetation.js';
+import { animalFiles, lightingFiles, packTrees, placementFiles, usedSpecies, vegetationFiles } from './vegetation.js';
 import { withDefaultScene } from './glb.js';
 import { put, spawnHeight } from './io.js';
 import {
@@ -51,6 +51,8 @@ export interface PackZoneInput {
   placeDir?: string;
   /** Đầu ra animals (T-0047). */
   animalsDir?: string;
+  /** Đầu ra lighting.bake (T-0050). */
+  lightDir?: string;
 }
 
 export interface PackGameInput {
@@ -183,6 +185,7 @@ async function zoneFiles(
     ...vegetationFiles(z.vegDir).map((rel): [string | undefined, string] => [z.vegDir, rel]),
     ...placementFiles(z.placeDir).map((rel): [string | undefined, string] => [z.placeDir, rel]),
     ...animalFiles(z.animalsDir).map((rel): [string | undefined, string] => [z.animalsDir, rel]),
+    ...lightingFiles(z.lightDir).map((rel): [string | undefined, string] => [z.lightDir, rel]),
   ];
   for (const [dir, rel] of extra) {
     if (dir && existsSync(join(dir, rel)))

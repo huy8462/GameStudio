@@ -56,6 +56,7 @@ export async function run(ctx: PackagerCtx): Promise<{
   const veg = zoneDirs(ctx.upstream, 'vegetation', ids);
   const place = zoneDirs(ctx.upstream, 'placement', ids);
   const anim = zoneDirs(ctx.upstream, 'animals', ids);
+  const light = zoneDirs(ctx.upstream, 'lighting.bake', ids);
   const zones: PackZoneInput[] = ids.map((id) => {
     const meshDir = mesh.get(id);
     if (!meshDir) throw new StepDataError(`packager: thiếu terrain.mesh của zone '${id}'`);
@@ -72,6 +73,8 @@ export async function run(ctx: PackagerCtx): Promise<{
     if (pl) z.placeDir = pl;
     const an = anim.get(id);
     if (an) z.animalsDir = an;
+    const lt = light.get(id);
+    if (lt) z.lightDir = lt;
     return z;
   });
   const erode = ctx.upstream['terrain.erode'];
@@ -92,6 +95,8 @@ export async function run(ctx: PackagerCtx): Promise<{
       atmosphere: d['/world.json/atmosphere'] ?? {},
       postFx: d['/world.json/postFx'] ?? {},
       weather: d['/world.json/weather'] ?? {},
+      dayNightCycle: d['/world.json/dayNightCycle'] ?? { enabled: false },
+      lights: d['/world.json/lights'] ?? [],
     },
     ...(erode ? { heightDir: join(erode.outDir, 'hf') } : {}),
     dataHash: `sha256:${jsonHash(d)}`,

@@ -151,13 +151,17 @@ namespace GameStudio
             Texture2D pal = null;
             if (parts != null && parts.Count > 0)
             {
-                pal = new Texture2D(parts.Count, 1, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = "palette" };
-                for (int i = 0; i < parts.Count; i++)
+                // Cùng kích thước ảnh bảng màu trong glb: rộng luỹ thừa 2 ≥ 4, cao 4 (creature_gen.py).
+                int w = 4;
+                while (w < parts.Count) w *= 2;
+                pal = new Texture2D(w, 4, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = "palette" };
+                for (int i = 0; i < w; i++)
                 {
-                    var pt = MiniJson.Obj(parts[i]);
+                    var pt = MiniJson.Obj(parts[Mathf.Min(i, parts.Count - 1)]);
                     string name = MiniJson.Str(pt, "name"), hex = MiniJson.Str(pt, "color");
                     if (colors != null && colors.TryGetValue(name ?? "", out var hv) && hv is string over) hex = over;
-                    pal.SetPixel(i, 0, ColorUtility.TryParseHtmlString(hex ?? "#808080", out var c) ? c : Color.gray);
+                    var col = ColorUtility.TryParseHtmlString(hex ?? "#808080", out var c) ? c : Color.gray;
+                    for (int y = 0; y < 4; y++) pal.SetPixel(i, y, col);
                 }
                 pal.Apply(false, true);
             }

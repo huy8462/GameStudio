@@ -57,7 +57,10 @@ namespace GameStudio.Build
             Set("m_ShadowCascadeCount", sp => sp.intValue = Mathf.Max(1, b.ShadowCascades));
             Set("m_ShadowDistance", sp => sp.floatValue = 120f);
             Set("m_SoftShadowsSupported", sp => sp.boolValue = false);
-            Set("m_AdditionalLightsRenderingMode", sp => sp.intValue = 0);
+            // T-0052: đèn động theo pixel khi tier có ngân sách đèn (Vừa 2, Cao 4, Tối đa 8), không bóng đèn phụ.
+            Set("m_AdditionalLightsRenderingMode", sp => sp.intValue = b.DynamicLights > 0 ? 1 : 0);
+            Set("m_AdditionalLightsPerObjectLimit", sp => sp.intValue = Mathf.Max(1, b.DynamicLights));
+            Set("m_AdditionalLightShadowsSupported", sp => sp.boolValue = false);
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(asset);
             return asset;

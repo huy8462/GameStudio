@@ -156,6 +156,12 @@ describe('engine new-game', { timeout: 240_000 }, () => {
       join(game, 'assets/materials/_settings.json'),
       JSON.stringify({ size: 64, hdri: { equirectWidth: 128, face: 16, mips: 3, samples: 8, skyFace: 16 } }),
     );
+    // T-0050: nướng lightmap thử nhanh (atlas 64², 4 mẫu, lưới 16 m; bước lighting.bake đọc _settings.json).
+    mkdirSync(join(game, 'assets/lighting'), { recursive: true });
+    writeFileSync(
+      join(game, 'assets/lighting/_settings.json'),
+      JSON.stringify({ atlasPx: 64, samples: 4, gridStepM: 16 }),
+    );
     const b = await runBuildCommand({
       gameDir: game,
       stepsDir: join(ROOT, 'engine/build/steps'),
@@ -179,6 +185,7 @@ describe('engine new-game', { timeout: 240_000 }, () => {
       'water@z1',
       'placement@z1',
       'vegetation@z1',
+      'lighting.bake@z1',
       'packager@-',
     ]);
   });
