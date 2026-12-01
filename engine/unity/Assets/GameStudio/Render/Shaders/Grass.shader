@@ -1,4 +1,4 @@
-// T-0036 (MOD-WLD-15 Grass; PSC-WLD-10 "cỏ runtime"; FR-WLD-23, 24). Cụm cỏ vẽ RenderMeshInstanced: lưới cụm có
+// T-0036 (MOD-WLD-15 Grass; PSC-WLD-10 "cỏ runtime"; FR-WLD-23, 24). Cụm cỏ (T-0053: lưới mảnh gộp sẵn, không instancing): lưới cụm có
 // màu theo chiều cao (gốc tối, ngọn sáng), gió lắc ngọn theo _GsWind (tắt ở tier Thấp), mờ dần ở mép bán kính (_FadeStart/_FadeEnd).
 Shader "GameStudio/Grass"
 {
@@ -39,19 +39,19 @@ Shader "GameStudio/Grass"
             float _GsWind;
             float4 _GsWindDir;
 
-            struct Attributes { float4 positionOS : POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            // T-0053: lưới mảnh gộp sẵn (GrassSystem): POSITION = độ lệch đỉnh so với gốc cụm, TEXCOORD0 = (gốc thế giới, h 0..1).
+            struct Attributes { float4 positionOS : POSITION; float4 rootH : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings { float4 positionCS : SV_POSITION; half h : TEXCOORD0; float fogFactor : TEXCOORD1; half3 light : TEXCOORD2; };
 
             Varyings Vert(Attributes v)
             {
                 UNITY_SETUP_INSTANCE_ID(v);
                 Varyings o;
-                float4x4 m = GetObjectToWorldMatrix();
-                float3 root = float3(m._m03, m._m13, m._m23);
+                float3 root = v.rootH.xyz;
                 float d = distance(root.xz, _WorldSpaceCameraPos.xz);
                 float shrink = 1 - saturate((d - _FadeStart) / max(_FadeEnd - _FadeStart, 0.01));
-                float h = saturate(v.positionOS.y);
-                float3 ws = TransformObjectToWorld(float3(v.positionOS.x, v.positionOS.y * shrink, v.positionOS.z));
+                float h = saturate(v.rootH.w);
+                float3 ws = root + float3(v.positionOS.x, v.positionOS.y * shrink, v.positionOS.z);
                 float phase = dot(root.xz, float2(0.31, 0.17));
                 float2 dir = normalize(_GsWindDir.xy + float2(1e-4, 0));
                 ws.xz += dir * sin(_GsTime * 2.3 + phase) * _GsWind * 0.25 * h * h;

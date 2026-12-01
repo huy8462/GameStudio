@@ -40,6 +40,9 @@ namespace GameStudio
         Vector3 lastCam = new Vector3(float.MaxValue, 0, 0);
         Quaternion lastRot = Quaternion.identity;
         public int DrawnLod0, DrawnLod1, DrawnImpostor;
+        // T-0053: impostor gộp sẵn theo (lớp, loài, góc phần tư), dựng một lần khi cây đã nạp.
+        List<ImpostorBatch.Item> impBatches;
+        int impVisible;
 
         // T-0036: va chạm thân cây gần (pool CapsuleCollider đặt lại khi phân loại, chỉ cây LOD0 < Lod0M).
         public const int ColliderPool = 48;
@@ -82,6 +85,7 @@ namespace GameStudio
             var m = new Mesh { name = "impostor-quad" };
             m.SetVertices(new List<Vector3> { new Vector3(-0.5f, 0, 0), new Vector3(0.5f, 0, 0), new Vector3(-0.5f, 1, 0), new Vector3(0.5f, 1, 0) });
             m.SetUVs(0, new List<Vector2> { new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 1), new Vector2(1, 1) });
+            m.SetUVs(1, new List<Vector4> { Vector4.zero, Vector4.zero, Vector4.zero, Vector4.zero }); // T-0053: nhánh instancing của shader
             m.SetTriangles(new[] { 0, 2, 1, 1, 2, 3 }, 0);
             m.bounds = new Bounds(new Vector3(0, 0.5f, 0), new Vector3(1, 1, 1));
             return m;
@@ -131,6 +135,7 @@ namespace GameStudio
             GeometryUtility.CalculateFrustumPlanes(camera, planes);
             VisibleChunks = TotalChunks = 0;
             trunkN = 0;
+            impVisible = 0;
             for (int li = 0; li < layers.Count; li++)
             {
                 var l = layers[li];
@@ -151,6 +156,7 @@ namespace GameStudio
                     int lod = d2 < near2 ? 0 : d2 < far2 ? 1 : 2;
                     if (lod == 0) PlaceTrunk(p, l.Scale[i]);
                     if (lod == 2 && model.Impostor == null) continue;
+                    if (lod == 2 && impBatches != null) { impVisible++; continue; }
                     var rot = Quaternion.Euler(0, l.Yaw[i] * Mathf.Rad2Deg, 0);
                     float sc = l.Scale[i] * (lod == 2 ? model.SpanM : 1f);
                     Push(BucketsOf(model.Id)[lod], Matrix4x4.TRS(p, rot, new Vector3(sc, sc, sc)));
@@ -162,6 +168,7 @@ namespace GameStudio
         public override void Tick(float dt, float t)
         {
             if (layers.Count == 0 || ctx.Trees == null || ctx.Camera == null) return;
+            if (impBatches == null) { impBatches = ImpostorBatch.Build(layers, ctx.Trees, ctx.Tier); nextClassify = 0f; }
             var camPos = ctx.Camera.transform.position;
             var camRot = ctx.Camera.transform.rotation;
             // Phân loại lại theo nhịp, khi camera nhảy xa hoặc quay mạnh; khi ?view= (thời gian dừng, T-0038) thì mọi
@@ -186,6 +193,8 @@ namespace GameStudio
                 Draw(model.Lod1, kv.Value[1], ShadowCastingMode.Off); DrawnLod1 += kv.Value[1].N;
                 if (model.Impostor != null) { DrawQuad(model.Impostor, kv.Value[2]); DrawnImpostor += kv.Value[2].N; }
             }
+            ImpostorBatch.Draw(impBatches);
+            DrawnImpostor += impVisible;
             if (ctx.Perf != null && (t >= nextPerf || classified && ctx.CameraOverride))
             {
                 // Số đo cho ?perf=1, ghi 2 s một lần (chuỗi nhỏ, không mỗi khung).

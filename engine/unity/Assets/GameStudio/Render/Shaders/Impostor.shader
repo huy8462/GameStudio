@@ -37,21 +37,36 @@ Shader "GameStudio/Impostor"
                 float _Views, _Cutoff;
             CBUFFER_END
 
-            struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            // T-0053: TEXCOORD1 = (cạnh, sin yaw, cos yaw, khoảng impostor) cho lưới gộp sẵn (ImpostorBatch.cs); 0 khi instancing.
+            struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; float4 data : TEXCOORD1; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; float fogFactor : TEXCOORD1; half3 sh : TEXCOORD2; };
 
             Varyings Vert(Attributes v)
             {
                 UNITY_SETUP_INSTANCE_ID(v);
                 Varyings o;
-                float4x4 m = GetObjectToWorldMatrix();
-                float3 root = float3(m._m03, m._m13, m._m23);
-                float size = length(float3(m._m00, m._m10, m._m20));
-                float3 fwd = normalize(float3(m._m02, 0, m._m22));          // hướng +Z của cây (yaw)
+                float3 root, fwd;
+                float size;
+                if (v.data.x > 0)
+                {
+                    root = TransformObjectToWorld(v.positionOS.xyz);       // lưới gộp: mọi đỉnh của cây ở gốc
+                    size = v.data.x;
+                    fwd = float3(v.data.y, 0, v.data.z);
+                }
+                else
+                {
+                    float4x4 m = GetObjectToWorldMatrix();
+                    root = float3(m._m03, m._m13, m._m23);
+                    size = length(float3(m._m00, m._m10, m._m20));
+                    fwd = normalize(float3(m._m02, 0, m._m22));          // hướng +Z của cây (yaw)
+                }
                 float3 toCam = _WorldSpaceCameraPos - root;
+                // Lưới gộp: cây gần hơn khoảng impostor do LOD0/LOD1 vẽ → thu quad về một điểm (cùng ngưỡng với VegetationSystem).
+                if (v.data.w > 0 && dot(toCam.xz, toCam.xz) < v.data.w * v.data.w) size = 0;
                 float3 flat = normalize(float3(toCam.x, 0, toCam.z) + float3(1e-4, 0, 0));
                 float3 right = normalize(cross(float3(0, 1, 0), flat));
-                float3 pos = root + right * (v.positionOS.x * size) + float3(0, 1, 0) * (v.positionOS.y * size);
+                float2 corner = float2(v.uv.x - 0.5, v.uv.y);
+                float3 pos = root + right * (corner.x * size) + float3(0, 1, 0) * (corner.y * size);
                 o.positionCS = TransformWorldToHClip(pos);
 
                 // Góc camera quanh cây so với hướng cây → cột atlas.

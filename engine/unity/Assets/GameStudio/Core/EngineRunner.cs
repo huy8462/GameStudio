@@ -81,6 +81,7 @@ namespace GameStudio
         void Update()
         {
             var state = Engine != null ? Engine.State : EngineState.KhoiTao;
+            if (Engine != null) Engine.Ctx.Playing = state == EngineState.DangChay;
             if (Engine != null) Perf.OnFrame(Time.unscaledDeltaTime, state, Engine.Ctx);
             // T-0038: thời gian cho shader nước, gió; ?view= giữ 0 ngay từ Update (trước mọi lần vẽ của khung).
             bool frozen = View != null && View.Enabled && state == EngineState.DangChay;

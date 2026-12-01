@@ -1,7 +1,9 @@
 // T-0036 (MOD-WLD-15 GrassField; PSC-WLD-10 cỏ runtime; FR-WLD-23 bán kính theo tier Thấp 20, Vừa 35, Cao 60 m).
 // Cỏ sinh lúc chạy quanh camera theo ô 4 m: mỗi ô seed = DeriveSeed(seed, 'grass', cx, cz) nên đứng yên khi camera quay lại;
-// số cụm = densityPerM2 · 16 (lớp vegetation đầu tiên có `grass`), bỏ chỗ nước và dốc > 35°. Ô chỉ tính lại khi camera
-// đổi ô (mảng ma trận dùng lại). Vẽ RenderMeshInstanced lưới cụm 3 lá chéo.
+// số cụm = densityPerM2 · 16 (lớp vegetation đầu tiên có `grass`), bỏ chỗ nước và dốc > 35°.
+// T-0053 (NFR-RTM-01, điều kiện G-E5): bỏ RenderMeshInstanced (GLES/WebGL chia lô ~128 cụm mỗi lệnh vẽ → hàng chục draw call
+// trên A56); cỏ gộp thành lưới tĩnh theo mảnh 16 m (4 × 4 ô), dựng khi mảnh vào bán kính (tối đa BuildPerFrame mảnh mỗi
+// khung, ?view= dựng hết ngay), giữ trong bộ nhớ đệm, bỏ khi ra xa; mỗi mảnh một lệnh vẽ, Unity cull theo hộp bao.
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -11,19 +13,24 @@ namespace GameStudio
     public sealed class GrassSystem : SystemBase
     {
         public const float CellM = 4f, MaxSlopeDeg = 35f;
-        const int Batch = 1023;
+        public const int TileCells = 4, BuildPerFrame = 2;
+        const float TileM = CellM * TileCells;
 
         public override string Id => "grass";
         public override int Order => GameStudio.Order.Render - 2;
 
         EngineContext ctx;
         Mesh blades;
+        Vector3[] bladeV;
+        int[] bladeT;
         Material mat;
         float density, height = 0.5f, radius;
         uint seed;
-        Matrix4x4[] m = new Matrix4x4[1024];
-        int n;
-        int lastCx = int.MinValue, lastCz = int.MinValue;
+        readonly Dictionary<long, Mesh> tiles = new Dictionary<long, Mesh>();
+        readonly List<long> wanted = new List<long>();
+        readonly List<long> drop = new List<long>();
+        int lastTx = int.MinValue, lastTz = int.MinValue;
+        public int Tiles => tiles.Count;
 
         public static float RadiusFor(Tier t) => t == Tier.Thap ? 20f : t == Tier.Vua ? 35f : 60f;
 
@@ -32,6 +39,8 @@ namespace GameStudio
             ctx = c;
             radius = RadiusFor(c.Tier);
             blades = Blades();
+            bladeV = blades.vertices;
+            bladeT = blades.triangles;
             if (c.GrassMaterial != null)
             {
                 mat = new Material(c.GrassMaterial);
@@ -79,21 +88,22 @@ namespace GameStudio
             }
         }
 
-        void Rebuild(Vector3 cam)
+        static long Key(int tx, int tz) => ((long)tx << 32) ^ (uint)tz;
+
+        /// <summary>Lưới một mảnh: mỗi cụm 9 đỉnh; POSITION = độ lệch so với gốc (đã quay, co giãn), TEXCOORD0 = (gốc, h).</summary>
+        Mesh BuildTile(int tx, int tz)
         {
-            n = 0;
-            if (ctx.Terrain == null) return;
             int perCell = Mathf.Clamp(Mathf.RoundToInt(density * CellM * CellM), 0, 64);
-            int cr = Mathf.CeilToInt(radius / CellM);
-            int ccx = Mathf.FloorToInt(cam.x / CellM), ccz = Mathf.FloorToInt(cam.z / CellM);
-            float r2 = (radius + CellM) * (radius + CellM);
-            for (int dz = -cr; dz <= cr; dz++)
-                for (int dx = -cr; dx <= cr; dx++)
+            var pos = new List<Vector3>();
+            var data = new List<Vector4>();
+            var idx = new List<int>();
+            var b = new Bounds();
+            bool any = false;
+            for (int j = 0; j < TileCells; j++)
+                for (int i = 0; i < TileCells; i++)
                 {
-                    int cx = ccx + dx, cz = ccz + dz;
+                    int cx = tx * TileCells + i, cz = tz * TileCells + j;
                     float x0 = cx * CellM, z0 = cz * CellM;
-                    float ex = x0 + CellM * 0.5f - cam.x, ez = z0 + CellM * 0.5f - cam.z;
-                    if (ex * ex + ez * ez > r2) continue;
                     var rng = new Pcg32(Pcg32.DeriveSeed(seed, "grass", cx, cz));
                     for (int k = 0; k < perCell; k++)
                     {
@@ -103,26 +113,68 @@ namespace GameStudio
                         if (float.IsNaN(y)) continue;
                         if (Vector3.Angle(ctx.Terrain.NormalAt(x, z), Vector3.up) > MaxSlopeDeg) continue;
                         if (ctx.Water != null) { float d = ctx.Water.HeightAt(x, z); if (!float.IsNaN(d) && d > 0.05f) continue; }
-                        if (n == m.Length) System.Array.Resize(ref m, m.Length * 2);
-                        m[n++] = Matrix4x4.TRS(new Vector3(x, y, z), Quaternion.Euler(0, yaw, 0), new Vector3(s, s, s));
+                        var root = new Vector3(x, y, z);
+                        var rot = Quaternion.Euler(0, yaw, 0);
+                        int v0 = pos.Count;
+                        foreach (var bv in bladeV)
+                        {
+                            pos.Add(rot * (bv * s));
+                            data.Add(new Vector4(x, y, z, bv.y));
+                        }
+                        foreach (var t in bladeT) idx.Add(v0 + t);
+                        if (!any) { b = new Bounds(root, Vector3.zero); any = true; } else b.Encapsulate(root);
                     }
                 }
+            if (!any) return null;
+            var mesh = new Mesh { name = $"grass-tile:{tx}:{tz}" };
+            if (pos.Count > 65535) mesh.indexFormat = IndexFormat.UInt32;
+            mesh.SetVertices(pos);
+            mesh.SetUVs(0, data);
+            mesh.SetTriangles(idx, 0, false);
+            b.Expand(new Vector3(1f, height * 2.6f, 1f));
+            b.center += new Vector3(0, height * 0.65f, 0);
+            mesh.bounds = b; // hộp bao theo vị trí thế giới (đỉnh lệch nhỏ so với gốc), vẽ với ma trận đơn vị
+            mesh.UploadMeshData(true);
+            return mesh;
+        }
+
+        void Refresh(Vector3 cam, int tx, int tz)
+        {
+            wanted.Clear();
+            int tr = Mathf.CeilToInt(radius / TileM) + 1;
+            float r2 = (radius + TileM) * (radius + TileM);
+            for (int dz = -tr; dz <= tr; dz++)
+                for (int dx = -tr; dx <= tr; dx++)
+                {
+                    float ex = (tx + dx + 0.5f) * TileM - cam.x, ez = (tz + dz + 0.5f) * TileM - cam.z;
+                    if (ex * ex + ez * ez <= r2) wanted.Add(Key(tx + dx, tz + dz));
+                }
+            // Bỏ mảnh đã ra khỏi vùng (giới hạn bộ nhớ).
+            drop.Clear();
+            foreach (var kv in tiles) if (!wanted.Contains(kv.Key)) drop.Add(kv.Key);
+            foreach (var k in drop) { if (tiles[k] != null) Object.Destroy(tiles[k]); tiles.Remove(k); }
         }
 
         public override void Tick(float dt, float t)
         {
-            if (density <= 0 || mat == null || ctx.Camera == null) return;
+            if (density <= 0 || mat == null || ctx.Camera == null || ctx.Terrain == null) return;
             var cam = ctx.Camera.transform.position;
-            int cx = Mathf.FloorToInt(cam.x / CellM), cz = Mathf.FloorToInt(cam.z / CellM);
-            // Dựng theo tâm ô (không theo vị trí camera chính xác): cùng ô → cùng tập cỏ (ảnh ?view= lặp lại được, T-0038).
-            if (cx != lastCx || cz != lastCz)
+            int tx = Mathf.FloorToInt(cam.x / TileM), tz = Mathf.FloorToInt(cam.z / TileM);
+            if (tx != lastTx || tz != lastTz) { Refresh(cam, tx, tz); lastTx = tx; lastTz = tz; }
+            int budget = ctx.CameraOverride ? int.MaxValue : BuildPerFrame;
+            foreach (var k in wanted)
             {
-                Rebuild(new Vector3((cx + 0.5f) * CellM, cam.y, (cz + 0.5f) * CellM));
-                lastCx = cx; lastCz = cz;
+                if (budget <= 0) break;
+                if (tiles.ContainsKey(k)) continue;
+                tiles[k] = BuildTile((int)(k >> 32), (int)(uint)k);
+                budget--;
             }
-            if (n == 0) return;
-            var rp = new RenderParams(mat) { shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false };
-            for (int s = 0; s < n; s += Batch) Graphics.RenderMeshInstanced(rp, blades, 0, m, Mathf.Min(Batch, n - s), s);
+            foreach (var kv in tiles)
+            {
+                if (kv.Value == null) continue;
+                var rp = new RenderParams(mat) { shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false, worldBounds = kv.Value.bounds };
+                Graphics.RenderMesh(rp, kv.Value, 0, Matrix4x4.identity);
+            }
         }
     }
 }

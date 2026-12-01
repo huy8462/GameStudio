@@ -15,6 +15,8 @@ namespace GameStudio
         public ILog Log;
         public Mode Mode;
         public InputState Input;
+        /// <summary>T-0053: true khi Engine ở DangChay (EngineRunner đặt mỗi khung), để tách số đo lúc nạp với lúc chơi.</summary>
+        public bool Playing;
         public Manifest Manifest;
         /// <summary>Người chơi (do PlayerSystem tạo); null trước khi hệ thống đó Init.</summary>
         public Transform Player;

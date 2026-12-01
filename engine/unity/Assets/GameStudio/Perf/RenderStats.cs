@@ -25,15 +25,21 @@ namespace GameStudio
             setPass = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
         }
 
-        public void Sample()
+        /// <summary>Lấy mẫu một khung; true khi khung này lập đỉnh draw call mới (T-0053: ghi tư thế đỉnh).</summary>
+        public bool Sample()
         {
             long d = drawCalls.LastValue, t = tris.LastValue;
+            bool peak = d > DrawCallsMax;
             DrawCallsMax = Math.Max(DrawCallsMax, d);
             BatchesMax = Math.Max(BatchesMax, batches.LastValue);
             TrisMax = Math.Max(TrisMax, t);
             SetPassMax = Math.Max(SetPassMax, setPass.LastValue);
             sumDraw += d; sumTris += t; samples++;
+            return peak;
         }
+
+        public long LastDrawCalls => drawCalls.LastValue;
+        public long LastTris => tris.LastValue;
 
         public void Dispose()
         {

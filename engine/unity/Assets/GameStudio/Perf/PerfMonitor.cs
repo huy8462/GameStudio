@@ -45,7 +45,19 @@ namespace GameStudio
 
             DrivingCamera = true;
             if (ctx.Camera != null && ctx.Player != null) route.Apply(ctx.Camera.transform, ctx.Player.position, runT / SampleS);
-            if (runT > SkipS) { frames.Add(ms); render.Sample(); }
+            if (runT > SkipS)
+            {
+                frames.Add(ms);
+                // T-0053: tư thế camera và số cây theo LOD ở khung đỉnh draw call (lộ trình PerfRoute tất định → tái hiện bằng ?view=).
+                if (render.Sample() && ctx.Camera != null)
+                {
+                    var c = ctx.Camera.transform;
+                    Extra.TryGetValue("vegetationView", out var veg);
+                    Extra["peak"] = "{\"t\":" + F(runT, 2) + ",\"drawCalls\":" + render.LastDrawCalls + ",\"tris\":" + render.LastTris
+                        + ",\"view\":\"" + F(c.position.x, 2) + "," + F(c.position.y, 2) + "," + F(c.position.z, 2) + "," + F(c.eulerAngles.y, 1) + "," + F(c.eulerAngles.x > 180f ? c.eulerAngles.x - 360f : c.eulerAngles.x, 1)
+                        + "\",\"vegetationView\":" + (veg ?? "null") + "}";
+                }
+            }
             int sec = Mathf.FloorToInt(runT);
             if (sec != statusSec) { statusSec = sec; Status = $"Đang đo… {sec}/{SampleS:0}s"; } // không tạo chuỗi mỗi khung
             if (runT >= SampleS) Finish(ctx);

@@ -23,6 +23,9 @@ namespace GameStudio
         // Số đo (ms, tính từ lúc zone nạp xong).
         public double StartMs, PlayerTileMs = -1, ZoneMs = -1, JobMsMax, CallMsMax, FrameMsMax;
         public int Jobs, PlayerTile = -1, FramesOver33, FramesOver100;
+        // T-0053: riêng lúc đang chơi (DangChay); khựng lúc màn nạp không tính vào điều kiện G-E5.
+        public double FrameMsMaxPlaying;
+        public int FramesOver100Playing;
     }
 
     public sealed class NavMeshZoneBuilder
@@ -101,7 +104,7 @@ namespace GameStudio
         }
 
         /// <summary>Gọi mỗi khung (kể cả lúc màn nạp): đo khung, xong việc thì bắt đầu việc kế tiếp.</summary>
-        public void Pump(Vector3 player, float unscaledDt)
+        public void Pump(Vector3 player, float unscaledDt, bool playing = false)
         {
             var n = active;
             if (n == null || n.Queue.AllDone) return;
@@ -111,6 +114,7 @@ namespace GameStudio
                 n.FrameMsMax = System.Math.Max(n.FrameMsMax, ms);
                 if (ms > 33.4) n.FramesOver33++;
                 if (ms > 100) n.FramesOver100++;
+                if (playing) { n.FrameMsMaxPlaying = System.Math.Max(n.FrameMsMaxPlaying, ms); if (ms > 100) n.FramesOver100Playing++; }
             }
             var pt = TileOf(n.Doc, player);
             n.Queue.Reorder(pt.x, pt.y);
