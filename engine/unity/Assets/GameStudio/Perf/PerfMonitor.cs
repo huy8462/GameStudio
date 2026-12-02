@@ -27,7 +27,7 @@ namespace GameStudio
         float runT = -1f, startupMaxMs;
         int statusSec = -1;
 
-        public PerfMonitor(bool enabled) { Enabled = enabled; }
+        public PerfMonitor(bool enabled) { Enabled = enabled; RenderStats.Track = enabled; }
 
         /// <summary>Gọi mỗi khung từ EngineRunner, kể cả lúc đang tải.</summary>
         public void OnFrame(float unscaledDt, EngineState state, EngineContext ctx)

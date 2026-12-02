@@ -189,6 +189,7 @@ namespace GameStudio
             if (n == 0) return;
             for (int k = 0; k < lod.Meshes.Count; k++)
             {
+                RenderStats.Note(lod.Materials[k]);
                 var rp = new RenderParams(lod.Materials[k]) { shadowCastingMode = shadows, receiveShadows = true };
                 int sub = k < lod.SubMeshes.Count ? lod.SubMeshes[k] : 0;
                 for (int s = 0; s < n; s += Batch) Graphics.RenderMeshInstanced(rp, lod.Meshes[k], sub, m, Mathf.Min(Batch, n - s), s);

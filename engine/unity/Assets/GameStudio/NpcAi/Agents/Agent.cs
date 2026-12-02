@@ -46,6 +46,8 @@ namespace GameStudio
         public Vector3 Target, Vel, LastPos;
         public float Until, Speed, Angle, Accum, StuckSince, Altitude;
         public bool Moving, Visible = true, Flying, Scared, SoundFlee;
+        /// <summary>T-0063: đang ở dải đám đông xa (CrowdInstancing vẽ thay renderer).</summary>
+        public bool Far;
         public float NextSound;
         public int PathIdx;
         public Renderer[] Renderers;

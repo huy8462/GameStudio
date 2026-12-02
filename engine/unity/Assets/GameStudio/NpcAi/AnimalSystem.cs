@@ -3,6 +3,7 @@
 // Legacy) rồi nhân bản; màu theo bảng màu + colors. Hành vi: AnimalBrain (thú, gia cầm, chim, cá) và NpcBrain (lịch trình).
 // LOD hành vi (FR-CHR-37): < 30 m mỗi khung, 30–80 m 8 Hz, > 80 m 2 Hz (dt dồn lại nên vị trí "nhảy cóc" đúng thời gian đã
 // trôi); ẩn hình > 60 m (chim 120 m). Tránh va chạm cục bộ (FR-CHR-19): lực đẩy giữa cá thể gần < 1 m, chỉ trong vùng gần.
+// T-0063 (FR-CHR-22): thú, gia cầm, người xa hơn 40 m vẽ bằng CrowdInstancing (LOD thấp, instancing) tới 80…200 m theo tier.
 // NPC có hội thoại: đăng ký điểm tương tác "Nói chuyện" gắn theo NPC (InteractionSystem.Anchors).
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -17,6 +18,8 @@ namespace GameStudio
         public override int Order => GameStudio.Order.Characters;
         public const float VisibleM = 60f, VisibleBirdM = 120f, NearM = 30f, MidM = 80f, MidHz = 8f, FarHz = 2f, PushM = 1f;
         float nextCull, nextBark;
+        readonly CrowdInstancing crowd = new CrowdInstancing();
+        int crowdMax;
 
         EngineContext ctx;
         readonly List<Agent> agents = new List<Agent>();
@@ -107,6 +110,7 @@ namespace GameStudio
                     if (!await import.InstantiateMainSceneAsync(body)) { Object.Destroy(go); break; }
                     ApplyLook(body, MiniJson.Arr(o.TryGetValue("parts", out var pv) ? pv : null), colors, k.Family == "nguoi" || k.Family == "thu4_lon");
                     proto = body;
+                    crowd.Bake(k, go.transform, body.GetComponentInChildren<Animation>());
                 }
                 else body = Object.Instantiate(proto, go.transform, false);
                 var rng = new Pcg32(Pcg32.DeriveSeed("animal", zone, k.Id, i));
@@ -222,7 +226,16 @@ namespace GameStudio
             if (ctx.CameraOverride)
             {
                 // Dáng đứng yên ở khung 0 của clip hiện tại.
-                foreach (var a in agents) if (a.A != null && a.Clip != null && a.A[a.Clip] != null) { a.A[a.Clip].time = 0f; a.A[a.Clip].speed = 0f; }
+                // T-0063: ảnh QA cũng vẽ dải đám đông xa như lúc chơi.
+                var vc = ctx.Camera != null ? ctx.Camera.transform.position : Vector3.zero;
+                float vf = CrowdInstancing.FarFor(ctx.Tier);
+                foreach (var a in agents)
+                {
+                    if (a.A != null && a.Clip != null && a.A[a.Clip] != null) { a.A[a.Clip].time = 0f; a.A[a.Clip].speed = 0f; }
+                    Cull(a, (a.T.position - vc).sqrMagnitude, vf);
+                    if (a.Far) crowd.Add(a, 0f);
+                }
+                crowd.Draw();
                 return;
             }
             var player = ctx.Player != null ? ctx.Player.position : new Vector3(1e6f, 0, 0);
@@ -231,12 +244,14 @@ namespace GameStudio
             if (cull) nextCull = t + 0.5f;
             bool bark = t >= nextBark;
             if (bark) nextBark = t + 1f;
+            float crowdFar = CrowdInstancing.FarFor(ctx.Tier);
             foreach (var a in agents)
             {
                 var pos = a.T.position;
                 float d2 = (pos - cam).sqrMagnitude;
                 bool bird = a.K.Family == "chim";
-                if (cull) a.SetVisible(d2 < (bird ? VisibleBirdM * VisibleBirdM : VisibleM * VisibleM));
+                if (cull) Cull(a, d2, crowdFar);
+                if (a.Far) crowd.Add(a, t);
                 // LOD hành vi: dồn dt, chạy khi đủ chu kỳ của dải khoảng cách.
                 a.Accum += dt;
                 float period = d2 < NearM * NearM ? 0f : d2 < MidM * MidM ? 1f / MidHz : 1f / FarHz;
@@ -251,6 +266,21 @@ namespace GameStudio
                 else AnimalBrain.Tick(a, this, player, step, t);
                 if (period == 0f && !bird && a.K.Family != "ca") Push(a);
             }
+            crowd.Draw();
+            if (crowd.Drawn > crowdMax) { crowdMax = crowd.Drawn; if (ctx.Perf != null) ctx.Perf.Extra["crowd"] = $"{{\"farMax\":{crowdMax},\"farM\":{crowdFar:0}}}"; }
+        }
+
+        /// <summary>Dải hiển thị: đủ chi tiết / đám đông xa (CrowdInstancing) / ẩn.</summary>
+        void Cull(Agent a, float d2, float crowdFar)
+        {
+            if (crowd.Has(a.K))
+            {
+                bool near = d2 < CrowdInstancing.NearM * CrowdInstancing.NearM;
+                a.SetVisible(near);
+                a.Far = !near && d2 < crowdFar * crowdFar;
+                if (a.A != null) a.A.enabled = near; // dải xa không cần tính khung xương
+            }
+            else a.SetVisible(d2 < (a.K.Family == "chim" ? VisibleBirdM * VisibleBirdM : VisibleM * VisibleM));
         }
 
         /// <summary>Tránh va chạm cục bộ: đẩy nhẹ khỏi cá thể và người chơi gần hơn PushM (chỉ dải gần, n nhỏ).</summary>

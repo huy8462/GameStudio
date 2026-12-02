@@ -172,6 +172,7 @@ namespace GameStudio
             foreach (var kv in tiles)
             {
                 if (kv.Value == null) continue;
+                RenderStats.Note(mat);
                 var rp = new RenderParams(mat) { shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false, worldBounds = kv.Value.bounds };
                 Graphics.RenderMesh(rp, kv.Value, 0, Matrix4x4.identity);
             }

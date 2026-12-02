@@ -1,5 +1,7 @@
 // T-0022 (MOD-RTM-13; DTO-RTM-08 drawCalls, tris): bộ đếm render qua ProfilerRecorder (có giá trị trong bản release, POC-U1).
 using System;
+using System.Collections.Generic;
+using UnityEngine;
 using Unity.Profiling;
 
 namespace GameStudio
@@ -13,6 +15,15 @@ namespace GameStudio
         public long UsedMemMBMax { get; private set; }
         public long TextureMemMBMax { get; private set; }
         long sumDraw, sumTris, samples;
+
+        // T-0062: bộ đếm "Material Count" không có giá trị trong bản Web release (A56/cục bộ đều 0) → tự đếm số vật liệu
+        // khác nhau được vẽ: renderer đang thấy (quét mỗi 30 mẫu) + vật liệu vẽ trực tiếp qua Graphics.Render* (Note).
+        public static bool Track;
+        static readonly HashSet<Material> drawn = new HashSet<Material>();
+        readonly HashSet<Material> seen = new HashSet<Material>();
+        int rendererMats;
+        /// <summary>Gọi ở chỗ vẽ trực tiếp (RenderParams) — không tốn gì khi không đo.</summary>
+        public static void Note(Material m) { if (Track && m != null) drawn.Add(m); }
 
         public long DrawCallsMax { get; private set; }
         public long BatchesMax { get; private set; }
@@ -42,11 +53,25 @@ namespace GameStudio
             BatchesMax = Math.Max(BatchesMax, batches.LastValue);
             TrisMax = Math.Max(TrisMax, t);
             SetPassMax = Math.Max(SetPassMax, setPass.LastValue);
-            if (materials.Valid) MaterialsMax = Math.Max(MaterialsMax, materials.LastValue);
+            if (samples % 30 == 0) rendererMats = CountRenderers();
+            seen.Clear();
+            seen.UnionWith(drawn);
+            drawn.Clear();
+            MaterialsMax = Math.Max(MaterialsMax, Math.Max(materials.Valid ? materials.LastValue : 0, seen.Count + rendererMats));
             if (usedMem.Valid) UsedMemMBMax = Math.Max(UsedMemMBMax, usedMem.LastValue >> 20);
             if (texMem.Valid) TextureMemMBMax = Math.Max(TextureMemMBMax, texMem.LastValue >> 20);
             sumDraw += d; sumTris += t; samples++;
             return peak;
+        }
+
+        readonly HashSet<Material> scan = new HashSet<Material>();
+        int CountRenderers()
+        {
+            scan.Clear();
+            foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                if (r.enabled && r.isVisible)
+                    foreach (var m in r.sharedMaterials) if (m != null) scan.Add(m);
+            return scan.Count;
         }
 
         public long LastDrawCalls => drawCalls.LastValue;

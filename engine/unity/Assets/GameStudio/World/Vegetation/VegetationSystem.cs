@@ -224,6 +224,7 @@ namespace GameStudio
             if (b.N == 0) return;
             for (int k = 0; k < lod.Meshes.Count; k++)
             {
+                RenderStats.Note(lod.Materials[k]);
                 var rp = new RenderParams(lod.Materials[k]) { shadowCastingMode = shadows, receiveShadows = true };
                 for (int s = 0; s < b.N; s += Batch) Graphics.RenderMeshInstanced(rp, lod.Meshes[k], 0, b.M, Mathf.Min(Batch, b.N - s), s);
             }
@@ -232,6 +233,7 @@ namespace GameStudio
         void DrawQuad(Material m, Bucket b)
         {
             if (b.N == 0) return;
+            RenderStats.Note(m);
             var rp = new RenderParams(m) { shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false };
             for (int s = 0; s < b.N; s += Batch) Graphics.RenderMeshInstanced(rp, quad, 0, b.M, Mathf.Min(Batch, b.N - s), s);
         }

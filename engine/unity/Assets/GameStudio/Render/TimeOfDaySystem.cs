@@ -40,6 +40,7 @@ namespace GameStudio
         static TimeOfDaySystem instance;
         UnityEngine.Rendering.SphericalHarmonicsL2 baseProbe;
         bool haveProbe;
+        int envVersion;
         UnityEngine.Rendering.SphericalHarmonicsL2 lastApplied;
 
         /// <summary>Giờ hiện tại (mốc đang hiện hoặc giờ chu kỳ ngày đêm) cho đèn động (T-0052).</summary>
@@ -169,9 +170,10 @@ namespace GameStudio
         public override void Tick(float dt, float t)
         {
             if (Current == null) return;
-            if (!haveProbe)
+            if (envVersion != EnvironmentLighting.Version && EnvironmentLighting.Version > 0)
             {
-                // SH môi trường (HDRI, T-0030) nạp sau zone: lấy làm mốc ở khung đầu để tối dần ban đêm.
+                // SH môi trường (HDRI, T-0030) nạp sau zone: lấy làm mốc khi nạp xong (T-0061) để tối dần ban đêm.
+                envVersion = EnvironmentLighting.Version;
                 baseProbe = RenderSettings.ambientProbe;
                 haveProbe = true;
                 if (u >= 1f) Apply(Current, Current, 1f, On(Current), On(Current));
