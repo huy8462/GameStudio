@@ -7,6 +7,11 @@ namespace GameStudio
     public sealed class RenderStats : IDisposable
     {
         ProfilerRecorder drawCalls, batches, tris, setPass;
+        // T-0062 (BO-04: ≤ 32 vật liệu, bộ nhớ): số vật liệu đang tồn tại, bộ nhớ dùng, bộ nhớ texture (Memory, có trong bản release).
+        ProfilerRecorder materials, usedMem, texMem;
+        public long MaterialsMax { get; private set; }
+        public long UsedMemMBMax { get; private set; }
+        public long TextureMemMBMax { get; private set; }
         long sumDraw, sumTris, samples;
 
         public long DrawCallsMax { get; private set; }
@@ -23,6 +28,9 @@ namespace GameStudio
             batches = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
             tris = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
             setPass = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
+            materials = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "Material Count");
+            usedMem = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "Total Used Memory");
+            texMem = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "Texture Memory");
         }
 
         /// <summary>Lấy mẫu một khung; true khi khung này lập đỉnh draw call mới (T-0053: ghi tư thế đỉnh).</summary>
@@ -34,6 +42,9 @@ namespace GameStudio
             BatchesMax = Math.Max(BatchesMax, batches.LastValue);
             TrisMax = Math.Max(TrisMax, t);
             SetPassMax = Math.Max(SetPassMax, setPass.LastValue);
+            if (materials.Valid) MaterialsMax = Math.Max(MaterialsMax, materials.LastValue);
+            if (usedMem.Valid) UsedMemMBMax = Math.Max(UsedMemMBMax, usedMem.LastValue >> 20);
+            if (texMem.Valid) TextureMemMBMax = Math.Max(TextureMemMBMax, texMem.LastValue >> 20);
             sumDraw += d; sumTris += t; samples++;
             return peak;
         }
@@ -44,6 +55,7 @@ namespace GameStudio
         public void Dispose()
         {
             drawCalls.Dispose(); batches.Dispose(); tris.Dispose(); setPass.Dispose();
+            materials.Dispose(); usedMem.Dispose(); texMem.Dispose();
         }
     }
 }

@@ -12,6 +12,9 @@ namespace GameStudio
     {
         public const float Lod0M = 12f, ClassifyS = 0.1f;
 
+        /// <summary>T-0061 (điều kiện G-E6: A56 675k tam giác, 24 cây LOD0 ~16k tam giác/cây): khoảng LOD0 theo tier.</summary>
+        public static float Lod0For(Tier tier) => tier switch { Tier.Thap => 6f, Tier.Vua => 8f, Tier.Cao => Lod0M, _ => 16f };
+
         /// <summary>FR-WLD-23 impostorDistance theo tier (trần trên giá trị của lớp). A56 lần 2 (30/11/2026): Vừa với 30 m
         /// còn 767k tam giác vì LOD1 loài tán rộng 4,5k tam giác; 20 m giảm vành LOD1 ~3 lần.</summary>
         public static float ImpostorMaxM(Tier tier) => tier switch
@@ -30,6 +33,9 @@ namespace GameStudio
 
         EngineContext ctx;
         readonly List<VegLayer> layers = new List<VegLayer>();
+        /// <summary>T-0061: lớp cây đã nạp (công cụ đo/QA đọc).</summary>
+        public static IReadOnlyList<VegLayer> Layers => instance != null ? instance.layers : null;
+        static VegetationSystem instance;
         // [loài][mức 0..2]
         readonly Dictionary<string, Bucket[]> buckets = new Dictionary<string, Bucket[]>();
         Mesh quad;
@@ -52,6 +58,7 @@ namespace GameStudio
         public override void Init(EngineContext c)
         {
             ctx = c;
+            instance = this;
             quad = Quad();
             var root = new GameObject("tree-colliders");
             for (int i = 0; i < ColliderPool; i++)
@@ -140,7 +147,7 @@ namespace GameStudio
             {
                 var l = layers[li];
                 float far = Mathf.Min(l.ImpostorDistance, ImpostorMaxM(ctx.Tier));
-                float far2 = far * far, near2 = Lod0M * Lod0M;
+                float lod0 = Lod0For(ctx.Tier), far2 = far * far, near2 = lod0 * lod0;
                 for (int c = 0; c < l.ChunkStart.Length; c++)
                 {
                 TotalChunks++;

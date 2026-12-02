@@ -23,7 +23,13 @@ namespace GameStudio
                 mat.SetColor("_BaseColor", pbr.BaseColor);
                 mat.SetFloat("_Smoothness", 1f - Mathf.Clamp01(pbr.roughnessFactor));
                 var ti = pbr.BaseColorTexture;
-                if (ti != null && ti.index >= 0) mat.SetTexture("_BaseMap", gltf.GetTexture(ti.index));
+                if (ti != null && ti.index >= 0)
+                {
+                    var tex = gltf.GetTexture(ti.index);
+                    // T-0061: ảnh bảng màu nhỏ (2ⁿ × 4) lấy mẫu Point, không trộn ô màu ở mip thấp (chum lúc cam lúc hồng).
+                    if (tex != null && tex.height <= 8) { tex.filterMode = FilterMode.Point; tex.mipMapBias = -8f; }
+                    mat.SetTexture("_BaseMap", tex);
+                }
             }
             return mat;
         }
