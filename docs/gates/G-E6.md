@@ -21,7 +21,8 @@ risks:
   - "Ảnh QA chưa lặp lại ổn định: sau baseline mới, 3 lần chạy có 1–3/4 góc lệch 0,6–4 %, ở NPC/động vật trong khung và màu đồ bố trí (chum lúc cam, lúc hồng). Đã cho động vật/NPC đứng yên, dáng khung 0 khi chụp và ambient Custom (Unity không tự tính lại SH từ bầu trời); phần còn lại nghi phản chiếu/đèn phụ, xử lý đầu E7 cùng 4 điểm kẹt."
   - "Âm thử tổng hợp bằng ffmpeg; âm thật ElevenLabs/CC0 khi có game mẫu."
   - "Giao diện trong game là HTML (không UI Toolkit, CR-10)."
-proposal: "Chờ số đo A56 (c1, c2, c10). Nếu c1, c2 đạt: đề xuất QUA G-E6 có điều kiện (4 lần kẹt của bot xử lý ở phiếu đầu E7)."
+a56: { lan1: { fpsAvg: 57.9, fpsP5: 51.9, frameMsP95: 19.25, frameMsMax: 103, drawCallsMax: 66, drawCallsAvg: 53, trisMax: 675479, trisAvg: 298353, loadInteractiveS: 15.9, navmesh: { jobs: 72, jobsTotal: 256, framesOver100Playing: 2, frameMsMaxPlaying: 110, tileMsMax: 801.8 }, note: "draw call đỉnh 175 → 66 (đạt); tam giác đỉnh 675k > 650k (chưa đạt); NavMesh 2 khung > 100 ms lúc chơi (110 ms, chưa đạt); fps ~58" } }
+proposal: "Đề xuất QUA G-E6 có điều kiện: draw call đạt rộng (66), fps ~58; phiếu đầu E7 xử lý tam giác đỉnh (675k: LOD0 cây gần), NavMesh 2 khung 110 ms lúc chơi (chia việc dựng nhỏ hơn khi đang chơi), 4 điểm kẹt của bot, ảnh QA chưa ổn định. Cần Huy duyệt CR-10 và xác nhận c10 (chơi thử)."
 status: cho_duyet
 ---
 
