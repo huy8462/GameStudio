@@ -23,10 +23,12 @@ risks:
   - "Giao diện trong game là HTML (không UI Toolkit, CR-10)."
 a56: { lan1: { fpsAvg: 57.9, fpsP5: 51.9, frameMsP95: 19.25, frameMsMax: 103, drawCallsMax: 66, drawCallsAvg: 53, trisMax: 675479, trisAvg: 298353, loadInteractiveS: 15.9, navmesh: { jobs: 72, jobsTotal: 256, framesOver100Playing: 2, frameMsMaxPlaying: 110, tileMsMax: 801.8 }, note: "draw call đỉnh 175 → 66 (đạt); tam giác đỉnh 675k > 650k (chưa đạt); NavMesh 2 khung > 100 ms lúc chơi (110 ms, chưa đạt); fps ~58" } }
 proposal: "Đề xuất QUA G-E6 có điều kiện: draw call đạt rộng (66), fps ~58; phiếu đầu E7 xử lý tam giác đỉnh (675k: LOD0 cây gần), NavMesh 2 khung 110 ms lúc chơi (chia việc dựng nhỏ hơn khi đang chơi), 4 điểm kẹt của bot, ảnh QA chưa ổn định. Cần Huy duyệt CR-10 và xác nhận c10 (chơi thử)."
-status: cho_duyet
+huyGate: { by: Huy, at: 2026-12-02T15:27, note: "duyệt G-E6 có điều kiện kèm CR-10" }
+conditions: ["Phiếu đầu E7: tam giác đỉnh ≤ 650k (LOD0 cây gần)", "NavMesh không khung > 100 ms lúc chơi (chia việc dựng nhỏ hơn)", "4 điểm kẹt của bot", "ảnh QA lặp lại ổn định"]
+status: da_qua
 ---
 
-# Báo cáo cổng G-E6 (chờ duyệt)
+# Báo cáo cổng G-E6 (đã qua có điều kiện 02/12/2026)
 
 Đích (SRS-00 §4.3): SRS-04 FR-RTM-18…22, FR-QA-08; SRS-05 hành vi; SRS-07 (tĩnh, ADR-035); SRS-03 âm thanh, credit; AC-05-*, AC-07-01, AC-04-07. Chiến đấu (SRS-06) không bật ở game thử.
 

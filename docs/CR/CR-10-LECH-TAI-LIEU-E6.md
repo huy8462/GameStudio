@@ -4,7 +4,7 @@
 |---|---|
 | Mã | CR-10 |
 | Yêu cầu | Huy: làm trọn từng giai đoạn, duyệt một lần cuối giai đoạn |
-| Trạng thái | **Chờ duyệt** (cùng G-E6) |
+| Trạng thái | **Đã duyệt và đã áp** (Huy duyệt 02/12/2026) |
 | Người soạn | Claude, 01/12/2026 |
 | ADR kèm | Không (giao diện HTML là thay đổi thiết kế mức module, không đổi công nghệ đã chốt) |
 
@@ -68,3 +68,7 @@ E6 làm điều kiện G-E5 (đỉnh draw call), tương tác, biến game, lưu
 
 - Bước mới `dialogue.check`; bước `animals` v2, `audio` v3, `packager` v12.
 - Game cũ không có dữ liệu mới vẫn build được (danh sách rỗng).
+
+## 4. Đã áp
+
+Huy duyệt 02/12/2026 ("duyệt G-E6 có điều kiện kèm CR-10"). Tài liệu đã sửa, mỗi tài liệu có dòng lịch sử "CR-10 (Huy duyệt 02/12/2026)": DDD-02 1.6, DDD-03 1.5, DDD-04 1.8, DDD-05 1.5, DDD-07 1.2, SRS-05 1.3. Truy vết SRS, TSD, DDD, UIUX sạch.

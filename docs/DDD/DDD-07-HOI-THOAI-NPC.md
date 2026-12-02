@@ -3,8 +3,8 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | DDD-07 |
-| Phiên bản | 1.1 |
-| Ngày | 26/11/2026 |
+| Phiên bản | 1.2 |
+| Ngày | 02/12/2026 |
 | Tài liệu cha | DDD-00 `DDD-00-TONG-QUAN.md` |
 | TSD nguồn | TSD-07 v1.2 (IF-DLG-01…05, SCH-DLG-01…07, ALG-DLG-01…09, TST-DLG-01…08) |
 | SRS nguồn | SRS-07 v1.0 (FR-DLG-01…31, NFR-DLG-01…04) |
@@ -29,13 +29,13 @@ Thiết kế chi tiết ba chế độ `static`/`ai`/`hybrid`: trình chạy câ
 |---|---|---|
 | MOD-DLG-01 | `interaction/dialogue/runner.ts` | `DialogueRunner` (IF-DLG-01): chọn nút bắt đầu, duyệt nút, thực thi `do[]` qua `GameState` |
 | MOD-DLG-02 | `interaction/dialogue/tree-loader.ts`, `interaction/dialogue/compile.ts` | Nạp `dialogue/*.json`, biên dịch `if` bằng `@gamestudio/expr` một lần khi nạp |
-| MOD-DLG-03 | `interaction/dialogue/ui/dialogue-panel.ts`, `ui/dialogue-panel.css` | SCR-DLG-02 (UI Toolkit `DialoguePanel.uxml` + `.uss`, CR-02): khung thoại, lựa chọn ≥ 48 px, gợi ý AI, ô gõ, chỉ báo "đang suy nghĩ" |
+| MOD-DLG-03 | `interaction/dialogue/ui/dialogue-panel.ts`, `ui/dialogue-panel.css` | SCR-DLG-02 (UI Toolkit `DialoguePanel.uxml` + `.uss`, CR-02): khung thoại, lựa chọn ≥ 48 px, gợi ý AI, ô gõ, chỉ báo "đang suy nghĩ". CR-10 (T-0056): khung thoại HTML (gs-hud.js); câu bâng quơ ở dòng thông báo HUD |
 | MOD-DLG-04 | `interaction/dialogue/barks.ts` | Câu bâng quơ (PSC-DLG-09), bong bóng chữ pool 4 |
 | MOD-DLG-05 | `interaction/dialogue/fallback.ts` | Chọn câu dự phòng bằng RNG seed NPC; câu từ chối trong vai |
 | MOD-DLG-06 | `dialogue-ai/index.ts`, `dialogue-ai/client.ts`, `dialogue-ai/session.ts` | Module `dialogueAi`: `DialogueAiClient` (IF-DLG-02; gọi mạng bằng `UnityWebRequest`), giữ token phiên trong bộ nhớ |
 | MOD-DLG-07 | `dialogue-ai/voice-player.ts` | Phát giọng từ EP-DLG-03 qua `AudioService`: tải trọn câu M4A (AAC, ADR-037) bằng `UnityWebRequestMultimedia.GetAudioClip` rồi phát; Unity Web không phát luồng theo khối (CR-02) |
-| MOD-DLG-08 | `engine/shared/dialogue-check/{graph.ts, check.ts, report.ts}` | PSC-DLG-01, dùng chung bước build, web/app và `gs validate` |
-| MOD-DLG-09 | `engine/build/steps/dialogue-check/{step.json, index.ts}` | Bước `dialogue.check` (EP-DLG-05) |
+| MOD-DLG-08 | `engine/shared/dialogue-check/{graph.ts, check.ts, report.ts}` | PSC-DLG-01, dùng chung bước build, web/app và `gs validate`. CR-10 (T-0056): đặt trong `engine/build/steps/dialogue-check/src/check.ts` |
+| MOD-DLG-09 | `engine/build/steps/dialogue-check/{step.json, index.ts}` | Bước `dialogue.check` (EP-DLG-05). CR-10 (T-0056): đầu vào tệp `data/dialogue/*.json` + `/game.json/state` |
 | MOD-DLG-10 | `engine/build/steps/dialogue-voice/{step.json, index.ts}` | Bước `dialogue.voice` (PSC-DLG-08 phần tĩnh) |
 | MOD-DLG-11 | `engine/build/packager/src/dialogue-split.ts` | Tách hồ sơ AI ra `dialogue-profiles.json` (PSC-DLG-10) |
 | MOD-DLG-12 | `web/ai-gateway/src/dlg/routes.ts` | Fastify plugin EP-DLG-01…03, CORS riêng |
@@ -100,7 +100,7 @@ Cổng gọi Claude bằng SDK `@anthropic-ai/sdk` (`client.messages.create`), `
 
 | Mã | Cấu trúc | Đặc tả |
 |---|---|---|
-| DTO-DLG-01 | `dialogue/<id>.json` (SCH-DLG-01) | `{id, npc, start: [{node, if?: expr, priority: int}], nodes: {[id]: {speaker, text ≤ 300, milestone?: bool, next?: nodeId\|'end', choices?: [{text ≤ 80, if?: expr, do?: Action[], next: nodeId\|'end'}]}}, barks?: [{text ≤ 60, if?: expr}], fallbackLines: string[] (≥ 3 khi NPC ai/hybrid), refusalLines?: string[]}`; `Action` = `{quest_start\|quest_set\|give_item\|take_item\|set_flag\|add_counter\|fire_event: ...}` (DDD-04 PSC-RTM-05) |
+| DTO-DLG-01 | `dialogue/<id>.json` (SCH-DLG-01) | `{id, npc, start: [{node, if?: expr, priority: int}], nodes: {[id]: {speaker, text ≤ 300, milestone?: bool, next?: nodeId\|'end', choices?: [{text ≤ 80, if?: expr, do?: Action[], next: nodeId\|'end'}]}}, barks?: [{text ≤ 60, if?: expr}], fallbackLines: string[] (≥ 3 khi NPC ai/hybrid), refusalLines?: string[]}`; `Action` = `{quest_start\|quest_set\|give_item\|take_item\|set_flag\|add_counter\|fire_event: ...}` (DDD-04 PSC-RTM-05). CR-10 (T-0056): schema `dialogue/1`; hành động `{op, target, value}` (như effects), `do` ở nút |
 | DTO-DLG-02 | `npc.dialogue` (SCH-DLG-02) | `{mode: DialogueMode='static', treeRef: dialogueId, aiProfile?: AiProfile, allowFreeText: bool=false, voice?: {provider:'elevenlabs', voiceId, static: bool}}`; `AiProfile = {name, age, role, personality, voiceStyle, addressing: {self, player}, knowledge: [{milestone: 'questId.state', facts: string[]}], forbidden: string[], relations: string[], maxChars: 40..400=160, language: 'vi'\|'en'='vi', allowedActions: string[], modelTier: 'small'\|'large'='small', maxOutputTokens?: 50..400=150}` |
 | DTO-DLG-03 | `dialogue-profiles.json` (SCH-DLG-03) | `{publishId, gameTone: {genre, era, style, language, ageRating: 'all'\|'teen'}, npcs: {[npcId]: {profile: AiProfile, milestones: {[questId]: string[] /*thứ tự trạng thái*/}, allowedActions, modelTier}}}`; lưu `/srv/gs-objects/private/dialogue/<publicationId>.json` (không nằm dưới `public/`); `ai-gateway` đọc qua EP-WEB-43 |
 | DTO-DLG-04 | JWT phiên (SCH-DLG-04) | HS256, `kid: 'dlg'` từ `JWT_KEYS_FILE` của `ai-gateway`; claim `{sub: sessionId (uuid v7), pub: publicationId, lnk?: shareLinkId, exp: iat+900, iat, tl: turnsLimit}` |
@@ -417,3 +417,4 @@ Kiểm thử đơn vị cổng dùng `FakeAnthropic` (tiêm qua `Deps`), không 
 | 0.1 | 22/11/2026 | Claude | Bản đầu từ TSD-07 v1.1 |
 | 1.0 | 23/11/2026 | Huy | Duyệt bộ DDD; thay đổi sau đây theo change request |
 | 1.1 | 26/11/2026 | Claude | CR-02 (ADR-036) và ADR-037: runtime hội thoại sang C# trong Unity player (ghi chú mục 2), MOD-DLG-03 UI Toolkit, MOD-DLG-06, 07, 18, EP-DLG-03, PSC-DLG-08 giọng AAC/M4A tải trọn câu, PSC-DLG-10 và OID-DLG-02 dùng `manifest.modules.dialogueAi`; ghi chú phần AI đã bị ADR-035 bỏ, chờ CR W1 |
+| 1.2 | 02/12/2026 | Claude | CR-10 (Huy duyệt 02/12/2026): DTO-DLG-01, MOD-DLG-03, 08, 09 (T-0056) |

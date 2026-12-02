@@ -3,8 +3,8 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | SRS-05 |
-| Phiên bản | 1.2 |
-| Ngày | 30/11/2026 |
+| Phiên bản | 1.3 |
+| Ngày | 02/12/2026 |
 | Tài liệu cha | SRS-00 `SRS-00-TONG-QUAN.md` |
 | BRD nguồn | BRD-05 v0.1; BRD-00 v0.5 mục 7.10.1–7.10.4 (BR-47…74, BR-102, BR-103) |
 | Module | `characters` (khung xương, animation, LOD, retarget), `npc-ai` (máy trạng thái, tìm đường, đàn, LOD hành vi, lịch trình), `camera-player`; bước build `navmesh` |
@@ -109,7 +109,7 @@ Mỗi khung hình: `npc-ai` chọn cá thể đến lượt cập nhật theo LO
 | FR-CHR-08 | Gặp nước sâu (SRS-02 QT-WLD-08): chặn ở mép nếu `swim=false`; chuyển trạng thái bơi nếu `swim=true` | BR-50.2 | M | E2 |
 | FR-CHR-09 | Va chạm với công trình, cây lớn (có collider), NPC, động vật lớn; không ra khỏi vùng chơi | BR-50 | M | E2 |
 | FR-CHR-10 | Animation chuyển trạng thái có blend (0,2 s mặc định); tốc độ phát clip theo tốc độ di chuyển để chân không trượt; IK chân hai xương theo mặt dốc ở tier ≥ Vừa | BR-51, BR-51.1 | M | E4. CR-08: E4 có blend 0,2 s và tốc độ clip theo bước chân; IK chân tier ≥ Vừa làm ở E6 |
-| FR-CHR-11 | Âm bước chân chọn theo loại bề mặt tại vị trí chân (SRS-02 FR-WLD-16) hoặc vật liệu sàn | BR-52, BR-52.1 | S | E6 |
+| FR-CHR-11 | Âm bước chân chọn theo loại bề mặt tại vị trí chân (SRS-02 FR-WLD-16) hoặc vật liệu sàn | BR-52, BR-52.1 | S | E6. CR-10 (T-0059): bề mặt suy từ nước và độ dốc; tra ảnh surface hoãn |
 | FR-CHR-12 | Tuỳ biến ngoại hình người chơi (trang phục, màu) khi mô tả yêu cầu: danh sách lựa chọn trong `player.json.customization` | BR-53, BR-53.1 | C | Sau E7 |
 
 ### 4.2 NPC người
@@ -324,3 +324,4 @@ Mỗi khung hình: `npc-ai` chọn cá thể đến lượt cập nhật theo LO
 | 1.0 | 22/11/2026 | Claude | Huy duyệt; chấp nhận các giá trị "(đề xuất)" và đề xuất của Open item làm giá trị nền; đổi trạng thái sang Đã duyệt |
 | 1.1 | 26/11/2026 | Claude | CR-02 (ADR-036), POC-U1: FR-CHR-18 navmesh dựng theo ô lúc nạp zone trong Unity player, bước build chỉ gom nguồn |
 | 1.2 | 30/11/2026 | Claude | CR-08 (Huy duyệt 30/11/2026): FR-CHR-10 (IK chân E6), FR-CHR-39 (chờ style bible) |
+| 1.3 | 02/12/2026 | Claude | CR-10 (Huy duyệt 02/12/2026): FR-CHR-11 (T-0059) |

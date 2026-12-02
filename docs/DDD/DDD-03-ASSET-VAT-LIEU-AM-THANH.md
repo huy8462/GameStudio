@@ -3,8 +3,8 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | DDD-03 |
-| Phiên bản | 1.4 |
-| Ngày | 01/12/2026 |
+| Phiên bản | 1.5 |
+| Ngày | 02/12/2026 |
 | Tài liệu cha | DDD-00 `DDD-00-TONG-QUAN.md` |
 | TSD nguồn | TSD-03 v1.2 (IF-AST-01…06, SCH-AST-01…06, ALG-AST-01…15, TST-AST-01…10) |
 | SRS nguồn | SRS-03 v1.1 (FR-AST-01…40, NFR-AST-01…04) |
@@ -287,6 +287,8 @@ CR-06 (T-0025): nút texture liền mép theo cấu tạo; `assets/materials/<id
 Tải `.hdr`/`.exr` 4K; tier Thấp/Vừa giảm 2K; ở build (CR-02) Python/numpy chiếu equirect → cubemap 6 mặt, tiền lọc GGX theo mip (độ nhám 0…1, 6 mip, lấy mẫu quan trọng 256 mẫu/texel, seed cố định) → mã RGBM → KTX2 UASTC; tính 9 hệ số SH bậc 2 cho ánh sáng môi trường → `hdri/<id>.sh.json`. Runtime gán cubemap cho `RenderSettings.customReflectionTexture` và SH cho `RenderSettings.ambientProbe` (không tính lọc lúc chạy). CR-06 (T-0030): thêm `env-rgbm.bin` (cubemap GGX RGBM thô, vì KTX for Unity 3.8 chưa nạp cubemap); SH tính sau khi kẹp radiance ≤ 2 (mặt trời có đèn riêng, tránh rung SH); runtime đổi sang `SphericalHarmonicsL2` bằng tỉ lệ đo qua `Evaluate`, cubemap phản chiếu RGBA32 (RGBAHalf lỗi trên WebGL).
 
 ### PSC-AST-11 Âm thanh (ALG-AST-11)
+
+> CR-10 (T-0059): clip sfx < 2 s dung sai ±1,5 LU; clip chạm trần −1,5 dBTP chấp nhận khi nhỏ hơn đích (bước audio v3); `manifest.audio.sfx` (id → M4A, nạp lúc cần). Hoãn: âm thật ElevenLabs/CC0, nhạc nền.
 ```
 loudnorm 2 lượt: ffmpeg -i in -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -  → đọc measured_*
                  ffmpeg -i in -af loudnorm=I=-16:...:measured_I=..:linear=true out.wav
@@ -363,7 +365,7 @@ LIMIT 48 OFFSET $page*48;
 | CFG-AST-02 | `assetCaps` trong `budgets.json` | prop nhỏ 3k, prop vừa 8k, nhà 15k, cây 8k, nhân vật 12k, động vật 8k tri LOD0 (DDD đề xuất) | `games/<id>/data/budgets.json`. CR-08: `budgets.json assetCaps` tuỳ chọn; vật liệu ≤ 4 là ngưỡng cứng |
 | CFG-AST-03 | Tải | 500 MB, 60 s, chỉ HTTPS | `safe-fetch.ts` |
 | CFG-AST-04 | `batchConfirmThreshold` | 2 USD (OI-AST-04) | `ai_config` / `tools/ai-prices.json` |
-| CFG-AST-05 | Âm thanh | −16 LUFS, AAC/M4A 128 kbps stereo, nền và giọng 96 kbps mono (ADR-037) | `audio/src/encode.ts` |
+| CFG-AST-05 | Âm thanh | −16 LUFS, AAC/M4A 128 kbps stereo, nền và giọng 96 kbps mono (ADR-037) | `audio/src/encode.ts`. CR-10 (T-0059): sfx < 2 s ±1,5 LU |
 | CFG-AST-06 | Đồng bộ màu | hệ số pha 0,7 (TSD đề xuất), tileable ΔE ≤ 3 | `material-sync.ts`, `tileable.ts` |
 
 ---
@@ -440,3 +442,4 @@ LIMIT 48 OFFSET $page*48;
 | 1.2 | 29/11/2026 | Claude | CR-06 (Huy duyệt 29/11/2026): MOD-AST-11, 12 (phần Python và bước materials đã có; gói TS hoãn E4), PSC-AST-09 (nút liền mép, `_settings.json`), PSC-AST-10 (`env-rgbm.bin`, SH kẹp ≤ 2, SphericalHarmonicsL2, RGBA32), MOD-AST-13, PSC-AST-11 (bước audio, AudioSystem; đổi âm nền theo zone/mốc giờ hoãn), schema vật liệu/hdri-sh/audio-index hoãn E4 (T-0025, T-0030, T-0031) |
 | 1.3 | 30/11/2026 | Claude | CR-08 (Huy duyệt 30/11/2026): MOD-AST-01, 03, 04, 05, 07, 08, 09, 10, 17, DTO-AST-01, CFG-AST-02 theo mã E4 và phần hoãn (T-0041…T-0046) |
 | 1.4 | 01/12/2026 | Claude | CR-09 (Huy duyệt 01/12/2026): PSC-AST-05 vật liệu bảng màu một primitive (T-0048) |
+| 1.5 | 02/12/2026 | Claude | CR-10 (Huy duyệt 02/12/2026): PSC-AST-11, CFG-AST-05 âm hiệu ứng (T-0059) |
