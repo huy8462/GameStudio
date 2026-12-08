@@ -3,9 +3,11 @@
 // (asset, mức): LOD0 < Lod0M (đổ bóng), xa hơn LOD1 (nếu có); phân loại lại 0,5 s hoặc khi camera nhảy. Collider đơn giản
 // (collider.json: hộp hoặc viên nang) đặt một lần cho mọi đối tượng. Toạ độ dữ liệu: x đông, z bắc, yaw rad từ +x về +z;
 // mesh glTFast đã lật X nên ma trận có S(−1, 1, 1) (shader TreeWind Cull Off).
+// T-0064: đối tượng có visibleIf (biểu thức trạng thái game) chỉ vẽ và có va chạm khi đúng; đánh giá lại khi GameState đổi.
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading.Tasks;
+using GameStudio.Expr;
 using GLTFast;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -25,6 +27,10 @@ namespace GameStudio
             public TreeLod Lod0, Lod1;
             public readonly List<Matrix4x4> All = new List<Matrix4x4>();
             public readonly List<Vector3> Pos = new List<Vector3>();
+            public readonly List<string> CondSrc = new List<string>();
+            public readonly List<GameObject> Col = new List<GameObject>();
+            public CompiledExpr[] Cond;
+            public bool[] Shown;
             public Matrix4x4[] Near = new Matrix4x4[16], Far = new Matrix4x4[16];
             public int NearN, FarN;
         }
@@ -32,6 +38,7 @@ namespace GameStudio
         EngineContext ctx;
         readonly List<Kind> kinds = new List<Kind>();
         float nextClassify;
+        int stateVersion = -1;
         Vector3 lastCam = new Vector3(float.MaxValue, 0, 0);
         Transform hidden;
         public int Objects { get; private set; }
@@ -90,18 +97,20 @@ namespace GameStudio
                 var rot = Quaternion.Euler(0, yawDeg, 0);
                 k.All.Add(Matrix4x4.TRS(p, rot, new Vector3(-s, s, s)));
                 k.Pos.Add(p);
-                AddCollider(root, k.Ref, p, rot, s);
+                k.CondSrc.Add(MiniJson.Str(o, "visibleIf"));
+                k.Col.Add(AddCollider(root, k.Ref, p, rot, s));
                 Objects++;
             }
             nextClassify = 0;
+            stateVersion = -1; // đánh giá visibleIf cho đối tượng mới nạp
             ctx.Perf?.Extra.Add("placement", $"{{\"zone\":\"{zone}\",\"objects\":{Objects},\"assets\":{kinds.Count}}}");
         }
 
         readonly Dictionary<string, Dictionary<string, object>> colliderOf = new Dictionary<string, Dictionary<string, object>>();
 
-        void AddCollider(Transform root, string key, Vector3 p, Quaternion rot, float s)
+        GameObject AddCollider(Transform root, string key, Vector3 p, Quaternion rot, float s)
         {
-            if (!colliderOf.TryGetValue(key, out var c) || c == null) return;
+            if (!colliderOf.TryGetValue(key, out var c) || c == null) return null;
             var go = new GameObject(key);
             go.transform.SetParent(root, false);
             go.transform.SetPositionAndRotation(p, rot);
@@ -120,6 +129,38 @@ namespace GameStudio
                 var bc = go.AddComponent<BoxCollider>();
                 bc.center = center;
                 bc.size = V3(c, "size") * s;
+            }
+            return go;
+        }
+
+        /// <summary>T-0064: biên dịch visibleIf một lần, đánh giá lại khi GameState.Version đổi; bật/tắt collider theo.</summary>
+        void Refresh()
+        {
+            var st = ctx.State;
+            if (st == null || st.Version == stateVersion) return;
+            stateVersion = st.Version;
+            foreach (var k in kinds)
+            {
+                int n = k.All.Count;
+                if (k.Cond == null)
+                {
+                    k.Cond = new CompiledExpr[n];
+                    k.Shown = new bool[n];
+                    for (int i = 0; i < n; i++)
+                    {
+                        k.Shown[i] = true;
+                        if (!string.IsNullOrEmpty(k.CondSrc[i])) k.Cond[i] = st.Compile(k.CondSrc[i], "bố trí " + k.Ref, out _);
+                    }
+                }
+                for (int i = 0; i < n; i++)
+                {
+                    if (k.Cond[i] == null) continue;
+                    bool on = st.Check(k.Cond[i]);
+                    if (on == k.Shown[i]) continue;
+                    k.Shown[i] = on;
+                    if (k.Col[i] != null) k.Col[i].SetActive(on);
+                    nextClassify = 0f;
+                }
             }
         }
 
@@ -157,6 +198,7 @@ namespace GameStudio
         {
             if (kinds.Count == 0 || ctx.Camera == null) return;
             var cam = ctx.Camera.transform.position;
+            Refresh();
             if (t >= nextClassify || (cam - lastCam).sqrMagnitude > 4f)
             {
                 lastCam = cam;
@@ -166,6 +208,7 @@ namespace GameStudio
                     k.NearN = k.FarN = 0;
                     for (int i = 0; i < k.All.Count; i++)
                     {
+                        if (k.Shown != null && !k.Shown[i]) continue;
                         bool near = k.Lod1 == null || (k.Pos[i] - cam).sqrMagnitude < Lod0M * Lod0M;
                         if (near) Push(ref k.Near, ref k.NearN, k.All[i]); else Push(ref k.Far, ref k.FarN, k.All[i]);
                     }

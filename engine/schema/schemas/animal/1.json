@@ -44,12 +44,47 @@
     },
     "fleeRadius": { "type": "number", "minimum": 0 },
     "temperament": {
-      "description": "T-0058 (FR-CHR-27): than_thien lại gần/đi theo, nhut_nhat bỏ chạy trong fleeRadius, tho_o tránh đường rồi tiếp tục, hung_du chỉ khi bật chiến đấu (coi như tho_o)",
-      "enum": ["than_thien", "nhut_nhat", "tho_o", "hung_du"]
+      "description": "T-0058 (FR-CHR-27): than_thien lại gần/đi theo, nhut_nhat bỏ chạy trong fleeRadius, tho_o tránh đường rồi tiếp tục, hung_du chỉ khi bật chiến đấu (coi như tho_o); T-0064: san_dem ẩn ban ngày, ban đêm đuổi người chơi theo nightChase (không phải chiến đấu)",
+      "enum": ["than_thien", "nhut_nhat", "tho_o", "hung_du", "san_dem"]
     },
     "herd": { "type": "boolean", "description": "T-0058 (FR-CHR-26): đi theo đàn, cá thể đầu là con đầu đàn" },
     "minDepth": { "type": "number", "minimum": 0 },
     "perchTags": { "type": "array", "items": { "type": "string" } },
-    "adoptable": { "type": "boolean" }
+    "adoptable": { "type": "boolean" },
+    "nightChase": {
+      "description": "T-0064: tham số tính cách san_dem",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "radiusM": { "type": "number", "exclusiveMinimum": 0, "maximum": 60 },
+        "catchM": { "type": "number", "exclusiveMinimum": 0, "maximum": 5 },
+        "cooldownS": { "type": "number", "minimum": 0, "maximum": 60 },
+        "fromHour": { "type": "number", "minimum": 0, "maximum": 24 },
+        "toHour": { "type": "number", "minimum": 0, "maximum": 24 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "effects": { "type": "array", "maxItems": 8, "items": { "$ref": "../interaction/1.json#/$defs/effect" } },
+        "safe": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": ["center", "radiusM"],
+            "additionalProperties": false,
+            "properties": {
+              "center": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+              "radiusM": { "type": "number", "exclusiveMinimum": 0 },
+              "if": { "type": "string", "minLength": 1, "maxLength": 512 }
+            }
+          }
+        },
+        "respawnIf": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "respawnEffects": {
+          "type": "array",
+          "maxItems": 8,
+          "items": { "$ref": "../interaction/1.json#/$defs/effect" }
+        },
+        "respawnMessage": { "type": "string", "minLength": 1, "maxLength": 200 }
+      }
+    }
   }
 }

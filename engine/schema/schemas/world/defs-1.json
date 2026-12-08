@@ -51,6 +51,12 @@
         "snap": {
           "type": "boolean",
           "description": "T-0045: true = position[1] tính từ mặt đất (bước placement cộng độ cao địa hình)"
+        },
+        "visibleIf": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "description": "T-0064: biểu thức @gamestudio/expr; đối tượng chỉ hiện (và có va chạm) khi đúng, ví dụ flag.trai_xong hoặc !flag.go_1"
         }
       }
     },

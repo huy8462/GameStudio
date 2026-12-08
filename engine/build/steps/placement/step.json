@@ -1,6 +1,6 @@
 {
   "id": "placement",
-  "version": "1",
+  "version": "2",
   "description": "T-0045 (EP-WLD-08, MOD-WLD-11, PSC-WLD-12; FR-WLD-25…27, FR-AST-29): bố trí theo luật (Poisson, dốc, nước, lưới chiếm chỗ 0,5 m) + đối tượng đặt tay; kiểm provenance mọi asset dùng (thiếu → lỗi chỉ rõ asset); placement/placement.json + glb asset.",
   "deps": ["terrain.erode", "water"],
   "inputs": {

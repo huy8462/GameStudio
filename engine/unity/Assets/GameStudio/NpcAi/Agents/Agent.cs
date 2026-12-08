@@ -14,6 +14,8 @@ namespace GameStudio
         public string[] Rest;
         /// <summary>T-0059: animal.sounds (hành vi → id clip); null khi loài không có tiếng.</summary>
         public Dictionary<string, string[]> Sounds;
+        /// <summary>T-0064: tính cách san_dem (animal.nightChase); null với loài khác.</summary>
+        public NightChase Night;
         public readonly List<Agent> Members = new List<Agent>();
     }
 
@@ -48,6 +50,8 @@ namespace GameStudio
         public bool Moving, Visible = true, Flying, Scared, SoundFlee;
         /// <summary>T-0063: đang ở dải đám đông xa (CrowdInstancing vẽ thay renderer).</summary>
         public bool Far;
+        /// <summary>T-0064: sinh vật đêm ban ngày (ẩn, không chạy hành vi); đang đuổi người chơi.</summary>
+        public bool Hidden, Chasing;
         public float NextSound;
         public int PathIdx;
         public Renderer[] Renderers;

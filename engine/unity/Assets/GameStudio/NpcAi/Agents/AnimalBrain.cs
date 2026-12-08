@@ -61,7 +61,7 @@ namespace GameStudio
                 if (d2 > 2.25f) { a.Target = player; a.Moving = true; a.Speed = k.Walk; a.Until = t + 5f; }
                 else if (a.Moving) { Face(a, player, dt); Rest(a, t); }
             }
-            else if (k.Temperament != "nhut_nhat" && d2 < AvoidM * AvoidM && !a.Scared)
+            else if (k.Temperament != "nhut_nhat" && k.Night == null && d2 < AvoidM * AvoidM && !a.Scared)
             {
                 // tho_o: bước sang bên rồi làm tiếp.
                 var side = Vector3.Cross(Vector3.up, (player - pos).normalized);

@@ -81,6 +81,7 @@ namespace GameStudio
                 Radius = (float)MiniJson.Num(spawn, "radiusM", 15), MinDepth = (float)MiniJson.Num(o, "minDepth", 0.4),
                 Temperament = MiniJson.Str(o, "temperament") ?? "tho_o", Herd = o.TryGetValue("herd", out var hb) && hb is bool hbb && hbb,
             };
+            if (k.Temperament == "san_dem") k.Night = NightChase.Read(MiniJson.Obj(o.TryGetValue("nightChase", out var ncv) ? ncv : null)) ?? new NightChase();
             k.Rest = RestClips(k.Family);
             var snd = MiniJson.Obj(o.TryGetValue("sounds", out var sdv) ? sdv : null);
             if (snd != null && snd.Count > 0)
@@ -116,6 +117,7 @@ namespace GameStudio
                 var rng = new Pcg32(Pcg32.DeriveSeed("animal", zone, k.Id, i));
                 var a = new Agent { K = k, Index = i, T = go.transform, A = body.GetComponentInChildren<Animation>(), Rng = rng, Angle = (float)rng.Float() * 360f, Renderers = go.GetComponentsInChildren<Renderer>() };
                 if (npc) a.Npc = ReadNpc(o);
+                if (k.Night != null) a.Hidden = !k.Night.IsNight(TimeOfDaySystem.Hour);
                 var p = npc ? new Vector3(k.Home.x, 0, k.Home.y) : RandomPoint(k, rng);
                 go.transform.SetPositionAndRotation(Ground(p, k.Family), Quaternion.Euler(0, npc ? a.Npc.Yaw : a.Angle, 0));
                 AnimalBrain.Rest(a, 0f);
@@ -263,6 +265,7 @@ namespace GameStudio
                     NpcBrain.Tick(a, this, player, step, t, ctx.Log, ctx.Nav);
                     if (bark) { var line = NpcBrain.Bark(a, player, t, ctx.State); if (line != null) GsBridge.Ui("{\"t\":\"info\",\"text\":" + UiBridgeSystem.Q(line) + "}"); }
                 }
+                else if (a.K.Night != null && !NightHunter.Tick(a, this, player, step, t, ctx.State)) { a.SetVisible(false); a.Far = false; }
                 else AnimalBrain.Tick(a, this, player, step, t);
                 if (period == 0f && !bird && a.K.Family != "ca") Push(a);
             }
@@ -273,6 +276,7 @@ namespace GameStudio
         /// <summary>Dải hiển thị: đủ chi tiết / đám đông xa (CrowdInstancing) / ẩn.</summary>
         void Cull(Agent a, float d2, float crowdFar)
         {
+            if (a.Hidden) { a.SetVisible(false); a.Far = false; return; }
             if (crowd.Has(a.K))
             {
                 bool near = d2 < CrowdInstancing.NearM * CrowdInstancing.NearM;
