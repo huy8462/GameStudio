@@ -1,6 +1,6 @@
 {
   "id": "terrain.erode",
-  "version": "1",
+  "version": "2",
   "description": "EP-WLD-03, MOD-WLD-06, PSC-WLD-06: xói mòn hạt + nhiệt trên heightfield của world.heightfield (T-0008)",
   "deps": ["world.heightfield"],
   "inputs": {

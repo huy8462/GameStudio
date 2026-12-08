@@ -89,7 +89,13 @@
       "properties": {
         "iterations": { "type": "integer", "minimum": 0 },
         "strength": { "type": "number", "minimum": 0, "maximum": 1 },
-        "mask": { "type": "string" }
+        "mask": { "type": "string" },
+        "terraceM": {
+          "type": "number",
+          "minimum": 0.25,
+          "maximum": 8,
+          "description": "T-0064: bậc khối sau xói mòn (làm tròn xuống bội số m), cho phong cách thế giới khối vuông"
+        }
       }
     }
   }

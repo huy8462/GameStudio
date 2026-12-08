@@ -8,7 +8,7 @@ from typing import Any
 import numpy as np
 
 from gsrng import Pcg32
-from heightfield.erode import ErodeParams, _thermal, erode, particle_count, particle_starts, to_r8
+from heightfield.erode import ErodeParams, _thermal, erode, particle_count, particle_starts, terrace, to_r8
 from heightfield.procedural import build
 
 SQUARE = [[-100.0, -100.0], [100.0, -100.0], [100.0, 100.0], [-100.0, 100.0]]
@@ -85,3 +85,11 @@ def test_thermal_flattens_spike() -> None:
 def test_to_r8() -> None:
     assert to_r8(np.zeros((2, 2))).max() == 0
     assert to_r8(np.array([[0.0, 2.0, 4.0]])).tolist() == [[0, 128, 255]]
+
+
+def test_terrace_lam_tron_xuong_bac() -> None:
+    h = np.array([[0.2, 0.99, 1.0], [1.7, 2.49, -0.3]], dtype=np.float32)
+    out = terrace(h, 1.0)
+    assert out.dtype == np.float32
+    assert out.tolist() == [[0.0, 0.0, 1.0], [1.0, 2.0, -1.0]]
+    assert terrace(h, 0) is h
