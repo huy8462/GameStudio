@@ -162,8 +162,9 @@ const hop = {
 
 registerGenerator({
   family: 'khoi',
-  version: '1.0.0',
+  version: '1.1.0',
   capKind: 'prop-vua',
+  lodKeep: true,
   paramsSchema: {
     type: 'object',
     required: ['kieu'],

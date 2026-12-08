@@ -1,6 +1,6 @@
 {
   "id": "lighting.bake",
-  "version": "4",
+  "version": "5",
   "description": "T-0050 (EP-WLD-09, MOD-WLD-12, PSC-WLD-13; FR-WLD-28, 30): nướng lightmap địa hình theo zone cho mỗi mốc timeOfDay baked (Blender 5.2 Cycles CPU), cây và đồ bố trí làm vật che, RGBM M = 8 → KTX2 UASTC tuyến tính; cache theo mốc trong build/lighting-cache. assets/lighting/_settings.json (atlasPx, samples, gridStepM) ghi đè tham số (nướng thử nhanh).",
   "deps": ["terrain.erode", "trees", "vegetation", "placement"],
   "inputs": {

@@ -85,7 +85,7 @@ async function forgeOne(
   const mb = g.build(params, new Pcg32(deriveSeed(seed, g.family, g.version)));
   if (triCount(mb) === 0) throw Object.assign(new Error('generator không sinh tam giác nào'), { code: 'ERR-CLI-01' });
   const cap = (o.caps ?? DEFAULT_CAPS)[g.capKind] ?? 8000;
-  const lods = await makeLods(toDocument(mb, id, r.materialRefs), cap);
+  const lods = await makeLods(toDocument(mb, id, r.materialRefs), cap, g.lodKeep === true);
   const version = nextVersion(reg, id);
   const rel = `models/${id}/v${version}`;
   let bytes = 0;

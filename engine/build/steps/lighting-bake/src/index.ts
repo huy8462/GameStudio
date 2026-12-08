@@ -120,14 +120,17 @@ export async function run(
   if (place && existsSync(pj)) {
     const doc = JSON.parse(readFileSync(pj, 'utf8')) as {
       assets: Record<string, { lod0: string }>;
-      objects: { asset: string; x: number; y: number; z: number; yaw: number; scale: number }[];
+      objects: { asset: string; x: number; y: number; z: number; yaw: number; scale: number; visibleIf?: string }[];
     };
     for (const [ref, f] of Object.entries(doc.assets).sort()) {
       const dst = join(ctx.tmpDir, 'occ', `${ref.replace('@', '_')}.glb`);
       await plainGlb(join(place.outDir, 'placement', f.lod0), dst);
       occluders.push({
         glb: dst,
-        instances: doc.objects.filter((o) => o.asset === ref).map((o) => [o.x, o.y, o.z, o.yaw, o.scale]),
+        // T-0064: vật visibleIf hiện/ẩn lúc chơi → không nướng bóng (bóng tĩnh sẽ nằm sai khi vật ẩn).
+        instances: doc.objects
+          .filter((o) => o.asset === ref && !o.visibleIf)
+          .map((o) => [o.x, o.y, o.z, o.yaw, o.scale]),
       });
     }
   }

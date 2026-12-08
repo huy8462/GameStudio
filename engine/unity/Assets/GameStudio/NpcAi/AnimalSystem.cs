@@ -234,6 +234,7 @@ namespace GameStudio
                 foreach (var a in agents)
                 {
                     if (a.A != null && a.Clip != null && a.A[a.Clip] != null) { a.A[a.Clip].time = 0f; a.A[a.Clip].speed = 0f; }
+                    if (a.K.Night != null) a.Hidden = !a.K.Night.IsNight(TimeOfDaySystem.Hour); // giờ đặt sau lúc sinh
                     Cull(a, (a.T.position - vc).sqrMagnitude, vf);
                     if (a.Far) crowd.Add(a, 0f);
                 }

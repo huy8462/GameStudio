@@ -184,8 +184,12 @@ namespace GameStudio
                 var mf = r.GetComponent<MeshFilter>();
                 if (mf == null || mf.sharedMesh == null) continue;
                 var mats = r.sharedMaterials;
+                // T-0064: glb lượng tử hoá (KHR_mesh_quantization) đặt tỉ lệ + dời trên node; vẽ instanced phải nhân vào,
+                // nếu không vật bị co về hộp ~1 m (trước chỉ lộ ở vật lớn: cửa hang, tàn tích của game mẫu).
+                var local = go.transform.worldToLocalMatrix * r.transform.localToWorldMatrix;
                 for (int sm = 0; sm < mf.sharedMesh.subMeshCount && sm < mats.Length; sm++)
                 {
+                    lod.Local.Add(local);
                     lod.Meshes.Add(mf.sharedMesh);
                     lod.Materials.Add(mats[sm]);
                     lod.SubMeshes.Add(sm);
@@ -227,6 +231,8 @@ namespace GameStudio
             a[n++] = m;
         }
 
+        static Matrix4x4[] scratch = new Matrix4x4[Batch];
+
         static void Draw(TreeLod lod, Matrix4x4[] m, int n, ShadowCastingMode shadows)
         {
             if (n == 0) return;
@@ -235,7 +241,18 @@ namespace GameStudio
                 RenderStats.Note(lod.Materials[k]);
                 var rp = new RenderParams(lod.Materials[k]) { shadowCastingMode = shadows, receiveShadows = true };
                 int sub = k < lod.SubMeshes.Count ? lod.SubMeshes[k] : 0;
-                for (int s = 0; s < n; s += Batch) Graphics.RenderMeshInstanced(rp, lod.Meshes[k], sub, m, Mathf.Min(Batch, n - s), s);
+                var local = k < lod.Local.Count ? lod.Local[k] : Matrix4x4.identity;
+                if (local.isIdentity)
+                {
+                    for (int s = 0; s < n; s += Batch) Graphics.RenderMeshInstanced(rp, lod.Meshes[k], sub, m, Mathf.Min(Batch, n - s), s);
+                    continue;
+                }
+                for (int s = 0; s < n; s += Batch)
+                {
+                    int c = Mathf.Min(Batch, n - s);
+                    for (int i = 0; i < c; i++) scratch[i] = m[s + i] * local;
+                    Graphics.RenderMeshInstanced(rp, lod.Meshes[k], sub, scratch, c, 0);
+                }
             }
         }
     }

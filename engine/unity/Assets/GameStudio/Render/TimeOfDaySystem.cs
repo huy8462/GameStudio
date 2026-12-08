@@ -107,7 +107,9 @@ namespace GameStudio
             if (rect != null && rect.Count == 4)
             {
                 float x0 = F(rect[0]), z0 = F(rect[1]), x1 = F(rect[2]), z1 = F(rect[3]);
-                Shader.SetGlobalVector(LmRect, new Vector4(x0, z0, Mathf.Max(1f, x1 - x0), Mathf.Max(1f, z1 - z0)));
+                // T-0064: ảnh PNG → KTX2 giữ hàng đầu = z lớn nhất, Unity coi hàng đầu là v = 0 → bóng nướng bị lật
+                // theo z (bóng lửa trại ở (3, 3) hiện ở (3, −3)). Đảo v ở đây: v = (z1 − z) / D, cả địa hình lẫn cỏ.
+                Shader.SetGlobalVector(LmRect, new Vector4(x0, z1, Mathf.Max(1f, x1 - x0), -Mathf.Max(1f, z1 - z0)));
             }
             var arr = MiniJson.Arr(doc != null && doc.TryGetValue("stops", out var sv) ? sv : null);
             if (arr != null)
