@@ -3,8 +3,8 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | DDD-04 |
-| Phiên bản | 1.8 |
-| Ngày | 02/12/2026 |
+| Phiên bản | 1.9 |
+| Ngày | 09/12/2026 |
 | Tài liệu cha | DDD-00 `DDD-00-TONG-QUAN.md` |
 | TSD nguồn | TSD-04 v1.2 (IF-RTM-01…05, SCH-RTM-01…10, ALG-RTM-01…07, IF-CLI-01…04, ALG-CLI-01…08, ALG-QA-01…06, TST-RTM-01…08, TST-QA-01…04, TST-CLI-01…08); TSD-00 v1.2 (ALG-GEN-05, SCH-GEN-07) |
 | SRS nguồn | SRS-04 v1.1 (FR-RTM-01…23, FR-QA-01…10, FR-CLI-01…12, NFR-RTM-01…03, NFR-QA-01…02, NFR-CLI-01, 02; CR-01 làm tiếp/cập nhật game) |
@@ -39,7 +39,7 @@ DDD này là hợp đồng chi tiết dùng chung: khung runtime (hệ thống, 
 | MOD-RTM-10 | `UI/UiSystem.cs`, `UI/Hud.uxml`, `UI/Menu.uxml`, `UI/Settings.uxml`, `UI/Credits.uxml`, `UI/DevOverlay.uxml`, `UI/LoadingScreen.uxml`, `UI/I18n.cs`, `UI/gs.uss` | UI Toolkit, SCR-RTM-01…06 (màn tải đầu tiên trước khi player sẵn sàng do trang nạp vẽ bằng HTML). CR-10 (T-0055, T-0056): HUD, menu, cài đặt, credit, khung thoại vẽ bằng HTML trên trang (`WebGLTemplates/GameStudio/gs-hud.js`), cầu `gs:ui` + `UiCommand` (`Interaction/UiBridgeSystem.cs`); không dùng UI Toolkit |
 | MOD-RTM-11 | `Audio/AudioSystem.cs`, `Audio/GsMixer.mixer`, `Audio/SpatialPool.cs`, `Audio/Ambience.cs` | `AudioMixer` bus tổng/nhạc/hiệu ứng/giọng, nguồn 3D pool, âm nền theo vùng/mốc |
 | MOD-RTM-12 | `Save/SaveStore.cs` + `Plugins/WebGL/gs-save.jslib` | IndexedDB `gs-save`. CR-10 (T-0054): `Interaction/SaveSystem.cs` + `gs-save.jslib`; lưu 60 s và sau tương tác; tắt ở ?nosave, ?view, ?perf, mode test/preview |
-| MOD-RTM-13 | `Perf/PerfMonitor.cs`, `Perf/Histogram.cs`, `Perf/RenderStats.cs` (`ProfilerRecorder`, `FrameTimingManager`), `Perf/PerfRoute.cs`, `Perf/Sender.cs` | fps, P5/P1, draw call/batch/tri, thời gian GPU khi có, route đo, gửi API-WEB-60. CR-10 (T-0053): perf ghi `peak` (tư thế camera ở khung đỉnh); navmesh tách khung > 100 ms lúc chơi |
+| MOD-RTM-13 | `Perf/PerfMonitor.cs`, `Perf/Histogram.cs`, `Perf/RenderStats.cs` (`ProfilerRecorder`, `FrameTimingManager`), `Perf/PerfRoute.cs`, `Perf/Sender.cs` | fps, P5/P1, draw call/batch/tri, thời gian GPU khi có, route đo, gửi API-WEB-60. CR-10 (T-0053): perf ghi `peak` (tư thế camera ở khung đỉnh); navmesh tách khung > 100 ms lúc chơi CR-11 (T-0061, T-0062): JSON rút gọn `perf-gon/1` trên trang nạp (nút Đủ/Gọn, `?perffull=1`); số vật liệu tự đếm ở `Perf/RenderStats.cs` (Material Count = 0 trên Web). |
 | MOD-RTM-14 | `Interaction/ActionCatalog.cs` | Danh mục hành động và sự kiện mà dữ liệu game được dùng (IF-RTM-05); không còn API cho script TS riêng game (FR-RTM-04) |
 | MOD-RTM-15 | `engine/shared/expr/src/{lexer.ts, parser.ts, ast.ts, check.ts, compile.ts, index.ts}`; bản C# `Shared/Expr/{Lexer.cs, Parser.cs, Check.cs, Compile.cs}` (namespace `GameStudio.Expr`, mẫu `TryXxx` thay `Result`); vector chung `engine/shared/expr/vectors/*.json` (`table.json`) | Biểu thức an toàn: TS ở build/Web Studio, C# trong player, cùng bộ vector kiểm (bản C# của `@gamestudio/rng` ở `Shared/Rng/Pcg32.cs`, namespace `GameStudio`, dùng vector `gen_rng_vectors.py` và `engine/shared/rng/vectors.json` có thêm shuffle, pick; CR-06, T-0027) |
 | MOD-RTM-16 | `EditorMode/EditorMode.cs`, `Bridge/EditorBridgeReceiver.cs`, `Plugins/WebGL/gs-bridge.jslib`, `EditorMode/Gizmo.cs`, `EditorMode/Picking.cs` (CR-03: không dùng tên thư mục `Editor/`, tên này dành cho mã build-time như `Build/Editor/`) | Phía player của `EditorBridge` (TSD-08 IF-WEB-05), chỉ bật khi `mode='preview'` |
@@ -61,7 +61,7 @@ DDD này là hợp đồng chi tiết dùng chung: khung runtime (hệ thống, 
 | MOD-CLI-10 | `engine/build/packager/src/publish-diff.ts`, `engine/build/packager/src/source-snapshot.ts` | Bản chụp `.source-data.json.zst`, tính `changes[]` theo đối tượng (ALG-CLI-08) |
 | MOD-QA-01 | `engine/qa/src/{run.ts, light.ts, full.ts, server.ts, browser.ts}` | QA nhẹ/đầy đủ, máy chủ tĩnh cục bộ, Playwright |
 | MOD-QA-02 | `engine/qa/src/visual/{capture.ts, compare.ts, baseline.ts}` | Chụp góc, SSIM + pixelmatch, baseline. Hiện có (CR-07, T-0038): `visual/{png, compare, capture, run-visual}.ts`, SSIM khối 8×8 + tỉ lệ điểm ảnh khác tự viết (thay pixelmatch), chụp Chromium SwiftShader 640×360 qua bản build Unity player với `?view=x,y,z,yaw,pitch` (thời gian dừng, gió 0, báo `view-ready/1`, chờ ảnh đứng yên); baseline `games/<id>/qa/baseline/{<view>.png, baseline.json}` kèm người và lý do; lệnh `engine qa --visual [--accept-baseline ids\|all --reason --by]`. CR-08 (T-0040): chụp `?view=` tắt bóng mặc định (`?viewshadow=1` giữ), chờ nạp bất đồng bộ (`PendingLoads`); gói chụp là gói packager mới nhất theo thời điểm |
-| MOD-QA-03 | `engine/qa/src/bot/{bot-runner.ts, goals.ts, detectors.ts}` | Bot playtest. CR-10 (T-0060): bot chạy trong player (`Perf/BotSystem.cs`, ?bot=, bước 1/20 s, camera tắt), `engine qa --bot` (`engine/qa/src/bot.ts`, `cli/commands/qa-bot.ts`), báo cáo qa-bot/1; phân biệt bị chắn/kẹt; kịch bản qua `--goals` |
+| MOD-QA-03 | `engine/qa/src/bot/{bot-runner.ts, goals.ts, detectors.ts}` | Bot playtest. CR-10 (T-0060): bot chạy trong player (`Perf/BotSystem.cs`, ?bot=, bước 1/20 s, camera tắt), `engine qa --bot` (`engine/qa/src/bot.ts`, `cli/commands/qa-bot.ts`), báo cáo qa-bot/1; phân biệt bị chắn/kẹt; kịch bản qua `--goals` CR-11 (T-0061, T-0064): bot né vật cản cục bộ; lúc bắt đầu đặt lại giờ ngày đêm và động vật để hai lần chạy trùng. |
 | MOD-QA-04 | `engine/qa/src/inspector/{gl-wrap.ts, stats.ts}` | Bọc `WebGL2RenderingContext`, đếm lệnh vẽ, đọc pixel |
 | MOD-QA-05 | `engine/qa/src/report/{summarize.ts, merge.ts}` | Gộp báo cáo, `summary` ≤ 20 dòng |
 
@@ -188,7 +188,7 @@ export function diffPublish(prev: GameDataFiles, cur: GameDataFiles, max = 200):
 | DTO-RTM-05 | Bố trí `GameState` | `flags: Uint8Array(nFlags)`, `counters: Int32Array(nCounters)`, `quests: Uint8Array(nQuests)`; bảng `index: {flags: string[], counters: string[], quests: string[]}` lấy từ `game.json.state` khi nạp; id lạ ở runtime → bỏ qua + log (không cấp phát mới) |
 | DTO-RTM-06 | Bản lưu IndexedDB | DB `gs-save`, store `saves`, khoá `<gameId>@<publishVersion>`, giá trị `{v:1, at, pos:[x,y,z], yaw, zone, gameHour, flags: number[], counters: number[], quests: number[], tier?}`. CR-10 (T-0054): giá trị theo tên biến, thêm `tod`, `done` |
 | DTO-RTM-07 | AST biểu thức | `Num{v}`, `Str{v}`, `Bool{v}`, `Ident{path, slot}`, `Unary{op:'!'\|'-', e}`, `Binary{op, l, r}`, `Call{fn, slot, args[≤2]}` |
-| DTO-RTM-08 | Mẫu đo | `{publishId, device: {ua, gpu?, deviceMemory?, dpr, screen}, tier, route, fps: {avg, p5, p1}, frameMs: {p50, p95}, memoryMB?, drawCalls, tris, loadS, thermal?: 'nominal'\|'fair'\|'serious', at}` (SRS-04 mục 7.3) |
+| DTO-RTM-08 | Mẫu đo | `{publishId, device: {ua, gpu?, deviceMemory?, dpr, screen}, tier, route, fps: {avg, p5, p1}, frameMs: {p50, p95}, memoryMB?, drawCalls, tris, loadS, thermal?: 'nominal'\|'fair'\|'serious', at}` (SRS-04 mục 7.3) CR-11: dạng rút gọn `perf-gon/1` (T-0061). |
 | DTO-CLI-01 | `ctx.json` (StepCtx, IF-CLI-02) | `{gameDir, gameId, zone: string\|null, tier: Tier\|null, seed: number, inputs: {data: {[pointer]: unknown}, files: string[], params: object}, upstream: {[stepId]: {outDir, outputHash}}, outDir, tmpDir, toolVersions: {[tool]: string}, logLevel}` |
 | DTO-CLI-02 | `StepResult` / `report.json` | `Report1` (DDD-00 DTO-GEN-05) + `outputs: string[]` (tương đối `outDir`) |
 | DTO-CLI-03 | `step.json` | Như `StepDef` mục 3.3; ví dụ ở DDD-02 EP-WLD-01…09 |
@@ -713,3 +713,4 @@ Bản test thêm `addInitScript` bọc `WebGL2RenderingContext.prototype.{drawEl
 | 1.6 | 30/11/2026 | Claude | CR-08 (Huy duyệt 30/11/2026): MOD-QA-02 chụp không bóng, chờ nạp (T-0040) |
 | 1.7 | 01/12/2026 | Claude | CR-09 (Huy duyệt 01/12/2026): DTO-RTM-01 lightmap, dayNightCycle, lights; PSC-CLI-02 gộp lưới (T-0048, T-0050, T-0052) |
 | 1.8 | 02/12/2026 | Claude | CR-10 (Huy duyệt 02/12/2026): MOD-RTM-09, 10, 12, 13, DTO-RTM-01, 06, MOD-QA-03 (T-0053…T-0060) |
+| 1.9 | 09/12/2026 | Claude | CR-11 (Huy duyệt 09/12/2026): MOD-RTM-13, DTO-RTM-08, MOD-QA-03 (perf-gon/1, đếm vật liệu, bot né cục bộ và đặt lại trạng thái; T-0061, T-0062, T-0064) |

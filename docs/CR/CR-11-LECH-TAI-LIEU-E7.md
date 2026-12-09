@@ -4,7 +4,7 @@
 |---|---|
 | Mã | CR-11 |
 | Yêu cầu | Huy: làm trọn từng giai đoạn, duyệt một lần cuối giai đoạn |
-| Trạng thái | **Chờ Huy duyệt** |
+| Trạng thái | **Đã duyệt và đã áp** (Huy duyệt 09/12/2026) |
 | Người soạn | Claude, 08/12/2026 |
 | ADR kèm | Không (thay đổi mức module và schema dữ liệu, không đổi công nghệ đã chốt) |
 
@@ -60,3 +60,7 @@ E7 làm điều kiện G-E6 (tam giác, NavMesh lúc chơi, bot kẹt, ảnh QA)
 ## 3. Tác động
 
 Không đổi công nghệ đã chốt. Dữ liệu cũ vẫn hợp lệ (trường mới đều tuỳ chọn). Bước đổi phiên bản: `placement` 2, `animals` 3, `terrain.erode` 2 → build lại khi chạy.
+
+## 4. Đã áp
+
+Huy duyệt 09/12/2026 ("Duyệt", cùng G-E7). Tài liệu đã sửa, mỗi tài liệu có dòng lịch sử "CR-11 (Huy duyệt 09/12/2026)": DDD-02 1.7, DDD-03 1.6, DDD-04 1.9, DDD-05 1.6. Phần **[Hoãn]** giữ nguyên trong tài liệu dưới dạng ghi chú hoãn.

@@ -20,10 +20,12 @@ risks:
   - "NavMesh chưa cập nhật khi vật visibleIf hiện ra (nơi trú dựng xong, thú vẫn đi xuyên; người chơi va chạm đúng)."
   - "Đo trên máy dev bằng SwiftShader quá chậm (1 khung / 20 s), mọi số hiệu năng chờ A56."
 proposal: "Đề xuất QUA G-E7 khi có số A56 (c1, c2, c6) và Huy chơi thử (c10), duyệt CR-11."
-status: cho_huy
+huyGate: { by: Huy, at: 2026-12-09T09:00, note: "Duyệt (G-E7 và CR-11)" }
+conditions: ["Số A56 4 tier (c1 tam giác ≤ 650k, c2 navOver100 = 0, c6) gửi ở đầu E8", "Bot game mẫu: 1/3 cặp lệch 3 m", "NavMesh cập nhật khi vật visibleIf hiện ra"]
+status: da_qua
 ---
 
-# Báo cáo cổng G-E7 (chờ Huy)
+# Báo cáo cổng G-E7 (đã qua có điều kiện 09/12/2026)
 
 Đích (SRS-00 §4.3): tối ưu theo tier; SRS-05 FR-CHR-22; BO-04, BO-05 trên A56; điều kiện G-E6 (tam giác, NavMesh lúc chơi, bot kẹt, ảnh QA).
 
