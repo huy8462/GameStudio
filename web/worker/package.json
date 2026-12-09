@@ -19,6 +19,7 @@
     "start": "node dist/main.js"
   },
   "dependencies": {
+    "@gamestudio/cli": "workspace:*",
     "@gamestudio/web-shared": "workspace:*",
     "pg": "8.23.1",
     "ulid": "3.0.2"

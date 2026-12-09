@@ -564,6 +564,9 @@ importers:
 
   web/worker:
     dependencies:
+      '@gamestudio/cli':
+        specifier: workspace:*
+        version: link:../../engine/cli
       '@gamestudio/web-shared':
         specifier: workspace:*
         version: link:../shared

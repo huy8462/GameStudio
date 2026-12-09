@@ -39,6 +39,9 @@ namespace GameStudio
 
                 GsBridge.Progress("manifest", 0, 1);
                 var manifest = ManifestCheck.Parse(await Fetch(opt.manifestUrl));
+                // T-0079 (FR-WEB-18): xem trước chọn zone; zone lạ thì giữ startZone.
+                if (opt.ParsedMode == Mode.Preview && !string.IsNullOrEmpty(opt.zone) && manifest.Zone(opt.zone) != null)
+                    manifest.StartZone = opt.zone;
                 ctx.Manifest = manifest;
                 GsBridge.Progress("manifest", 1, 1);
 

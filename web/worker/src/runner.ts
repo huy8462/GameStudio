@@ -1,13 +1,15 @@
 // Chạy một job (PSC-WEB-03 run; SEQ-WEB-03, SEQ-WEB-09; FR-WEB-40, 41, 68; IF-WEB-04). T-0075.
 // Thư mục tạm <work>/<jobId>/games/<gameId>: data/ từ snapshot, brief/v<n>/ (hash.txt chỉ khi đã xác nhận), build/ lấy lại
-// từ kho (private/cache/<gameId>/build) để CLI bỏ qua bước trùng inputHash (FR-WEB-41). Xong: build/ → kho, bản build
-// của job → private/builds/<gameId>/<jobId>/ (giữ 3 bản mới nhất), báo cáo → job_reports, dung lượng → storage_usage.
+// từ kho (private/cache/<gameId>/build) để CLI bỏ qua bước trùng inputHash (FR-WEB-41). Xong: build/ → kho, gói packager
+// của job → private/builds/<gameId>/<jobId>/ (giữ 3 bản mới nhất; khung xem trước nạp manifest.json ở đây), báo cáo → job_reports, dung lượng → storage_usage.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 
 import type { JobSnapshot, JobStepProgress } from '@gamestudio/web-shared';
 import type { ObjectStore } from '@gamestudio/web-shared/node';
+
+import { packagerOutDir } from '@gamestudio/cli/lib';
 
 import { commandFor, outcomeOf, UnsupportedJob } from './commands.js';
 import { finish, heartbeatJob, setProgress, setStorage, type JobRow, type SqlClient } from './queue.js';
@@ -23,6 +25,8 @@ export interface WorkerDeps {
   /** Mili giây giữa hai lần gia hạn lease / đọc cờ huỷ (mặc định 30 s). */
   heartbeatMs?: number;
   killAfterMs?: number;
+  /** Tìm gói chơi được trong build/ (mặc định: đầu ra packager mới nhất, @gamestudio/cli/lib). */
+  locateOutput?: (buildDir: string) => string | null;
 }
 
 const KEEP_BUILDS = 3;
@@ -125,9 +129,11 @@ export async function runJob(w: WorkerDeps, j: JobRow): Promise<string> {
     let outputRef: string | null = null;
     if (outcome === 'ok' && (j.type === 'build' || j.type === 'bake') && existsSync(join(gameDir, 'build'))) {
       await w.objects.putDir(`private/cache/${j.game_id}/build`, join(gameDir, 'build'));
-      outputRef = `private/builds/${j.game_id}/${j.id}`;
-      rmSync(join(gameDir, 'build', 'cache'), { recursive: true, force: true });
-      await w.objects.putDir(outputRef, join(gameDir, 'build'));
+      const pkg = (w.locateOutput ?? packagerOutDir)(join(gameDir, 'build'));
+      if (pkg && existsSync(pkg)) {
+        outputRef = `private/builds/${j.game_id}/${j.id}`;
+        await w.objects.putDir(outputRef, pkg);
+      }
       const all = await w.objects.list(`private/builds/${j.game_id}`);
       for (const old of all.slice(0, Math.max(0, all.length - KEEP_BUILDS)))
         await w.objects.remove(`private/builds/${j.game_id}/${old}`);

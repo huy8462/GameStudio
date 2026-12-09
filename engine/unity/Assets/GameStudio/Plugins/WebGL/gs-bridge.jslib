@@ -27,6 +27,10 @@ mergeInto(LibraryManager.library, {
     console.log('GS_BOT ' + json);
     window.__GS_BOT__ = JSON.parse(json);
   },
+  // T-0079 (IF-WEB-05 stats): số đo sống cho khung xem trước Web Studio.
+  GsStats: function (ptr) {
+    window.dispatchEvent(new CustomEvent('gs:stats', { detail: JSON.parse(UTF8ToString(ptr)) }));
+  },
   GsPerfReport: function (ptr) {
     var json = UTF8ToString(ptr);
     console.log('GS_PERF ' + json);

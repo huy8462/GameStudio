@@ -47,6 +47,7 @@ namespace GameStudio
             if (booted) return;
             booted = true;
             var opt = JsonUtility.FromJson<BootOptions>(json);
+            previewMode = opt.mode == "preview";
             var tt = Turntable.UrlFromQuery(GsBridge.Query(), opt.manifestUrl);
             if (tt != null)
             {
@@ -67,6 +68,11 @@ namespace GameStudio
 
         /// <summary>T-0055: lệnh từ HUD HTML (interact, volume:x, sens:x).</summary>
         public void UiCommand(string cmd) => UiBridgeSystem.Command(cmd);
+
+        /// <summary>T-0079 (IF-WEB-05 stats, FR-WEB-20): số đo sống mỗi chu kỳ ms; chỉ khi Boot với mode=preview.</summary>
+        public void StatsStream(string ms) => editorBridge.SetStream(ms, previewMode);
+        readonly EditorBridgeReceiver editorBridge = new EditorBridgeReceiver();
+        bool previewMode;
 
         public void Pause() => Engine?.Pause();
         public void Resume() => Engine?.Resume();
@@ -91,6 +97,7 @@ namespace GameStudio
             Shader.SetGlobalFloat("_GsTime", frozen ? 0f : Time.timeSinceLevelLoad);
             if (frozen) Shader.SetGlobalFloat("_GsWind", 0f);
             Engine?.Tick(Time.deltaTime);
+            editorBridge.Tick(Time.unscaledDeltaTime);
         }
 
         void LateUpdate()
@@ -110,6 +117,7 @@ namespace GameStudio
         {
             Engine?.Dispose();
             Perf?.Dispose();
+            editorBridge.Dispose();
         }
 
         void OnGUI()

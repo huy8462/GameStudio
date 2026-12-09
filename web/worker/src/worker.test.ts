@@ -56,6 +56,7 @@ beforeAll(async () => {
     log: () => undefined,
     heartbeatMs: 50,
     killAfterMs: 500,
+    locateOutput: (b) => b, // engine giả: cả build/ là gói
   });
   await w.start(); // doctor giả đạt → ready, nhưng test dùng drain() thay vì vòng nền
   await w.stop();
@@ -95,7 +96,6 @@ describe('worker', () => {
     expect(hi).toMatchObject({ status: 'Xong', result: 'ok', output_ref: 'private/builds/g1/j-hi' });
     expect((hi['progress'] as { pct: number }).pct).toBe(100);
     expect(await objects.size('private/builds/g1/j-hi/manifest.json')).toBeGreaterThan(0);
-    expect(await objects.size('private/builds/g1/j-hi/cache/index.json')).toBeNull();
     expect(await objects.size('private/cache/g1/build/cache/index.json')).toBeGreaterThan(0);
     expect((await job('j-lo'))['cache_hits']).toBe(1); // chạy sau j-hi: chỉ mục cache đã có
     const rep = await db.query(`SELECT step FROM job_reports WHERE job_id = 'j-hi'`);

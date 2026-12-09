@@ -13,6 +13,7 @@ import { adminOpsRoutes } from './routes/admin-ops.js';
 import { Latency } from './services/metrics.js';
 import { authRoutes } from './routes/auth.js';
 import { gameRoutes } from './routes/games.js';
+import { previewRoutes } from './routes/preview.js';
 import { jobRoutes } from './routes/jobs.js';
 import { versionRoutes } from './routes/versions.js';
 
@@ -35,6 +36,9 @@ export async function buildApp(d: AppDeps, opts: { logger?: boolean } = {}): Pro
     reply.header('x-content-type-options', 'nosniff');
     reply.header('referrer-policy', 'same-origin');
     reply.header('cache-control', 'no-store');
+    // ADR-038: player Unity đa luồng cần cô lập nguồn gốc ở mọi trang cùng nguồn (Studio, khung xem trước, /m/).
+    reply.header('cross-origin-opener-policy', 'same-origin');
+    reply.header('cross-origin-embedder-policy', 'require-corp');
   });
   app.addHook('preHandler', guards(d));
   const lat = new Latency();
@@ -77,5 +81,6 @@ export async function buildApp(d: AppDeps, opts: { logger?: boolean } = {}): Pro
   gameRoutes(app, d);
   jobRoutes(app, d);
   versionRoutes(app, d);
+  previewRoutes(app, d);
   return app;
 }
