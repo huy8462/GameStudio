@@ -62,6 +62,7 @@ namespace GameStudio
     public static class NightHunter
     {
         static float cooldownUntil = -1e6f;
+        public static void Reset() => cooldownUntil = -1e6f;
 
         /// <summary>Trả false khi ban ngày (agent ẩn, không chạy hành vi thường).</summary>
         public static bool Tick(Agent a, AnimalBrain.IWorld w, Vector3 player, float dt, float t, GameState st)

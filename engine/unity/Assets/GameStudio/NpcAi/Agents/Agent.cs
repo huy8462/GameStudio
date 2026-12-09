@@ -45,6 +45,8 @@ namespace GameStudio
         public Transform T;
         public Animation A;
         public Pcg32 Rng;
+        /// <summary>T-0064: hạt giống lúc sinh, để bot đặt lại cá thể về trạng thái đầu (tất định).</summary>
+        public uint Seed;
         public Vector3 Target, Vel, LastPos;
         public float Until, Speed, Angle, Accum, StuckSince, Altitude;
         public bool Moving, Visible = true, Flying, Scared, SoundFlee;

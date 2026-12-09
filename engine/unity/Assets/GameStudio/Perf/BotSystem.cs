@@ -73,6 +73,8 @@ namespace GameStudio
             if (t0 < 0f)
             {
                 t0 = t; last = lastCheck = ctx.Player.position; lastCheckT = t;
+                TimeOfDaySystem.ResetCycle(); // T-0064: chu kỳ ngày đêm và động vật tất định theo bước bot
+                AnimalSystem.Instance?.ResetForBot(t);
                 if (ctx.Camera != null) ctx.Camera.enabled = false; // không cần hình: chạy nhanh
                 var z = ctx.Manifest?.Zone(ctx.Manifest.StartZone);
                 area = z != null ? new Bounds(new Vector3(z.Bounds.center.x, 0, z.Bounds.center.z), new Vector3(z.Bounds.size.x, 1e4f, z.Bounds.size.z)) : new Bounds(Vector3.zero, new Vector3(400, 1e4f, 400));

@@ -20,6 +20,8 @@ E7 làm điều kiện G-E6 (tam giác, NavMesh lúc chơi, bot kẹt, ảnh QA)
 |---|---|---|
 | MOD-WLD-15 | **[Mã]** LOD0 cây theo tier (Vừa 8 m), không cố định | T-0061 |
 | MOD-WLD-06, PSC-WLD-06, SCH world | **[Mã]** `erosion.terraceM`: làm tròn độ cao xuống bội số m sau xói mòn (địa hình bậc khối); `terrain.erode` v2 | T-0064 |
+| MOD-WLD-12, PSC-WLD-13 | **[Mã]** sửa lỗi từ E5: lightmap bị lật theo z ở player (PNG → KTX2 giữ hàng đầu = z lớn nhất, Unity lấy hàng đầu làm v = 0); player đảo v qua `_GsLmRect` (z1, −D). `lighting.bake` v5 bỏ vật `visibleIf` khỏi vật che | T-0064 |
+| MOD-WLD-15 (đồ bố trí) | **[Mã]** sửa lỗi từ E4: vẽ instanced bỏ qua biến đổi node của glb lượng tử hoá nên vật lớn hơn ~1 m bị co lại; `TreeLod.Local` nhân vào ma trận | T-0064 |
 | SCH world (`placedObject`) | **[Mã]** `visibleIf` (biểu thức GameState): vật đặt tay hiện và có va chạm khi đúng; `placement` v2 giữ id, visibleIf | T-0064 |
 
 ### DDD-03 (asset)
@@ -27,7 +29,8 @@ E7 làm điều kiện G-E6 (tam giác, NavMesh lúc chơi, bot kẹt, ảnh QA)
 | Chỗ | Thay đổi | Phiếu |
 |---|---|---|
 | PSC-AST-05 | **[Mã]** bảng màu vật liệu đồ bố trí chỉ mip 0, lọc Point (hết viền màu do mip trộn ô) | T-0061 |
-| MOD-AST-07, FR-AST-07 | **[Mã]** họ generator `khoi` (voxel: cay, da, quang, bui, tu-do; chỉ phát mặt lộ; 1 vật liệu) | T-0064 |
+| MOD-AST-07, FR-AST-07 | **[Mã]** họ generator `khoi` 1.1.0 (voxel: cay, da, quang, bui, tu-do; chỉ phát mặt lộ; 1 vật liệu) | T-0064 |
+| MOD-AST-04, PSC-AST-03 | **[Mã]** generator khai báo `lodKeep`: LOD1/2 sao y LOD0 (simplify gộp hộp khối làm vật méo, co nhỏ) | T-0064 |
 | PSC-AST-10 | **[Mã]** cubemap phản chiếu tạo đúng số mip đã ghi (trước: chuỗi mip đủ, mức cao rác); SH mốc giờ lấy sau khi HDRI nạp | T-0061 |
 
 ### DDD-04 (runtime, QA)

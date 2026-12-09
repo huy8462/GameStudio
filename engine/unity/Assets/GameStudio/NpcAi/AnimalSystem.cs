@@ -114,19 +114,31 @@ namespace GameStudio
                     crowd.Bake(k, go.transform, body.GetComponentInChildren<Animation>());
                 }
                 else body = Object.Instantiate(proto, go.transform, false);
-                var rng = new Pcg32(Pcg32.DeriveSeed("animal", zone, k.Id, i));
-                var a = new Agent { K = k, Index = i, T = go.transform, A = body.GetComponentInChildren<Animation>(), Rng = rng, Angle = (float)rng.Float() * 360f, Renderers = go.GetComponentsInChildren<Renderer>() };
+                var a = new Agent { K = k, Index = i, T = go.transform, A = body.GetComponentInChildren<Animation>(), Seed = Pcg32.DeriveSeed("animal", zone, k.Id, i), Renderers = go.GetComponentsInChildren<Renderer>() };
                 if (npc) a.Npc = ReadNpc(o);
-                if (k.Night != null) a.Hidden = !k.Night.IsNight(TimeOfDaySystem.Hour);
-                var p = npc ? new Vector3(k.Home.x, 0, k.Home.y) : RandomPoint(k, rng);
-                go.transform.SetPositionAndRotation(Ground(p, k.Family), Quaternion.Euler(0, npc ? a.Npc.Yaw : a.Angle, 0));
-                AnimalBrain.Rest(a, 0f);
-                a.NextSound = 3f + (float)rng.Float() * 10f;
+                Place(a, 0f);
                 k.Members.Add(a);
                 agents.Add(a);
                 if (npc) Register(a);
             }
         }
+
+        /// <summary>Trạng thái đầu của cá thể từ hạt giống (lúc sinh, và T-0064 khi bot bắt đầu: tất định dù nạp lâu ngắn).</summary>
+        void Place(Agent a, float t)
+        {
+            var k = a.K;
+            a.Rng = new Pcg32(a.Seed);
+            a.Angle = (float)a.Rng.Float() * 360f;
+            a.Chasing = a.Moving = false;
+            if (k.Night != null) a.Hidden = !k.Night.IsNight(TimeOfDaySystem.Hour);
+            if (a.Hidden) a.SetVisible(false); // ảnh QA (dt = 0) không chạy Cull
+            var p = a.Npc != null ? new Vector3(k.Home.x, 0, k.Home.y) : RandomPoint(k, a.Rng);
+            a.T.SetPositionAndRotation(Ground(p, k.Family), Quaternion.Euler(0, a.Npc != null ? a.Npc.Yaw : a.Angle, 0));
+            AnimalBrain.Rest(a, t);
+            a.NextSound = t + 3f + (float)a.Rng.Float() * 10f;
+        }
+
+        public void ResetForBot(float t) { foreach (var a in agents) Place(a, t); NightHunter.Reset(); }
 
         static NpcInfo ReadNpc(Dictionary<string, object> o)
         {

@@ -34,7 +34,7 @@ namespace GameStudio
         TodStop from;
         float u = 1f, fromOn, toOn, cycleHour;
         bool cycle;
-        float minutesPerDay = 24f;
+        float minutesPerDay = 24f, cycleStart = 12f;
         double switchStartMs;
         float switchMaxMs;
         static TimeOfDaySystem instance;
@@ -44,6 +44,9 @@ namespace GameStudio
         UnityEngine.Rendering.SphericalHarmonicsL2 lastApplied;
 
         /// <summary>Giờ hiện tại (mốc đang hiện hoặc giờ chu kỳ ngày đêm) cho đèn động (T-0052).</summary>
+        /// <summary>T-0064: bot đặt lại giờ chu kỳ về mốc đầu lúc bắt đầu (thời gian nạp thực khác nhau giữa các lần chạy).</summary>
+        public static void ResetCycle() { if (instance != null && instance.cycle) instance.cycleHour = instance.cycleStart; }
+
         public static float Hour => instance == null ? 12f : instance.cycle ? instance.cycleHour : instance.Current?.Hour ?? 12f;
 
         /// <summary>T-0054: mốc đang hiện (bản lưu).</summary>
@@ -83,7 +86,7 @@ namespace GameStudio
             minutesPerDay = Mathf.Max(1f, (float)MiniJson.Num(dnc, "minutesPerDay", 24));
             var pick = Atmosphere.PickStop(tod);
             Current = Stops.Find(s => s.Id == QueryTod()) ?? Stops.Find(s => s.Id == pick.Id) ?? (Stops.Count > 0 ? Stops[0] : null);
-            cycleHour = Current?.Hour ?? 12f;
+            cycleHour = cycleStart = Current?.Hour ?? 12f;
             Shader.SetGlobalFloat(LmOn, 0f);
             Shader.SetGlobalFloat("_GsLmDebug", LmDebug ? 1f : 0f);
         }
