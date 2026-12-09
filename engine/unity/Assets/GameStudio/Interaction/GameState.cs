@@ -88,6 +88,9 @@ namespace GameStudio
             return null;
         }
 
+        /// <summary>T-0065: giá trị đổi ngoài Apply (nạp bản lưu): tăng Version để visibleIf, HUD đánh giá lại.</summary>
+        public void Touch() => Version++;
+
         public bool Check(CompiledExpr c) => c == null || c.Eval(this).Bool;
 
         /// <summary>Áp một hiệu ứng (FR-DLG-02 dùng chung). Trả false khi id lạ.</summary>

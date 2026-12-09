@@ -1,0 +1,8 @@
+[
+  { "id": "c1", "desc": "Điều kiện G-E7: bot game mẫu 600 s × 2, 3 seed, mọi cặp trùng distanceM, 0 kẹt (T-0065)", "kind": "auto" },
+  { "id": "c2", "desc": "Điều kiện G-E7: NavMesh cập nhật khi vật visibleIf hiện/ẩn, thú không đi xuyên nơi trú (T-0065)", "kind": "auto" },
+  { "id": "c3", "desc": "Kiểm thử: EditMode, player ≤ 10 MB", "kind": "auto" },
+  { "id": "c4", "desc": "Tài liệu làm game mới bằng dữ liệu (T-0066)", "kind": "auto" },
+  { "id": "c5", "desc": "Điều kiện G-E7: số đo A56 4 tier (tam giác ≤ 650k, navOver100 = 0) và khung lúc dựng lại NavMesh khi nơi trú hiện", "kind": "manual", "check": "a56" },
+  { "id": "m1", "desc": "Duyệt CR-12 (dời game thứ hai sang cổng W)", "kind": "manual" }
+]

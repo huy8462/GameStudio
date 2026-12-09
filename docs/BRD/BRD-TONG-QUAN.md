@@ -3,8 +3,8 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | BRD-00 |
-| Phiên bản | 1.2 |
-| Ngày | 22/11/2026 |
+| Phiên bản | 1.3 |
+| Ngày | 09/12/2026 |
 | Chủ sở hữu / người quyết định | Huy |
 | Người soạn | Claude |
 | Nguồn | `GAME-ENGINE-WEB3D-BRIEF.md` bản 6 (22/11/2026 18:04), các quyết định QĐ-01…12 |
@@ -33,7 +33,7 @@ Mỗi BRD chi tiết dùng mã `BR-<số gốc>.<n>` cho yêu cầu chi tiết, 
 
 ## 1. Tóm tắt điều hành
 
-GameStudio xây một **engine web 3D theo hướng dữ liệu** trên nền Unity (player Web chung, QĐ-16; trước CR-02 là Three.js), một **Web Studio** (giao diện web riêng: chat mô tả, xem trước 3D, trình chỉnh sửa trực quan, lưu trữ và chia sẻ game), đi kèm một **"studio AI" gọn cho Claude Code** dùng để phát triển engine, để từ **mô tả bằng lời của người dùng** tạo ra web game 3D chạy được trên điện thoại tầm trung (Samsung Galaxy A56). Engine được kiểm chứng bằng một game mẫu (E7) và một game thứ hai cỡ nhỏ (E8).
+GameStudio xây một **engine web 3D theo hướng dữ liệu** trên nền Unity (player Web chung, QĐ-16; trước CR-02 là Three.js), một **Web Studio** (giao diện web riêng: chat mô tả, xem trước 3D, trình chỉnh sửa trực quan, lưu trữ và chia sẻ game), đi kèm một **"studio AI" gọn cho Claude Code** dùng để phát triển engine, để từ **mô tả bằng lời của người dùng** tạo ra web game 3D chạy được trên điện thoại tầm trung (Samsung Galaxy A56). Engine được kiểm chứng bằng một game mẫu (E7) và một game thứ hai cỡ nhỏ (tạo trên Web Studio ở nhánh W, CR-12).
 
 Giá trị kinh doanh chính:
 1. **Dùng lại**: game mới chủ yếu là dữ liệu và asset, không phải viết lại công cụ như ở dự án Thiền viện online (v1 → v2).
@@ -75,9 +75,9 @@ Cột "Mục tiêu" ghi **(đề xuất)** khi brief chưa có con số; các co
 
 | Mã | Mục tiêu | Chỉ số đo | Mục tiêu | Thời điểm đo |
 |---|---|---|---|---|
-| BO-01 | Engine dùng lại được cho game mới | Tạo được một cảnh chơi được cho game thứ hai chủ yếu bằng dữ liệu; tỷ lệ thay đổi nằm ở file dữ liệu/asset so với code | Đạt; ≥ 80% thay đổi là dữ liệu/asset, không sửa code engine **(đề xuất)** | G-E8 |
-| BO-02 | Giảm chi phí token | Token trung bình mỗi phiếu so với Thiền viện online | Thấp hơn rõ rệt; giảm ≥ 50% **(đề xuất)** | G-E8 |
-| BO-03 | Giảm thời gian build | Thời gian build lại một zone khi chỉ đổi tham số (build tăng dần, cache theo hash) | Thấp hơn rõ rệt so với Thiền viện online; con số cụ thể **cần chốt** | G-E5, G-E8 |
+| BO-01 | Engine dùng lại được cho game mới | Tạo được một cảnh chơi được cho game thứ hai chủ yếu bằng dữ liệu; tỷ lệ thay đổi nằm ở file dữ liệu/asset so với code | Đạt; ≥ 80% thay đổi là dữ liệu/asset, không sửa code engine **(đề xuất)** | G-W4 (CR-12; trước: G-E8) |
+| BO-02 | Giảm chi phí token | Token trung bình mỗi phiếu so với Thiền viện online | Thấp hơn rõ rệt; giảm ≥ 50% **(đề xuất)** | G-W4 (CR-12; trước: G-E8) |
+| BO-03 | Giảm thời gian build | Thời gian build lại một zone khi chỉ đổi tham số (build tăng dần, cache theo hash) | Thấp hơn rõ rệt so với Thiền viện online; con số cụ thể **cần chốt** | G-E5, G-W4 (CR-12; trước: G-E8) |
 | BO-04 | Chạy tốt trên điện thoại tầm trung | Đo trên Galaxy A56: draw call, số vật liệu, tri, fps, bộ nhớ | ≤ 120 draw call, ≤ 32 vật liệu, khoảng 450k tri tĩnh / 650k mặc định; fps **cần chốt** (đề xuất ≥ 30 fps ổn định ở tier Vừa) | Mọi cổng có đo hiệu năng |
 | BO-05 | Chất lượng hình ảnh cao trên trình duyệt | Người dùng duyệt ảnh turntable/ảnh góc chuẩn ở cổng; visual regression không có khác biệt ngoài ý muốn | Huy "xác nhận" ở cổng | G-E2 trở đi |
 | BO-08 | Thế giới sống động: có người chơi, NPC và động vật hành xử tự nhiên | Số loài/NPC tạo được chỉ bằng dữ liệu; bot playtest không ghi nhận kẹt, xuyên vật thể; Huy duyệt ảnh chuỗi/clip hành vi | Đạt ở cổng; vẫn trong ngân sách A56 | G-E4, G-E6, G-E7 |
@@ -99,7 +99,7 @@ Cột "Mục tiêu" ghi **(đề xuất)** khi brief chưa có con số; các co
 5. **CLI**: `engine new-game`, `build --zone`, `qa --level`, `publish`, `doctor`.
 6. **Studio AI cho Claude Code** trong `.claude/`: 6–8 agent, 9 skill gốc (bỏ 1) cộng 10–15 skill engine, rule theo đường dẫn, hook bảo vệ token, template (QĐ-02).
 7. **Game mẫu đầu tiên** sinh từ mô tả của người dùng, hoàn chỉnh một zone (E7).
-8. **Game thứ hai cỡ nhỏ** để chứng minh khả năng dùng lại (E8).
+8. **Game thứ hai cỡ nhỏ** để chứng minh khả năng dùng lại (tạo trên Web Studio ở nhánh W, CR-12; trước: E8).
 9. Phát hành bản thử lên **máy chủ poc** để mở trên điện thoại.
 10. **Web Studio** (QĐ-15, mục 7.11): giao diện web riêng gồm chat mô tả để sinh và sửa game, xem trước 3D trực tiếp, trình chỉnh sửa trực quan cảnh/NPC/động vật, tài khoản và phân quyền, lưu trữ có phiên bản, chia sẻ và xuất bản link chơi thử.
 11. **Backend Web Studio**: API, cơ sở dữ liệu dự án, kho asset và bản build, hàng đợi job build (worker chạy pipeline Python/Blender headless), cổng gọi AI (Claude API, Gemini, ElevenLabs) giữ khoá và hạn mức.
@@ -508,7 +508,7 @@ Luồng con cho asset 3D: tìm mô hình CC0 hợp phong cách → nếu không 
 | E5 | Bake ánh sáng, thời điểm trong ngày | G-E5 | Bước nhảy chất lượng được Huy xác nhận; vẫn trong ngân sách |
 | E6 | Tương tác, UI, âm thanh: vòng chơi tối thiểu; hành vi NPC và động vật, tìm đường, hội thoại tĩnh và AI (tuỳ chọn); chiến đấu/săn bắt nếu game mẫu có; bot playtest | G-E6 | Chơi được từ đầu đến cuối vòng chơi tối thiểu; NPC và động vật hoạt động trong ngân sách; hội thoại AI có dự phòng khi ngắt mạng |
 | E7 | Game mẫu hoàn chỉnh một zone, tối ưu theo tier | G-E7 | Đạt BO-04, BO-05 trên A56 |
-| E8 | Tài liệu, mẫu `new-game`, game thứ hai cỡ nhỏ (tạo trên Web Studio) | G-E8 | Đạt BO-01, BO-02, BO-03, BO-09 |
+| E8 | Điều kiện G-E7, tài liệu và mẫu `new-game` (CR-12: game thứ hai dời sang nhánh W) | G-E8 | Điều kiện G-E7 đạt; có hướng dẫn làm game mới bằng dữ liệu |
 
 **Nhánh Web Studio (W)** chạy song song với nhánh engine, bắt đầu sau khi định dạng dữ liệu đã ổn định ở G-E1:
 
@@ -517,9 +517,9 @@ Luồng con cho asset 3D: tìm mô hình CC0 hợp phong cách → nếu không 
 | W1 | Khung web, đăng nhập bằng lời mời, phân quyền, thư viện game, chat mô tả → brief → xác nhận, cổng AI | G-E1 | G-W1 | Tạo được game mới từ chat; khoá API không lộ |
 | W2 | Hàng đợi job và worker build, khung xem trước 3D, tiến độ job, phiên bản dữ liệu, hạn mức, sao lưu | G-E2 | G-W2 | Mô tả → bản xem trước một zone chạy được trên web và điện thoại |
 | W3 | Trình chỉnh sửa cảnh, NPC, động vật; sửa bằng chat có diff và duyệt; màn hình duyệt asset; cập nhật nóng | G-E4 (NPC/động vật cần G-E6) | G-W3 | Tạo và chỉnh một zone có NPC, động vật chỉ trên web; đạt BO-09 phần thời gian |
-| W4 | Chỉnh môi trường, kho asset dùng chung, chia sẻ, xuất bản link, credit tự sinh, xuất/nhập gói; rà soát bảo mật | G-E7 | G-W4 | Game mẫu tạo, chỉnh, xuất bản hoàn toàn trên web; đạt BO-09 |
+| W4 | Chỉnh môi trường, kho asset dùng chung, chia sẻ, xuất bản link, credit tự sinh, xuất/nhập gói; rà soát bảo mật | G-E7 | G-W4 | Game mẫu tạo, chỉnh, xuất bản hoàn toàn trên web; đạt BO-09; game thứ hai cỡ nhỏ tạo trên web, đạt BO-01, BO-02, BO-03 (CR-12) |
 
-E8 dùng Web Studio để tạo game thứ hai, qua đó chứng minh cả BO-01 và BO-09.
+Game thứ hai tạo trên Web Studio sau khi có W1–W4 và đo ở G-W4, qua đó chứng minh cả BO-01 và BO-09 (CR-12, Huy chọn 09/12/2026; trước: E8).
 
 Brief chưa nêu mốc thời gian hay ước lượng công sức cho từng pha (xem CH-08). Thêm nhánh W làm tổng khối lượng tăng đáng kể (xem RR-19).
 
@@ -654,13 +654,13 @@ Brief ghi "không còn câu hỏi mở" ở mức quyết định chiến lượ
 
 | Mục tiêu | Yêu cầu chính | Quyết định | Cổng kiểm |
 |---|---|---|---|
-| BO-01 Dùng lại | BR-06…09, BR-17 | QĐ-03 | G-E8 |
-| BO-02 Token | BR-29, BR-32…34, BR-38…42 | QĐ-02 | G-E8 |
-| BO-03 Build | BR-27, BR-40, BR-46 | QĐ-06 | G-E5, G-E8 |
+| BO-01 Dùng lại | BR-06…09, BR-17 | QĐ-03 | G-W4 (CR-12) |
+| BO-02 Token | BR-29, BR-32…34, BR-38…42 | QĐ-02 | G-W4 (CR-12) |
+| BO-03 Build | BR-27, BR-40, BR-46 | QĐ-06 | G-E5, G-W4 (CR-12) |
 | BO-04 Hiệu năng A56 | BR-22…25, BR-30, BR-70, BR-71 | QĐ-04 | Mọi cổng |
 | BO-05 Chất lượng | BR-05, BR-13, BR-15…18, BR-20 | QĐ-08…10, QĐ-12 | G-E2…G-E7 |
 | BO-08 Thế giới sống động | BR-47…89 | QĐ-03, 04, 08, 09, 11, 12, 13, 14 | G-E4, G-E6, G-E7 |
-| BO-09 Web Studio | BR-90…118 | QĐ-07, 11, 15 | G-W1…G-W4, G-E8 |
+| BO-09 Web Studio | BR-90…118 | QĐ-07, 11, 15 | G-W1…G-W4 |
 | BO-01, BO-02, BO-03, BO-09 (làm tiếp/cập nhật) | BR-119…126 | QĐ-03, 11, 15; CR-01 | G-E1, G-W2, G-W4 |
 | BO-06 Bám mô tả | BR-01…04, BR-75 | QĐ-03, QĐ-11 | Mỗi `/new-game` |
 | BO-07 License và bảo mật | BR-21, BR-43…45, BR-86, BR-113, BR-115, BR-117 | QĐ-07, 09, 10, 12 | Mỗi build, G-E4 |
@@ -713,3 +713,4 @@ Brief ghi "không còn câu hỏi mở" ở mức quyết định chiến lượ
 | 1.1 | 23/11/2026 | Claude | CR-01 (Huy yêu cầu 23/11/2026: bổ sung luồng xây dựng cho game đang làm dở hoặc đã có để làm tiếp hoặc cập nhật), căn theo SRS-00 v1.2: thêm mục 7.12 (BR-119…126), phạm vi mục 4.1 mục 12, luồng ở mục 8, truy vết, BRD-10 mới; dẫn chiếu trong BRD-01, 04, 08, 09 |
 | 1.1 | 23/11/2026 | Huy | Duyệt bộ BRD v1.1 (BRD-00…10) |
 | 1.2 | 25/11/2026 | Claude | CR-02 (Huy yêu cầu 25/11/2026: chỉ dùng Unity thay Three.js; Huy duyệt phân tích tác động, chọn "player chung + dữ liệu"): thêm QĐ-16; sửa mục 2, mục 4 (ngoài phạm vi), RB-01, GD-02, PT-02 |
+| 1.3 | 09/12/2026 | Claude | CR-12 (Huy duyệt 09/12/2026): game thứ hai và đo BO-01, BO-02, BO-03 phần E8 dời sang cổng cuối W (G-W4); E8 = điều kiện G-E7 + tài liệu làm game mới (mục 2, BO-01…03, mục 4.1 mục 8, bảng pha, truy vết BO) |

@@ -4,6 +4,8 @@
 // (collider.json: hộp hoặc viên nang) đặt một lần cho mọi đối tượng. Toạ độ dữ liệu: x đông, z bắc, yaw rad từ +x về +z;
 // mesh glTFast đã lật X nên ma trận có S(−1, 1, 1) (shader TreeWind Cull Off).
 // T-0064: đối tượng có visibleIf (biểu thức trạng thái game) chỉ vẽ và có va chạm khi đúng; đánh giá lại khi GameState đổi.
+// T-0065 (điều kiện G-E7, PSC-CHR-07): đánh giá visibleIf ngay lúc nạp (trước PendingLoads = 0) để nguồn NavMesh tất định;
+// hiện/ẩn sau đó báo NavService dựng lại các ô chạm (nơi trú dựng xong chặn đường thú và sinh vật đêm).
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading.Tasks;
@@ -103,6 +105,7 @@ namespace GameStudio
             }
             nextClassify = 0;
             stateVersion = -1; // đánh giá visibleIf cho đối tượng mới nạp
+            Refresh(false); // T-0065: collider đúng trạng thái trước khi NavSystem thu nguồn (trước đây đua với khung đầu)
             ctx.Perf?.Extra.Add("placement", $"{{\"zone\":\"{zone}\",\"objects\":{Objects},\"assets\":{kinds.Count}}}");
         }
 
@@ -133,8 +136,9 @@ namespace GameStudio
             return go;
         }
 
-        /// <summary>T-0064: biên dịch visibleIf một lần, đánh giá lại khi GameState.Version đổi; bật/tắt collider theo.</summary>
-        void Refresh()
+        /// <summary>T-0064: biên dịch visibleIf một lần, đánh giá lại khi GameState.Version đổi; bật/tắt collider theo.
+        /// T-0065: nav = true thì báo NavMesh dựng lại vùng collider vừa hiện/ẩn.</summary>
+        void Refresh(bool nav)
         {
             var st = ctx.State;
             if (st == null || st.Version == stateVersion) return;
@@ -158,7 +162,13 @@ namespace GameStudio
                     bool on = st.Check(k.Cond[i]);
                     if (on == k.Shown[i]) continue;
                     k.Shown[i] = on;
-                    if (k.Col[i] != null) k.Col[i].SetActive(on);
+                    var col = k.Col[i];
+                    if (col != null)
+                    {
+                        if (on) col.SetActive(true);
+                        if (nav) ctx.Nav?.ColliderToggled(col, on);
+                        if (!on) col.SetActive(false);
+                    }
                     nextClassify = 0f;
                 }
             }
@@ -202,7 +212,7 @@ namespace GameStudio
         {
             if (kinds.Count == 0 || ctx.Camera == null) return;
             var cam = ctx.Camera.transform.position;
-            Refresh();
+            Refresh(true);
             if (t >= nextClassify || (cam - lastCam).sqrMagnitude > 4f)
             {
                 lastCam = cam;

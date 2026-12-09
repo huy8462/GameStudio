@@ -91,6 +91,25 @@ namespace GameStudio
             return true;
         }
 
+        /// <summary>T-0065: nguồn của ô đổi: việc đã xong của ô trả về hàng đợi (việc đang chờ hoặc đang dựng giữ nguyên, lát
+        /// sau của nó đọc nguồn mới). Trả các họ tác nhân được xếp lại.</summary>
+        public List<int> Invalidate(int tile)
+        {
+            var again = new List<int>(agents);
+            if (tile < 0 || tile >= tx.Length) return again;
+            for (int a = 0; a < agents; a++)
+            {
+                int k = tile * agents + a;
+                if (!done[k]) continue;
+                done[k] = false;
+                doneCount--;
+                pending.Add(new NavJob { Tile = tile, Agent = a });
+                again.Add(a);
+            }
+            if (again.Count > 0) pending.Sort(Compare);
+            return again;
+        }
+
         /// <summary>Bỏ dở việc đang dựng (zone bị gỡ giữa chừng): trả lại đầu hàng đợi.</summary>
         public void Requeue(NavJob job)
         {

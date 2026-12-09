@@ -31,6 +31,33 @@ namespace GameStudio
             return keep;
         }
 
+        /// <summary>T-0065: nguồn NavMesh của một BoxCollider/CapsuleCollider (như CollectSources PhysicsColliders), không cần
+        /// truy vấn vật lý nên dùng được ngay khung collider vừa bật.</summary>
+        public static bool FromCollider(Collider c, out NavMeshBuildSource s)
+        {
+            s = default;
+            var m = c.transform.localToWorldMatrix;
+            if (c is BoxCollider bc)
+            {
+                s = new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Box, transform = m * Matrix4x4.Translate(bc.center), size = bc.size, component = c };
+                return true;
+            }
+            if (c is CapsuleCollider cc)
+            {
+                // Capsule của NavMeshBuildSource dọc trục y; collider trục x/z xoay về y.
+                var rot = cc.direction == 0 ? Quaternion.Euler(0, 0, 90f) : cc.direction == 2 ? Quaternion.Euler(90f, 0, 0) : Quaternion.identity;
+                s = new NavMeshBuildSource
+                {
+                    shape = NavMeshBuildSourceShape.Capsule,
+                    transform = m * Matrix4x4.TRS(cc.center, rot, Vector3.one),
+                    size = new Vector3(cc.radius * 2f, cc.height, cc.radius * 2f),
+                    component = c,
+                };
+                return true;
+            }
+            return false;
+        }
+
         /// <summary>Hộp NotWalkable trên ô nước sâu (gộp dải theo x).</summary>
         public static int AddWater(List<NavMeshBuildSource> into, Bounds zone, EngineContext ctx)
         {

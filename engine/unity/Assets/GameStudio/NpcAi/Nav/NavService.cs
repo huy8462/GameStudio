@@ -16,6 +16,17 @@ namespace GameStudio
         /// <summary>Agent ở ô chưa dựng xong phải đứng Idle (PSC-CHR-07).</summary>
         public bool TileReady(Vector3 p, AgentType t) => Builder.TileReady(p, t);
 
+        /// <summary>T-0065: collider đồ bố trí (visibleIf) vừa hiện (on, đã bật) hoặc sắp ẩn (đang bật): cập nhật nguồn của zone
+        /// đang dựng và dựng lại các ô chạm. Gọi khi collider còn bật để đọc được bao.</summary>
+        public void ColliderToggled(GameObject go, bool on)
+        {
+            var c = go.GetComponent<Collider>();
+            if (c == null) return;
+            var b = c.bounds;
+            if (!on) { Builder.SetSource(c, default, false, b); return; }
+            if (NavZoneSources.FromCollider(c, out var s)) Builder.SetSource(c, s, true, b);
+        }
+
         public bool NearestValid(Vector3 p, AgentType t, out Vector3 q, float maxDist = 4f)
         {
             q = p;
@@ -91,7 +102,7 @@ namespace GameStudio
             var n = Service.Builder.Active;
             if (n == null || ctx.Perf == null) return;
             // Ghi khi có mốc mới (ô người chơi xong, zone xong), không tạo chuỗi mỗi khung.
-            string key = n.Id + n.Jobs / 8 + (n.PlayerTileMs >= 0) + (n.ZoneMs >= 0);
+            string key = n.Id + n.Jobs / 8 + (n.PlayerTileMs >= 0) + (n.ZoneMs >= 0) + n.Rebuilds;
             if (key == reported) return;
             reported = key;
             ctx.Perf.Extra["navmesh"] = Json(n);
@@ -148,7 +159,8 @@ namespace GameStudio
             ",\"navmeshTileMsMax\":" + F(n.JobMsMax) + ",\"callMsMax\":" + F(n.CallMsMax) +
             ",\"frameMsMaxWhileBuilding\":" + F(n.FrameMsMax) +
             ",\"framesOver33\":" + n.FramesOver33 + ",\"framesOver100\":" + n.FramesOver100 +
-            ",\"frameMsMaxPlaying\":" + F(n.FrameMsMaxPlaying) + ",\"framesOver100Playing\":" + n.FramesOver100Playing + "}";
+            ",\"frameMsMaxPlaying\":" + F(n.FrameMsMaxPlaying) + ",\"framesOver100Playing\":" + n.FramesOver100Playing +
+            ",\"rebuilds\":" + n.Rebuilds + ",\"rebuildFrameMsMax\":" + F(n.RebuildFrameMsMax) + ",\"rebuildFramesOver100\":" + n.RebuildFramesOver100 + "}"; // T-0065
     }
 
     /// <summary>Đẩy việc dựng NavMesh mỗi khung, độc lập với trạng thái Engine.</summary>

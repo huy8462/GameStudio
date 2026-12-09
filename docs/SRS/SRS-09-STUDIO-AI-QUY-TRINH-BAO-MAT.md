@@ -3,8 +3,8 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | SRS-09 |
-| Phiên bản | 1.4 |
-| Ngày | 29/11/2026 |
+| Phiên bản | 1.5 |
+| Ngày | 09/12/2026 |
 | Tài liệu cha | SRS-00 `SRS-00-TONG-QUAN.md` |
 | BRD nguồn | BRD-09 v0.1; BRD-00 v0.5 mục 7.7–7.9 (BR-32…46); BRD-10 (BR-126, v1.1) |
 | Phạm vi áp dụng | Quy trình **phát triển** engine và Web Studio bằng Claude Code (QĐ-02), không phải trải nghiệm người dùng Web Studio |
@@ -213,7 +213,7 @@ Không có màn hình. Giao diện là lệnh Claude Code (FR-DEV-03), CLI `engi
 
 | Mã | Yêu cầu | Cách kiểm |
 |---|---|---|
-| NFR-DEV-01 | Token trung bình mỗi phiếu giảm ≥ 50% so với Thiền viện online (đề xuất, BO-02) | `tokens.csv` ở G-E8 |
+| NFR-DEV-01 | Token trung bình mỗi phiếu giảm ≥ 50% so với Thiền viện online (đề xuất, BO-02) | `tokens.csv` ở G-W4 (CR-12; trước: G-E8) |
 | NFR-DEV-02 | Hook chạy ≤ 1 s mỗi lần gọi | Đo |
 | NFR-DEV-03 | Số hook "chặn" ≤ 3 | Đếm cấu hình (RR-06) |
 
@@ -274,3 +274,4 @@ Không có màn hình. Giao diện là lệnh Claude Code (FR-DEV-03), CLI `engi
 | 1.2 | 25/11/2026 | Claude | CR-02 (runtime Unity, QĐ-16, ADR-036): FR-DEV-02 (giữ 2 skill gốc, thay 6 skill Three.js bằng `engine-unity-*`), FR-DEV-17 (MCP Unity) |
 | 1.3 | 26/11/2026 | Claude | CR-02 phần còn lại: FR-DEV-04 và H-05 trỏ đường dẫn runtime `engine/unity` |
 | 1.4 | 29/11/2026 | Claude | CR-06 (Huy duyệt 29/11/2026): FR-DEV-02 (5 skill `engine-unity-*` đã làm), FR-DEV-20 (doctor Unity đọc thư mục Hub, `packages`), AC-09-01 (2 skill gốc thay cho 8) (T-0023, T-0024) |
+| 1.5 | 09/12/2026 | Claude | CR-12 (Huy duyệt 09/12/2026): NFR-DEV-01 đo `tokens.csv` ở G-W4 (game thứ hai dời sang nhánh W) |
