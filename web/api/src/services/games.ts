@@ -1,8 +1,8 @@
 // Thư viện game và dữ liệu (FR-WEB-08, FR-WEB-09; EP-WEB-09, 13, 14, 28; PSC-WEB-04 rút gọn, PSC-WEB-10; STM-WEB-03).
-// W2 (T-0076): ghi/đọc qua versions.ts (game_heads + mốc full/patch); khoá sửa ở W3.
+// W2 (T-0076): ghi/đọc qua versions.ts (game_heads + mốc full/patch); W3 (T-0082): khoá sửa + gộp mốc ở data-write.ts.
 import { and, desc, eq, inArray, lt, ne, sql } from 'drizzle-orm';
 
-import { applyPatch, type Json, type JsonPatchOp } from '@gamestudio/schema';
+import type { JsonPatchOp } from '@gamestudio/schema';
 import { AppError, type GamePerm, type GameSummary } from '@gamestudio/web-shared';
 
 import type { Db } from '../db/client.js';
@@ -12,7 +12,8 @@ import type { GameRow, SessionUser } from '../http/types.js';
 import { audit } from './audit.js';
 import type { Ctx } from './users.js';
 import { checkGameQuota } from './quota.js';
-import { readHead, readVersion, writeVersion } from './versions.js';
+import { writeData, type WriteResult } from './data-write.js';
+import { readVersion, writeVersion } from './versions.js';
 
 export const TRASH_DAYS = 30;
 export type LibraryFilter = 'mine' | 'shared' | 'archived' | 'trash' | 'unfinished';
@@ -204,38 +205,23 @@ export async function duplicateGame(d: AppDeps, u: SessionUser, g: GameRow, ctx:
   return id;
 }
 
-/** EP-WEB-14 (rút gọn): baseVersion cũ → 409 ERR-WEB-07; sai schema → 422 ERR-WEB-08. */
+/** EP-WEB-14: khoá sửa (423), baseVersion cũ (409), sai schema (422), gộp mốc 60 s; xem data-write.ts. */
 export async function patchData(
   d: AppDeps,
   u: SessionUser,
   g: GameRow,
   req: { baseVersion: number; patch: JsonPatchOp[]; summary?: string; source?: 'editor' | 'json' | 'chat' },
-): Promise<{ version: number; dataHash: string }> {
+): Promise<WriteResult> {
   if (!Array.isArray(req.patch) || req.patch.length === 0 || req.patch.length > 2000)
     throw new AppError('ERR-GEN-400', { chiTiet: 'patch 1–2.000 op' }, '/patch');
-  return d.db.transaction(async (txr) => {
-    const tx = txr as unknown as Db;
-    const head = await readHead(tx, g.id);
-    if (head.version !== req.baseVersion) throw new AppError('ERR-WEB-07', { latestVersion: head.version });
-    const r = applyPatch(head.data as Json, req.patch, { validate: true });
-    if (!r.ok) {
-      const e = r.error;
-      const first = e.code === 'schema' ? Object.entries(e.errors)[0] : undefined;
-      const field = first
-        ? `${first[0]}${first[1][0]?.instancePath ?? ''}`
-        : `op ${e.code === 'patch' ? e.opIndex : 0}`;
-      throw new AppError('ERR-WEB-08', { truong: field }, field);
-    }
-    return writeVersion(tx, {
-      gameId: g.id,
-      authorId: u.id,
-      at: new Date(d.now()),
-      source: req.source ?? 'editor',
-      summary: req.summary ?? '',
-      data: r.value.doc as Record<string, unknown>,
+  return d.db.transaction(async (txr) =>
+    writeData(txr as unknown as Db, d, u, g, {
+      baseVersion: req.baseVersion,
       patch: req.patch,
-    });
-  });
+      source: req.source ?? 'editor',
+      ...(req.summary !== undefined ? { summary: req.summary } : {}),
+    }),
+  );
 }
 
 /** EP-WEB-28: chủ đặt quyền sua/xem/null (thu hồi) cho người dùng khác; không đổi quyền chủ. */

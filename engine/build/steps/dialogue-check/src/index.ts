@@ -8,6 +8,9 @@ import { validate } from '@gamestudio/schema';
 
 import { checkDialogue, itemsOf, stateSpec, type Dialogue, type Issue } from './check.js';
 
+// T-0083: Web Studio kiểm cây thoại ngay trong editor (FR-DLG-29, ERR-DLG-08) bằng đúng mã bước build.
+export { checkDialogue, itemsOf, stateSpec, type Dialogue, type Issue };
+
 export interface DialogueCtx {
   gameDir: string;
   inputs: { data: Record<string, unknown>; files: string[]; params: Record<string, unknown> };

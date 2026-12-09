@@ -109,7 +109,11 @@ describe('job', () => {
 
 describe('phiên bản', () => {
   it('mỗi thay đổi một mốc bất biến; mốc 20 là full, còn lại patch; đọc lại đúng hash', async () => {
-    for (let i = 1; i <= 21; i++) expect((await patch(i, `T${i}`)).status).toBe(200);
+    // Cách nhau > 60 s để không gộp mốc (FR-WEB-27, W3).
+    for (let i = 1; i <= 21; i++) {
+      t.clock.t += 61_000;
+      expect((await patch(i, `T${i}`)).status).toBe(200);
+    }
     const rows = await t.d.db.select().from(gameVersions).where(eq(gameVersions.gameId, 'g1'));
     expect(rows.find((r) => r.n === 20)?.kind).toBe('full');
     expect(rows.find((r) => r.n === 7)?.kind).toBe('patch');

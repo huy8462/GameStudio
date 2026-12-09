@@ -24,7 +24,17 @@ function budgetsOf(data: Data | null, tier: string) {
   return t ? { drawCalls: t['drawCalls'], tris: t['trisTotal'], memMB: t['memoryMB'], fps: t['fpsTarget'] } : {};
 }
 
-export function PreviewPanel({ gameId }: { gameId: string }) {
+export interface PreviewHooks {
+  /** W3: nhận cầu nối khi player sẵn sàng (editor dùng chung). */
+  onBridge?: (b: EditorBridge | null) => void;
+  /** W3: chế độ biên tập (bay tự do, chọn, gizmo). */
+  editing?: boolean;
+  /** W3: thả asset (FR-WEB-23): ref + toạ độ trong khung. */
+  /** x, y: phần khung 0..1 (gốc trên-trái). */
+  onDropAsset?: (ref: string, x: number, y: number) => void;
+}
+
+export function PreviewPanel({ gameId, onBridge, editing, onDropAsset }: { gameId: string } & PreviewHooks) {
   const [info, setInfo] = useState<PreviewInfo | null>(null);
   const [data, setData] = useState<Data | null>(null);
   const [s, setS] = useState<Omit<PreviewState, 'manifestUrl'>>({ tier: 'auto', camera: 'player' });
@@ -33,6 +43,16 @@ export function PreviewPanel({ gameId }: { gameId: string }) {
   const [qr, setQr] = useState<{ url: string; svg: string; expiresAt: string } | null>(null);
   const [msg, setMsg] = useState('');
   const frame = useRef<HTMLIFrameElement>(null);
+  const [dragging, setDragging] = useState(false);
+  const bridgeRef = useRef<EditorBridge | null>(null);
+  const [free, setFree] = useState(true);
+  useEffect(() => {
+    const on = () => setDragging(true);
+    const off = () => setDragging(false);
+    window.addEventListener('dragstart', on);
+    window.addEventListener('dragend', off);
+    return () => (window.removeEventListener('dragstart', on), window.removeEventListener('dragend', off));
+  }, []);
   const base = `/api/games/${encodeURIComponent(gameId)}`;
   const load = () => api<PreviewInfo>('GET', `${base}/preview`).then(setInfo, (e: Error) => setMsg(e.message));
   useEffect(() => {
@@ -57,7 +77,11 @@ export function PreviewPanel({ gameId }: { gameId: string }) {
     if (!f) return;
     const b = new EditorBridge(f);
     b.on('state', (d) => {
-      if ((d as { state?: string }).state === 'DangChay') b.stats(1000);
+      if ((d as { state?: string }).state !== 'DangChay') return;
+      b.stats(1000);
+      if (editing) b.editMode(true);
+      bridgeRef.current = b;
+      onBridge?.(b);
     });
     b.on('stats', (d) => setStats(d as LiveStats));
   };
@@ -88,6 +112,19 @@ export function PreviewPanel({ gameId }: { gameId: string }) {
   return (
     <div className="preview">
       <div className="row wrap">
+        {editing && (
+          <button
+            className="ghost"
+            title="MOD-RTM-16: bay tự do để biên tập, hoặc chơi thử bằng camera người chơi"
+            onClick={() => {
+              bridgeRef.current?.setCamera(free ? 'player' : 'free');
+              bridgeRef.current?.editMode(!free);
+              setFree(!free);
+            }}
+          >
+            {free ? '▶ Chơi thử' : '✥ Bay tự do'}
+          </button>
+        )}
         <select
           aria-label="Chế độ camera"
           value={s.camera}
@@ -149,6 +186,22 @@ export function PreviewPanel({ gameId }: { gameId: string }) {
       </div>
       {msg && <p className="alert">{msg}</p>}
       <div className={phone ? 'frame phone' : 'frame'}>
+        {dragging && onDropAsset && (
+          // iframe nuốt sự kiện kéo thả: phủ một lớp trong lúc kéo để nhận vị trí thả (FR-WEB-23).
+          <div
+            className="drop-overlay"
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragging(false);
+              const ref = e.dataTransfer.getData('application/x-gs-asset');
+              const r = frame.current?.getBoundingClientRect();
+              if (ref && r) onDropAsset(ref, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+            }}
+          >
+            Thả để đặt vào cảnh
+          </div>
+        )}
         {src && <iframe key={src} ref={frame} title="Xem trước game" src={src} onLoad={onLoad} allow="fullscreen" />}
         {stats && (
           <div className="overlay" aria-live="polite">

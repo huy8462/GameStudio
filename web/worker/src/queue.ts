@@ -93,7 +93,7 @@ export async function finish(db: SqlClient, j: JobRow, f: FinishInput): Promise<
        ON CONFLICT (job_id, step) DO UPDATE SET report = EXCLUDED.report`,
       [j.id, r.step, JSON.stringify(r.report)],
     );
-  const done = { jobId: j.id, status, result: f.outcome };
+  const done = { jobId: j.id, type: j.type, status, result: f.outcome }; // W3: type để editor xoá nhãn "cần build"
   await emit(db, `job:${j.id}`, 'job.done', done);
   await emit(db, `game:${j.game_id}`, 'job.done', done);
   await db.query(`DELETE FROM game_status_cache WHERE game_id = $1`, [j.game_id]);

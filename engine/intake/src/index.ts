@@ -61,3 +61,4 @@ export type {
   Result,
   SourcePaths,
 } from './types.js';
+export * from './propose/index.js';

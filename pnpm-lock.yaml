@@ -497,6 +497,9 @@ importers:
       '@gamestudio/status':
         specifier: workspace:*
         version: link:../../engine/status
+      '@gamestudio/step-dialogue-check':
+        specifier: workspace:*
+        version: link:../../engine/build/steps/dialogue-check
       '@gamestudio/web-shared':
         specifier: workspace:*
         version: link:../shared
@@ -563,7 +566,11 @@ importers:
         specifier: workspace:*
         version: link:../shared
 
-  web/shared: {}
+  web/shared:
+    dependencies:
+      '@gamestudio/schema':
+        specifier: workspace:*
+        version: link:../../engine/schema
 
   web/worker:
     dependencies:

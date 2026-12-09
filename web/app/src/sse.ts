@@ -12,6 +12,10 @@ const TYPES = [
   'data.version',
   'status.changed',
   'notification',
+  'lock.changed',
+  'proposal.created',
+  'asset.pending',
+  'asset.reviewed',
 ];
 
 export function useEvents(gameId: string | null, on: (e: GsEvent) => void): void {

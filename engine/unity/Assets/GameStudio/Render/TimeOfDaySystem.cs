@@ -51,6 +51,18 @@ namespace GameStudio
 
         /// <summary>T-0054: mốc đang hiện (bản lưu).</summary>
         public static string CurrentId => instance?.Current?.Id;
+
+        /// <summary>T-0088 (FR-CHR-42 tua giờ khi xem lịch NPC): chu kỳ ngày đêm thì đặt giờ; không thì chọn mốc gần giờ nhất.</summary>
+        public static void SetHour(float h)
+        {
+            if (instance == null) return;
+            h = ((h % 24f) + 24f) % 24f;
+            if (instance.cycle) { instance.cycleHour = h; return; }
+            TodStop best = null;
+            foreach (var s in instance.Stops)
+                if (best == null || Mathf.Abs(Mathf.DeltaAngle(s.Hour * 15f, h * 15f)) < Mathf.Abs(Mathf.DeltaAngle(best.Hour * 15f, h * 15f))) best = s;
+            if (best != null) instance.SetStop(best.Id);
+        }
         public static void Request(string id) => instance?.SetStop(id);
         public static void RequestNext()
         {

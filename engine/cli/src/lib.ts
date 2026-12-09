@@ -8,6 +8,7 @@ import { readCacheIndex } from './orchestrator/cache-index.js';
 export { planStaleFs, type PlanStaleFsOptions, type StalePlan } from './orchestrator/stale.js';
 export { briefStatus, checkEngineVersion } from './build-cmd/guards.js';
 export { ENGINE_VERSION } from './engine-version.js';
+export { impactFor } from './data-version/impact-for.js';
 
 /** Thư mục đầu ra packager mới nhất (gói chơi được: manifest.json + dữ liệu zone) trong build/, hoặc null. */
 export function packagerOutDir(buildDir: string): string | null {

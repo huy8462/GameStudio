@@ -1,6 +1,6 @@
 // Phiên bản dữ liệu game (MOD-WEB-13; FR-WEB-31…33, AC-08-08; PSC-WEB-04 bước ghi, PSC-WEB-07; TBL-WEB-05, 06). T-0076.
 // Mốc bất biến: kind 'full' (mốc 1, mỗi 20 mốc, hoặc patch dồn > 256 KB) giữ toàn bộ dữ liệu, kind 'patch' giữ ops.
-// Lệch CR-14: mốc full nằm trong cột jsonb (PostgreSQL tự nén TOAST) thay vì zstd ở kho đối tượng; chưa gộp mốc 60 s (W3).
+// Lệch CR-14: mốc full nằm trong cột jsonb (PostgreSQL tự nén TOAST) thay vì zstd ở kho đối tượng. Gộp mốc 60 s: data-write.ts (W3).
 import { and, desc, eq, lt, lte } from 'drizzle-orm';
 
 import { applyPatch, canonicalize, dataHash, type Json, type JsonPatchOp } from '@gamestudio/schema';
@@ -25,6 +25,8 @@ export interface WriteInput {
   data: Data;
   /** Ops từ bản trước (null khi tạo mốc 1). */
   patch: JsonPatchOp[] | null;
+  /** Trường thêm cho sự kiện data.version (W3: impact, ops áp nóng, authorId; PSC-WEB-13). */
+  event?: Record<string, unknown>;
 }
 
 /** Ghi mốc mới + game_heads + games.current_version; phát data.version; xoá đệm tiến độ. Gọi trong transaction. */
@@ -54,7 +56,12 @@ export async function writeVersion(tx: Db, i: WriteInput): Promise<{ version: nu
   if (head) await tx.update(gameHeads).set(row).where(eq(gameHeads.gameId, i.gameId));
   else await tx.insert(gameHeads).values({ gameId: i.gameId, ...row });
   await tx.update(games).set({ currentVersion: n, updatedAt: i.at }).where(eq(games.id, i.gameId));
-  await emit(tx, `game:${i.gameId}`, 'data.version', { version: n, source: i.source });
+  await emit(tx, `game:${i.gameId}`, 'data.version', {
+    version: n,
+    source: i.source,
+    authorId: i.authorId,
+    ...i.event,
+  });
   await invalidateStatus(tx, i.gameId);
   return { version: n, dataHash: hash };
 }

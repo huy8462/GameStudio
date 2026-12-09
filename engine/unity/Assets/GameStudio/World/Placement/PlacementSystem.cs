@@ -6,6 +6,7 @@
 // T-0064: đối tượng có visibleIf (biểu thức trạng thái game) chỉ vẽ và có va chạm khi đúng; đánh giá lại khi GameState đổi.
 // T-0065 (điều kiện G-E7, PSC-CHR-07): đánh giá visibleIf ngay lúc nạp (trước PendingLoads = 0) để nguồn NavMesh tất định;
 // hiện/ẩn sau đó báo NavService dựng lại các ô chạm (nơi trú dựng xong chặn đường thú và sinh vật đêm).
+// T-0088 (MOD-RTM-16 phần W3): giữ id/yaw/tỉ lệ mỗi đối tượng để chế độ biên tập chọn và kéo (PlacementSystem.Edit.cs).
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading.Tasks;
@@ -16,7 +17,7 @@ using UnityEngine.Rendering;
 
 namespace GameStudio
 {
-    public sealed class PlacementSystem : SystemBase
+    public sealed partial class PlacementSystem : SystemBase
     {
         public override string Id => "placement";
         public override int Order => GameStudio.Order.Render - 1;
@@ -31,6 +32,8 @@ namespace GameStudio
             public readonly List<Vector3> Pos = new List<Vector3>();
             public readonly List<string> CondSrc = new List<string>();
             public readonly List<GameObject> Col = new List<GameObject>();
+            public readonly List<string> Ids = new List<string>();
+            public readonly List<float> YawDeg = new List<float>(), Scl = new List<float>();
             public CompiledExpr[] Cond;
             public bool[] Shown;
             public Matrix4x4[] Near = new Matrix4x4[16], Far = new Matrix4x4[16];
@@ -48,6 +51,7 @@ namespace GameStudio
         public override void Init(EngineContext c)
         {
             ctx = c;
+            Instance = this; // T-0088
             var go = new GameObject("placement-src");
             go.SetActive(false);
             hidden = go.transform;
@@ -101,6 +105,9 @@ namespace GameStudio
                 k.Pos.Add(p);
                 k.CondSrc.Add(MiniJson.Str(o, "visibleIf"));
                 k.Col.Add(AddCollider(root, k.Ref, p, rot, s));
+                k.Ids.Add(MiniJson.Str(o, "id"));
+                k.YawDeg.Add(yawDeg);
+                k.Scl.Add(s);
                 Objects++;
             }
             nextClassify = 0;

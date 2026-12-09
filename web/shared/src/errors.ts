@@ -35,6 +35,10 @@ export const ERRORS = {
   'ERR-BRG-02': { http: 503, messageVi: 'Claude Code chưa cài hoặc chưa đăng nhập trên máy này.' },
   'ERR-BRG-03': { http: 422, messageVi: 'Kết quả từ Claude Code không đúng định dạng: <chiTiet>.' },
   'ERR-BRG-04': { http: 409, messageVi: 'Kết quả không khớp lời gọi đang chờ.' },
+  // W3 (T-0083): câu nguyên văn SRS-03, SRS-05, SRS-07.
+  'ERR-AST-08': { http: 422, messageVi: 'Hãy chọn hoặc nhập lý do từ chối.' },
+  'ERR-CHR-05': { http: 200, messageVi: 'Số nhân vật vượt ngân sách tier Vừa (<n>/<gioiHan>).' },
+  'ERR-DLG-08': { http: 422, messageVi: 'Kịch bản hội thoại có lỗi ở nút <nut>.' },
 } as const satisfies Record<string, ErrorDef>;
 
 export type ErrorCode = keyof typeof ERRORS;

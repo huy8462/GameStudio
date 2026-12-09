@@ -7,11 +7,9 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import Fastify, { type FastifyInstance, type FastifyRequest } from 'fastify';
 
 import { elevenAudio, geminiImage, ProviderError, type Fetch, type Keys } from './providers.js';
-import { checkAiQuota, vnDay } from './quota.js';
+import { checkAiQuota, vnDay, type Sql } from './quota.js';
 
-export interface Sql {
-  query<T = Record<string, unknown>>(text: string, params?: unknown[]): Promise<{ rows: T[] }>;
-}
+export type { Sql };
 
 export interface GatewayDeps {
   sql: Sql;

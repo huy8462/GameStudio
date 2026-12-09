@@ -1,0 +1,13 @@
+[
+  { "id": "c1", "desc": "FR-WEB-24, 27, 28, 31 + AC-08-04: khoá sửa (nhịp, hết hạn, chủ lấy quyền), tự lưu, gộp 60 s, kiểm schema chỉ trường, cảnh báo ngân sách", "kind": "auto" },
+  { "id": "c2", "desc": "FR-WEB-12, 13 + FR-INT-23…26, 33 + AC-08-03: đề xuất thay đổi từ chat, duyệt/duyệt một phần/bỏ, hết hạn, thay đổi lớn, ghi brief", "kind": "auto" },
+  { "id": "c3", "desc": "FR-WEB-15 + FR-AST-34: thông báo asset chờ duyệt, lưới duyệt, từ chối kèm lý do, lịch sử", "kind": "auto" },
+  { "id": "c4", "desc": "FR-WEB-17, 21…23, 25, 26, 30 + FR-WLD-37: lõi editor, cảnh, gizmo, kéo thả asset, vẽ vùng, hoàn tác", "kind": "auto" },
+  { "id": "c5", "desc": "FR-CHR-42…44, FR-CBT-28, FR-DLG-29, 31: bảng NPC, động vật, chiến đấu, cân bằng, hội thoại", "kind": "auto" },
+  { "id": "c6", "desc": "MOD-RTM-16 phần W3: chế độ biên tập C# (chọn, gizmo, áp nóng, tua giờ, đặt lại seed) + test EditMode viết sẵn", "kind": "auto" },
+  { "id": "c7", "desc": "Kiểm thử: lint, tsc, depcruise, test web; giao diện tsc + vite build", "kind": "auto" },
+  { "id": "m1", "desc": "Unity: test EditMode (EditModeTests + cũ) + build WebGL trên máy Huy; chép player vào public/engine/0.1.0", "kind": "manual" },
+  { "id": "m2", "desc": "Hai tài khoản trên poc: A sửa, B thấy đang được sửa bởi A (AC-08-04); 'thêm 5 con gà ở sân' → thẻ → Duyệt → gà xuất hiện (AC-08-03)", "kind": "manual" },
+  { "id": "m3", "desc": "Áp nóng NPC/động vật ≤ 2 s trong khung xem trước; đo AC-08-02/BO-09 (mô tả → bản chơi được ≤ 30 phút, game nhỏ)", "kind": "manual" },
+  { "id": "m4", "desc": "Duyệt CR-15 (và CR-13, CR-14, ADR-039 nếu chưa)", "kind": "manual" }
+]

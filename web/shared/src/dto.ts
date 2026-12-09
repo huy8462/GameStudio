@@ -1,4 +1,5 @@
 // DTO dùng chung api ↔ app (MOD-WEB-01; DTO-WEB-02, 03, 04; TBL-WEB-12; CR-13 cho phần tiếp nhận qua cầu nối).
+import type { ProposalView } from './editor/proposal.js';
 import type { RelayRequest } from './bridge.js';
 import type { GamePerm, GameStatus, SysRole } from './permissions.js';
 
@@ -41,6 +42,8 @@ export interface ChatMessage {
   authorId: string | null;
   kind: ChatKind;
   body: string;
+  /** W3: id đề xuất (kind 'proposal') hoặc tin gốc (kind 'ai'). */
+  refId?: string | null;
   createdAt: string;
 }
 
@@ -69,6 +72,8 @@ export interface ChatReply {
   reply?: ChatMessage;
   pending?: RelayRequest;
   relayId?: string;
+  /** W3: thẻ đề xuất thay đổi tạo từ tin này (FR-WEB-12). */
+  proposal?: ProposalView;
 }
 
 export interface InviteView {

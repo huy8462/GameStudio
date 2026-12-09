@@ -1,11 +1,11 @@
 # web/
 
-Web Studio (TSD-08, DDD-08; ADR-027…032, ADR-035). W1 dựng ngày 09/12/2026 (CR-13, phiếu T-0067…T-0072); W2 (CR-14, ADR-039, phiếu T-0073…T-0080).
+Web Studio (TSD-08, DDD-08; ADR-027…032, ADR-035). W1 dựng ngày 09/12/2026 (CR-13, phiếu T-0067…T-0072); W2 (CR-14, ADR-039, phiếu T-0073…T-0080); W3 editor (CR-15, phiếu T-0081…T-0088).
 
 | Thư mục | Gói | Ghi chú |
 |---|---|---|
 | `shared/` | `@gamestudio/web-shared` | DTO, mã lỗi, ma trận quyền, giao thức cầu nối |
-| `api/` | `@gamestudio/web-api` | Fastify + PostgreSQL 17 + Drizzle; đăng nhập, quyền, thư viện, chat, tiếp nhận; W2: job, phiên bản, hạn mức, xem trước, quản trị vận hành |
+| `api/` | `@gamestudio/web-api` | Fastify + PostgreSQL 17 + Drizzle; đăng nhập, quyền, thư viện, chat, tiếp nhận; W2: job, phiên bản, hạn mức, xem trước, quản trị vận hành; W3: khoá sửa, đề xuất thay đổi, duyệt asset, hội thoại |
 | `ai-gateway/` | `@gamestudio/web-ai-gateway` | **chỉ nơi này giữ khoá AI** (Gemini, ElevenLabs; ADR-031); không có Claude (ADR-035) |
 | `bridge/` | `@gamestudio/web-bridge` | `gs-bridge`: cầu nối Claude Code chạy trên máy người dùng (127.0.0.1) |
 | `app/` | `@gamestudio/web-app` | SPA React 19 + Vite |

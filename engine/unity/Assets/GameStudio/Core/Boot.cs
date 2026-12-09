@@ -67,6 +67,7 @@ namespace GameStudio
                 engine.Register(new RenderSystem());
                 engine.Register(new AudioSystem(opt.manifestUrl, engine)); // T-0031: âm nền zone xuất phát (M4A, loopPoints)
             engine.Register(new SfxSystem(opt.manifestUrl)); // T-0059: bước chân, tiếng động vật, âm UI
+                if (opt.ParsedMode == Mode.Preview) engine.Register(new EditModeSystem()); // T-0088: chế độ biên tập Web Studio
                 foreach (var m in manifest.Modules) engine.EnableModule(m);
 
                 engine.BeginLoad();

@@ -12,6 +12,7 @@ import { adminRoutes } from './routes/admin.js';
 import { adminOpsRoutes } from './routes/admin-ops.js';
 import { Latency } from './services/metrics.js';
 import { authRoutes } from './routes/auth.js';
+import { editorRoutes } from './routes/editor.js';
 import { gameRoutes } from './routes/games.js';
 import { previewRoutes } from './routes/preview.js';
 import { jobRoutes } from './routes/jobs.js';
@@ -82,5 +83,6 @@ export async function buildApp(d: AppDeps, opts: { logger?: boolean } = {}): Pro
   jobRoutes(app, d);
   versionRoutes(app, d);
   previewRoutes(app, d);
+  editorRoutes(app, d);
   return app;
 }
