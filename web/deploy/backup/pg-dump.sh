@@ -5,7 +5,7 @@
 # Không in mật khẩu; đường dẫn đích lấy từ GS_BACKUP_DIR.
 set -eu
 DIR="${GS_BACKUP_DIR:-/srv/gs-backup/db}"
-KEEP="${GS_BACKUP_KEEP_DAYS:-14}"
+KEEP="${GS_BACKUP_KEEP_DAYS:-30}"
 DB="${PGDATABASE:-gamestudio}"
 mkdir -p "$DIR"
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"

@@ -41,9 +41,8 @@ services:
 
   # W2 (MOD-WEB-21, ADR-039): hàng đợi là bảng jobs; worker gọi `engine` qua tiến trình con, không shell.
   worker:
-    build: { context: ../.., dockerfile: web/deploy/Dockerfile.node }
+    build: { context: ../.., dockerfile: web/deploy/Dockerfile.worker }
     restart: unless-stopped
-    command: ['node', 'web/worker/dist/main.js']
     stop_grace_period: 30s
     environment:
       DATABASE_URL: postgres://gs:${POSTGRES_PASSWORD}@db:5432/gamestudio
@@ -51,6 +50,8 @@ services:
       GS_WORK_DIR: /work
       GS_WORKER_HEAVY: '1'
       GS_WORKER_LIGHT: '1'
+      GS_GATEWAY_TOKEN_WORKER: ${GS_GATEWAY_TOKEN_WORKER:?đặt trong .env}
+      AI_GATEWAY_URL: http://ai-gateway:8081
       # Cho script sao lưu pg-dump.sh chạy trong container này (FR-WEB-44).
       PGHOST: db
       PGUSER: gs

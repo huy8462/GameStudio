@@ -1,6 +1,6 @@
 #!/bin/sh
-# Sao lưu kho đối tượng (/srv/gs-objects) bằng restic (FR-WEB-44; DDD-08 §10.3). Cron máy chủ, mỗi ngày sau pg-dump.sh.
-# Cần RESTIC_REPOSITORY và RESTIC_PASSWORD_FILE (đặt ngoài repo). Giữ 7 ngày, 4 tuần, 6 tháng.
+# Sao lưu kho đối tượng (/srv/gs-objects) bằng restic (FR-WEB-44: hằng tuần, giữ 8 bản; DDD-08 §10.3). Cron máy chủ.
+# Cần RESTIC_REPOSITORY (vị trí khác máy chủ chính) và RESTIC_PASSWORD_FILE (ngoài repo).
 # Ghi nhịp vào ops_heartbeats(key='backup.objects'); psql dùng PGHOST/PGUSER/PGPASSWORD/PGDATABASE của môi trường.
 set -eu
 SRC="${GS_OBJECTS_DIR:-/srv/gs-objects}"
@@ -10,7 +10,7 @@ beat() {
 }
 # Bỏ thư mục cache build (dựng lại được) để bản sao lưu gọn.
 if restic backup --quiet --tag gs-objects --exclude "$SRC/private/cache" "$SRC" \
-  && restic forget --quiet --tag gs-objects --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune; then
+  && restic forget --quiet --tag gs-objects --keep-last 8 --prune; then
   beat true "ok"
   echo '{"level":"info","msg":"backup.objects"}'
 else

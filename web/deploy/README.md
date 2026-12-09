@@ -1,7 +1,7 @@
 # web/deploy
 
 Triển khai Web Studio (MOD-WEB-31, MOD-WEB-21): `compose.yaml` (db PostgreSQL 17, api, worker, ai-gateway, caddy, app-dist),
-`Caddyfile` (HSTS, CSP, COOP/COEP cho player đa luồng ADR-038), `Dockerfile.node`, `backup/` (FR-WEB-44).
+`Caddyfile` (HSTS, CSP, COOP/COEP cho player đa luồng ADR-038), `Dockerfile.node`, `Dockerfile.worker` (Blender, KTX, ffmpeg, uv; FR-WEB-45), `backup/` (FR-WEB-44).
 Chép `.env.example` thành `.env` trên máy chủ, điền bí mật ở đó (không commit).
 
 ```

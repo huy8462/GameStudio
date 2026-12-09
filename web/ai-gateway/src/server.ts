@@ -1,11 +1,13 @@
 // ai-gateway (MOD-WEB-26, 28; EP-WEB-41, 42 + /internal/configured; FR-WEB-42, 43; PSC-WEB-12). Chỉ mạng nội bộ,
 // xác thực token dịch vụ (timingSafeEqual). Giới hạn tần suất theo rate_buckets (khoá `ai:u:<user>:<task>`, cap = rpm),
 // ghi usage_records. Không có route Claude (ADR-035) và không có hội thoại NPC khi chơi.
+// W2: hạn mức chi phí AI/ngày (FR-WEB-06, 07; AC-08-07) trong quota.ts.
 import { createHash, timingSafeEqual } from 'node:crypto';
 
 import Fastify, { type FastifyInstance, type FastifyRequest } from 'fastify';
 
 import { elevenAudio, geminiImage, ProviderError, type Fetch, type Keys } from './providers.js';
+import { checkAiQuota, vnDay } from './quota.js';
 
 export interface Sql {
   query<T = Record<string, unknown>>(text: string, params?: unknown[]): Promise<{ rows: T[] }>;
@@ -30,7 +32,6 @@ interface AiRow {
   enabled: boolean;
 }
 
-const vnDay = (ms: number): string => new Date(ms + 7 * 3600_000).toISOString().slice(0, 10);
 const h = (s: string): Buffer => createHash('sha256').update(s).digest();
 
 export function tokenOk(header: string | undefined, tokens: readonly string[]): boolean {
@@ -94,6 +95,8 @@ export async function buildGateway(d: GatewayDeps): Promise<FastifyInstance> {
     const gameId = typeof b.gameId === 'string' ? b.gameId : null;
     const wait = await takeToken(d.sql, `ai:u:${userId ?? '-'}:${cfg.task}`, cfg.rpm, d.now());
     if (wait > 0) throw new GwError(429, 'ERR-WEB-05', 'vượt tần suất', wait);
+    if (userId && !(await checkAiQuota(d, userId)))
+      throw new GwError(429, 'ERR-WEB-05', 'đã dùng hết hạn mức chi phí AI hôm nay');
     return { cfg, key, userId, gameId };
   }
 

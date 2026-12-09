@@ -1,18 +1,14 @@
-# Ảnh Node chung cho api, ai-gateway, worker (W2) và bản build SPA (MOD-WEB-31; Node 24, pnpm 12 theo tools/versions.json).
+# Ảnh Node chung cho api, ai-gateway và bản build SPA (worker dùng Dockerfile.worker) (MOD-WEB-31; Node 24, pnpm 12 theo tools/versions.json).
 FROM node:24-bookworm-slim AS build
 WORKDIR /repo
 RUN corepack enable && corepack prepare pnpm@12.16.1 --activate
 COPY . .
 RUN pnpm install --frozen-lockfile \
- && pnpm --filter @gamestudio/web-api... --filter @gamestudio/web-ai-gateway... --filter @gamestudio/web-worker... --filter @gamestudio/cli... --filter @gamestudio/web-app... -r build \
+ && pnpm --filter @gamestudio/web-api... --filter @gamestudio/web-ai-gateway... --filter @gamestudio/cli... --filter @gamestudio/web-app... -r build \
  && pnpm --filter @gamestudio/web-app exec node scripts/scan-keys.mjs dist
 
 FROM node:24-bookworm-slim
 WORKDIR /repo
 ENV NODE_ENV=production
-# Worker chạy bước Python của engine qua uv (ADR-017); postgresql-client cho script sao lưu (FR-WEB-44).
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl postgresql-client \
- && curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh \
- && rm -rf /var/lib/apt/lists/*
 COPY --from=build /repo /repo
 USER node

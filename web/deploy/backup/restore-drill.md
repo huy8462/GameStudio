@@ -9,11 +9,11 @@ Làm mỗi quý trên máy thử, không đụng máy chủ thật. Ghi kết qu
    đọc được (hash dữ liệu khớp), xem trước chạy (worker dựng lại cache nếu thiếu).
 5. Đo RPO (tuổi bản sao lưu) ≤ 24 giờ, RTO (từ bước 1 tới bước 4) ≤ 4 giờ. Ghi số đo.
 
-Cron gợi ý trên máy chủ (giờ máy chủ):
+Cron gợi ý trên máy chủ (giờ máy chủ; CSDL hằng ngày giữ 30 bản, đối tượng Chủ nhật giữ 8 bản):
 
 ```
 15 2 * * * cd /srv/gamestudio/web/deploy && docker compose exec -T worker sh web/deploy/backup/pg-dump.sh
-45 2 * * * /srv/gamestudio/web/deploy/backup/restic-objects.sh
+45 2 * * 0 /srv/gamestudio/web/deploy/backup/restic-objects.sh
 ```
 
 `compose.yaml` đã đặt `PGHOST/PGUSER/PGPASSWORD` cho worker và gắn `GS_BACKUP_HOST_DIR` (mặc định `./backup-data`) vào `/srv/gs-backup`.
