@@ -22,6 +22,9 @@ namespace GameStudio
         public bool[] HasBuilt;
         public readonly List<NavMeshBuildSource> Sources = new List<NavMeshBuildSource>();
         public readonly List<Bounds> SourceBounds = new List<Bounds>();
+        /// <summary>T-0065: việc (ô × họ) dựng lại vì nguồn đổi: một lần gọi với bao đã dựng, không chia lát.</summary>
+        public readonly HashSet<int> Rebuild = new HashSet<int>();
+        public int Rebuilds;
         public bool Attached;
         // Số đo (ms, tính từ lúc zone nạp xong).
         public double StartMs, PlayerTileMs = -1, ZoneMs = -1, JobMsMax, CallMsMax, FrameMsMax;
@@ -81,6 +84,27 @@ namespace GameStudio
             return n;
         }
 
+        /// <summary>T-0065: thêm (on) hoặc bỏ nguồn của collider c ở zone đang hoạt động; ô chạm bao b (lề 2 m) dựng lại.
+        /// Không có zone đang hoạt động: bỏ qua (zone nạp sau thu nguồn theo trạng thái collider lúc đó).</summary>
+        public int SetSource(Component c, NavMeshBuildSource s, bool on, Bounds b)
+        {
+            var n = active;
+            if (n == null) return 0;
+            for (int i = n.Sources.Count - 1; i >= 0; i--)
+                if (n.Sources[i].component == c) { n.Sources.RemoveAt(i); n.SourceBounds.RemoveAt(i); }
+            if (on) { n.Sources.Add(s); n.SourceBounds.Add(WorldBounds(s)); }
+            b.Expand(new Vector3(4f, 0f, 4f));
+            int agents = n.Doc.Agents.Count, queued = 0;
+            for (int t = 0; t < n.Doc.Tiles.Count; t++)
+            {
+                var tb = n.Doc.Tiles[t].Bounds;
+                if (tb.max.x < b.min.x || tb.min.x > b.max.x || tb.max.z < b.min.z || tb.min.z > b.max.z) continue;
+                foreach (var a in n.Queue.Invalidate(t)) { n.Rebuild.Add(t * agents + a); queued++; }
+            }
+            n.Rebuilds += queued;
+            return queued;
+        }
+
         public void Detach(string zoneId)
         {
             if (active != null && active.Id == zoneId) { Abandon(); active = null; }
@@ -135,11 +159,12 @@ namespace GameStudio
                 n.Jobs++;
                 n.JobMsMax = System.Math.Max(n.JobMsMax, NowMs - jobStart);
                 if (n.PlayerTileMs < 0 && n.Queue.TileReady(n.PlayerTile)) n.PlayerTileMs = NowMs - n.StartMs;
-                if (n.Queue.AllDone) { n.ZoneMs = NowMs - n.StartMs; return; }
+                if (n.Queue.AllDone) { if (n.ZoneMs < 0) n.ZoneMs = NowMs - n.StartMs; return; }
             }
             if (!n.Queue.TryNext(out job)) return;
             jobStart = NowMs;
             int k = Mathf.Max(1, Mathf.RoundToInt(n.Doc.TileSize / Mathf.Max(1f, SliceM)));
+            if (n.Rebuild.Remove(job.Tile * n.Doc.Agents.Count + job.Agent) && n.HasBuilt[job.Agent]) k = 1; // T-0065: bao đã dựng, Unity chỉ dựng lại ô Recast có nguồn đổi
             slices = k * k;
             slice = 0;
             StartSlice(n);

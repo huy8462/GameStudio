@@ -188,7 +188,9 @@ namespace GameStudio
                 .Append(",\"stepS\":").Append(F(StepS)).Append(",\"targets\":").Append(targets).Append(",\"reached\":").Append(reached)
                 .Append(",\"distanceM\":").Append(Mathf.RoundToInt(distance)).Append(",\"stuck\":[").Append(stuck).Append("],\"stuckCount\":").Append(stuckN).Append(",\"blocked\":").Append(blocked)
                 .Append(",\"falls\":").Append(falls).Append(",\"outOfBounds\":").Append(outs).Append(",\"penetrations\":").Append(penetrations)
-                .Append(",\"npcStuck\":").Append(NpcBrain.StuckCount).Append(",\"routed\":").Append(routed).Append(",\"navNote\":").Append(UiBridgeSystem.Q(navNote)).Append(",\"final\":[").Append(F(p.x)).Append(',').Append(F(p.z)).Append("]}");
+                .Append(",\"npcStuck\":").Append(NpcBrain.StuckCount).Append(",\"routed\":").Append(routed)
+                .Append(",\"navSources\":").Append(ctx.Nav?.Builder.Active != null ? ctx.Nav.Builder.Active.Sources.Count : -1) // T-0065: so cặp lệch
+                .Append(",\"navRebuilds\":").Append(ctx.Nav?.Builder.Active != null ? ctx.Nav.Builder.Active.Rebuilds : 0).Append(",\"navNote\":").Append(UiBridgeSystem.Q(navNote)).Append(",\"final\":[").Append(F(p.x)).Append(',').Append(F(p.z)).Append("]}");
             GsBridge.BotReport(json.ToString());
         }
     }

@@ -1,4 +1,5 @@
 // T-0019 (PSC-CHR-07, CFG-CHR-06, DTO-CHR-06): thứ tự ô, hàng đợi một việc, LRU 2 zone, đọc nav/sources.json.
+// T-0065: dựng lại ô khi nguồn đổi (visibleIf), nguồn từ collider.
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
@@ -135,6 +136,56 @@ namespace GameStudio.Tests
             Assert.AreEqual(64f, NavSystem.DefaultSliceM(false));
             Assert.AreEqual(64f, NavSystem.SliceFromQuery("?navslice=500", 64f));
             Assert.AreEqual(64f, NavSystem.SliceFromQuery("?perf=1", 64f));
+        }
+
+        [Test]
+        public void T0065_Invalidate_tra_viec_da_xong_ve_hang_doi()
+        {
+            var tiles = Grid();
+            var q = new NavTileQueue(tiles, 2, 0, 0);
+            Drain(q);
+            Assert.IsTrue(q.AllDone);
+            int t = q.TileAt(1, 1);
+            Assert.AreEqual(new List<int> { 0, 1 }, q.Invalidate(t));
+            Assert.IsFalse(q.AllDone);
+            Assert.IsFalse(q.TileReady(t));
+            var again = Drain(q);
+            Assert.AreEqual(2, again.Count);
+            Assert.IsTrue(again.TrueForAll(j => j.Tile == t));
+            Assert.IsTrue(q.AllDone);
+            // Ô chưa xong: không thêm việc trùng; ô ngoài lưới: bỏ qua.
+            var q2 = new NavTileQueue(tiles, 2, 0, 0);
+            Assert.AreEqual(0, q2.Invalidate(t).Count);
+            Assert.AreEqual(32, q2.Pending);
+            Assert.AreEqual(0, q2.Invalidate(-1).Count);
+        }
+
+        [Test]
+        public void T0065_Nguon_tu_collider_hop_va_vien_nang()
+        {
+            var go = new GameObject("t0065");
+            try
+            {
+                go.transform.SetPositionAndRotation(new Vector3(10, 2, -5), Quaternion.Euler(0, 90, 0));
+                var bc = go.AddComponent<BoxCollider>();
+                bc.center = new Vector3(0, 1, 0);
+                bc.size = new Vector3(4, 2, 1);
+                Assert.IsTrue(NavZoneSources.FromCollider(bc, out var s));
+                Assert.AreEqual(UnityEngine.AI.NavMeshBuildSourceShape.Box, s.shape);
+                Assert.AreEqual(bc.size, s.size);
+                Assert.AreSame(bc, s.component);
+                Assert.Less((s.transform.MultiplyPoint3x4(Vector3.zero) - new Vector3(10, 3, -5)).magnitude, 1e-4f);
+                Object.DestroyImmediate(bc);
+                var cc = go.AddComponent<CapsuleCollider>();
+                cc.radius = 0.5f; cc.height = 3f; cc.direction = 0;
+                Assert.IsTrue(NavZoneSources.FromCollider(cc, out var s2));
+                Assert.AreEqual(UnityEngine.AI.NavMeshBuildSourceShape.Capsule, s2.shape);
+                Assert.AreEqual(new Vector3(1, 3, 1), s2.size);
+                // Trục x của collider (đã xoay yaw 90° → hướng thế giới −z/+z) thành trục y của nguồn.
+                var axis = s2.transform.MultiplyVector(Vector3.up);
+                Assert.Less(Mathf.Abs(axis.y), 1e-4f);
+            }
+            finally { Object.DestroyImmediate(go); }
         }
     }
 }
