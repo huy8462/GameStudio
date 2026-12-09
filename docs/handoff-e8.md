@@ -1,4 +1,4 @@
-# Bàn giao E8 (09/12/2026: xong phần Claude, G-E8 chờ Huy)
+# Bàn giao E8 (09/12/2026: G-E8 đã qua có điều kiện)
 
 Đọc kèm: `docs/gates/G-E8.md`, `docs/CR/CR-12-LECH-TAI-LIEU-E8.md` (chờ duyệt), phiếu `docs/tickets/T-0065.md`, `T-0066.md`.
 
@@ -17,6 +17,7 @@
 
 ## Việc còn lại
 
-- Huy: push + PR E8, cho chép bản build lên poc, đo A56 4 tier + khung lúc lợp mái, duyệt G-E8 và CR-12.
+- G-E8 Huy duyệt 09/12/2026, qua có điều kiện: số A56 4 tier + khung lúc lợp mái nơi trú (c5) gửi sau; CR-12 chờ duyệt riêng.
+- Huy: đo A56 ở `https://gamestudio.vinpride.com/gamestudio-e8/` (đã chép poc 09/12); duyệt CR-12. PR E8: `engine\unity\Build\push-e8.ps1`.
 - Áp CR-12 vào SRS-00, BRD-00, SRS-09, DDD-02/04/05 sau khi Huy duyệt.
 - Game thứ hai: sau W1–W4 (Huy chọn 09/12), dùng hướng dẫn T-0066.

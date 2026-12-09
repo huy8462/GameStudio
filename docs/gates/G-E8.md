@@ -14,10 +14,14 @@ risks:
   - "Game thứ hai (BO-01, BO-02, BO-03 phần E8, BO-09) chưa kiểm chứng: dời tới khi có Web Studio (CR-12)."
   - "Lỗi tìm thêm, đã sửa: nạp bản lưu không tăng GameState.Version nên nơi trú/HUD không cập nhật tới lần đổi trạng thái sau."
 proposal: "Đề xuất QUA G-E8 khi có số A56 (c5) và Huy duyệt CR-12."
-status: cho_huy
+status: da_qua
+huyGate: { by: Huy, at: "2026-12-09T23:20", note: "Duyệt G-E8" }
+conditions:
+  - "Số A56 4 tier + khung lúc lợp mái nơi trú (c5) gửi sau"
+  - "CR-12 chờ Huy duyệt riêng"
 ---
 
-# Báo cáo cổng G-E8 (chờ Huy)
+# Báo cáo cổng G-E8 (đã qua có điều kiện 09/12/2026)
 
 Đích theo CR-12: điều kiện G-E7 và tài liệu làm game mới; game thứ hai dời sang cổng W.
 
