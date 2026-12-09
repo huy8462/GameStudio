@@ -1,12 +1,25 @@
-// SCR-WEB-05 rút gọn ở W1: chat của game (FR-WEB-10: lịch sử, cuộn thêm, tìm; FR-WEB-11 qua cầu nối, CR-13).
-// Editor, xem trước và build làm ở W2–W3. Văn bản AI hiển thị bằng text node (FR-WEB-46).
+// SCR-WEB-05: chat của game (FR-WEB-10: lịch sử, cuộn thêm, tìm; FR-WEB-11 qua cầu nối, CR-13) + panel phải W2 (T-0080):
+// Tiến độ (SCR-WEB-19, mở sẵn khi "Làm tiếp"), Job (FR-WEB-14), Phiên bản (SCR-WEB-08), Xem trước (FR-WEB-16…20).
+// Mở lại game: tin đầu là tóm tắt tiến độ (FR-INT-34, FR-WEB-62). Văn bản AI hiển thị bằng text node (FR-WEB-46).
 import { useEffect, useState } from 'react';
 
 import type { ChatMessage, ChatReply, Page } from '@gamestudio/web-shared';
 
 import { api } from '../api.js';
 import { runOnBridge } from '../bridge.js';
+import { PreviewPanel } from '../preview/preview-panel.js';
 import { BridgeBadge } from './bridge-panel.js';
+import { JobsPanel } from './jobs-panel.js';
+import { ProgressPanel } from './progress-panel.js';
+import { VersionsPanel } from './versions-panel.js';
+
+const TABS = [
+  ['tien-do', 'Tiến độ'],
+  ['xem-truoc', 'Xem trước'],
+  ['job', 'Job'],
+  ['phien-ban', 'Phiên bản'],
+] as const;
+type Tab = (typeof TABS)[number][0];
 
 interface GameInfo {
   id: string;
@@ -15,7 +28,9 @@ interface GameInfo {
   myPerm: string | null;
 }
 
-export function GamePage({ gameId }: { gameId: string }) {
+export function GamePage({ gameId, tab: initial }: { gameId: string; tab?: string }) {
+  const [tab, setTab] = useState<Tab>(TABS.find(([t]) => t === initial)?.[0] ?? 'tien-do');
+  const [summary, setSummary] = useState<string[]>([]);
   const [g, setG] = useState<GameInfo | null>(null);
   const [items, setItems] = useState<ChatMessage[]>([]);
   const [next, setNext] = useState<string | undefined>();
@@ -54,7 +69,9 @@ export function GamePage({ gameId }: { gameId: string }) {
     }
   };
 
+  const canEdit = g?.myPerm === 'chu' || g?.myPerm === 'sua';
   return (
+    <div className="workspace">
     <section className="card">
       <div className="row between">
         <h2>{g?.name ?? gameId}</h2>
@@ -72,6 +89,13 @@ export function GamePage({ gameId }: { gameId: string }) {
           Tìm
         </button>
       </div>
+      {summary.length > 0 && (
+        <div className="msg system summary" aria-label="Tóm tắt tiến độ">
+          {summary.map((l, i) => (
+            <p key={i}>{l}</p>
+          ))}
+        </div>
+      )}
       <div className="chat-log">
         {[...items].reverse().map((m) => (
           <p key={m.id} className={`msg ${m.kind}`}>
@@ -99,5 +123,19 @@ export function GamePage({ gameId }: { gameId: string }) {
         </button>
       </div>
     </section>
+    <aside className="card side">
+      <div className="tabs" role="tablist">
+        {TABS.map(([id, label]) => (
+          <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {tab === 'tien-do' && <ProgressPanel gameId={gameId} canBuild={canEdit} onSummary={setSummary} />}
+      {tab === 'xem-truoc' && <PreviewPanel gameId={gameId} />}
+      {tab === 'job' && <JobsPanel gameId={gameId} />}
+      {tab === 'phien-ban' && <VersionsPanel gameId={gameId} canEdit={canEdit} />}
+    </aside>
+    </div>
   );
 }

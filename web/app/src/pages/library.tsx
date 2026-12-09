@@ -1,5 +1,6 @@
 // SCR-WEB-02 Thư viện game (FR-WEB-08, FR-WEB-09; WF-WEB-02): lọc của tôi/được chia sẻ/lưu trữ/thùng rác; đổi tên,
-// lưu trữ, nhân bản, xoá, khôi phục; phiên tạo game đang dở. Nút chỉ ẩn theo quyền, máy chủ vẫn kiểm (FR-WEB-05).
+// lưu trữ, nhân bản, xoá, khôi phục; phiên tạo game đang dở. W2 (FR-WEB-60): huy hiệu giai đoạn, số việc treo,
+// lọc "Đang dở", nút "Làm tiếp" mở SCR-WEB-05 với panel Tiến độ. Nút chỉ ẩn theo quyền, máy chủ vẫn kiểm (FR-WEB-05).
 import { useEffect, useState } from 'react';
 
 import { can, type GameSummary, type Me, type Page } from '@gamestudio/web-shared';
@@ -8,10 +9,22 @@ import { api } from '../api.js';
 
 const TABS = [
   ['mine', 'Của tôi'],
+  ['unfinished', 'Đang dở'],
   ['shared', 'Được chia sẻ'],
   ['archived', 'Lưu trữ'],
   ['trash', 'Thùng rác'],
 ] as const;
+
+const STAGE_VI: Record<string, string> = {
+  TaoMoi: 'Tạo mới',
+  ChoXacNhanBrief: 'Chờ xác nhận brief',
+  ChoDuyetStyle: 'Chờ duyệt style',
+  ChuaBuild: 'Chưa build',
+  CanBuild: 'Cần build lại',
+  ChuaQA: 'Chưa QA',
+  SanSangXuatBan: 'Sẵn sàng xuất bản',
+  DaXuatBan: 'Đã xuất bản',
+};
 
 interface OpenIntake {
   sessionId: string;
@@ -92,11 +105,22 @@ export function LibraryPage({ me }: { me: Me }) {
               <h3>
                 <a href={`#/game/${encodeURIComponent(g.id)}`}>{g.name}</a>
               </h3>
+              {g.stage && (
+                <p>
+                  <span className="badge">{STAGE_VI[g.stage] ?? g.stage}</span>
+                  {g.pending ? <span className="badge warn"> {g.pending} việc treo</span> : null}
+                </p>
+              )}
               <p className="muted">
                 Phiên bản {g.currentVersion} ·{' '}
                 {new Date(g.updatedAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}
               </p>
               <div className="row">
+                {g.status === 'DangLam' && (
+                  <a className="btn" href={`#/game/${encodeURIComponent(g.id)}/tien-do`}>
+                    Làm tiếp
+                  </a>
+                )}
                 {ok('game.archive') && g.status !== 'DaXoa' && (
                   <button className="ghost" onClick={() => rename(g)}>
                     Đổi tên
