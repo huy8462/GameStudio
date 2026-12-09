@@ -1,0 +1,7 @@
+[
+  { "id": "trai", "pos": [9, 7.5, -9], "yaw": -38, "pitch": 12 },
+  { "id": "cho-tru-an", "pos": [21, 8.5, -17], "yaw": -45, "pitch": 14 },
+  { "id": "toan-canh", "pos": [0, 26, -24], "yaw": 0, "pitch": 22 },
+  { "id": "hang", "pos": [60, 6.5, -47], "yaw": 180, "pitch": 6 },
+  { "id": "tan-tich", "pos": [-70, 9.5, 57], "yaw": 0, "pitch": 12 }
+]

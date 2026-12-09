@@ -1,0 +1,12 @@
+{
+  "schema": "provenance/1",
+  "assetId": "bong-dem",
+  "version": 1,
+  "createdAt": "2026-12-08T11:12:10.948Z",
+  "type": "generator",
+  "family": "sinh-vat",
+  "generatorVersion": "1.0.0",
+  "recipeHash": "sha256:2551f21edcb8960148b8d59779135a5bfde1261794dfc1c7ea80e63655878d94",
+  "seed": 31,
+  "engineCommit": "2eac3a4"
+}

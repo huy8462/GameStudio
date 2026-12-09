@@ -1,0 +1,1666 @@
+{
+  "schema": "asset-registry/1",
+  "assets": [
+    {
+      "schema": "asset/1",
+      "id": "ban-che-tao",
+      "version": 1,
+      "kind": "model",
+      "name": "ban-che-tao",
+      "tags": ["khoi"],
+      "source": "generator",
+      "license": "own",
+      "family": "khoi",
+      "recipeRef": "recipes/ban-che-tao.json",
+      "status": "Nhap",
+      "highRisk": false,
+      "realSize": [1.5, 2, 1],
+      "files": {
+        "lod0": "models/ban-che-tao/v1/lod0.glb",
+        "lod1": "models/ban-che-tao/v1/lod1.glb",
+        "lod2": "models/ban-che-tao/v1/lod2.glb",
+        "collider": "models/ban-che-tao/v1/collider.json"
+      },
+      "stats": {
+        "lod0Tris": 100,
+        "lod1Tris": 50,
+        "lod2Tris": 50,
+        "materials": 1,
+        "maxTexture": 0,
+        "sizeMB": 0.009
+      },
+      "budgetCheck": {
+        "result": "pass",
+        "checks": [
+          {
+            "id": "lod0Tris",
+            "result": "pass",
+            "value": 100,
+            "limit": 8000
+          },
+          {
+            "id": "materials",
+            "result": "pass",
+            "value": 1,
+            "limit": 4
+          },
+          {
+            "id": "maxTexture",
+            "result": "pass",
+            "value": 0,
+            "limit": 2048
+          }
+        ]
+      },
+      "provenanceRef": "provenance/ban-che-tao@1.json",
+      "createdBy": "claude",
+      "createdAt": "2026-12-08T11:12:07.356Z"
+    },
+    {
+      "schema": "asset/1",
+      "id": "ban-che-tao",
+      "version": 2,
+      "kind": "model",
+      "name": "ban-che-tao",
+      "tags": ["khoi"],
+      "source": "generator",
+      "license": "own",
+      "family": "khoi",
+      "recipeRef": "recipes/ban-che-tao.json",
+      "status": "Nhap",
+      "highRisk": false,
+      "realSize": [1.5, 2, 1],
+      "files": {
+        "lod0": "models/ban-che-tao/v2/lod0.glb",
+        "lod1": "models/ban-che-tao/v2/lod1.glb",
+        "lod2": "models/ban-che-tao/v2/lod2.glb",
+        "collider": "models/ban-che-tao/v2/collider.json"
+      },
+      "stats": {
+        "lod0Tris": 100,
+        "lod1Tris": 100,
+        "lod2Tris": 100,
+        "materials": 1,
+        "maxTexture": 0,
+        "sizeMB": 0.011
+      },
+      "budgetCheck": {
+        "result": "pass",
+        "checks": [
+          {
+            "id": "lod0Tris",
+            "result": "pass",
+            "value": 100,
+            "limit": 8000
+          },
+          {
+            "id": "materials",
+            "result": "pass",
+            "value": 1,
+            "limit": 4
+          },
+          {
+            "id": "maxTexture",
+            "result": "pass",
+            "value": 0,
+            "limit": 2048
+          }
+        ]
+      },
+      "provenanceRef": "provenance/ban-che-tao@2.json",
+      "createdBy": "claude",
+      "createdAt": "2026-12-08T11:51:50.387Z"
+    },
+    {
+      "schema": "asset/1",
+      "id": "bong-dem",
+      "version": 1,
+      "kind": "animal",
+      "name": "bong-dem",
+      "tags": ["thu4_nho", "khoi"],
+      "source": "generator",
+      "license": "own",
+      "family": "sinh-vat",
+      "recipeRef": "recipes/bong-dem.json",
+      "status": "Nhap",
+      "highRisk": false,
+      "files": {
+        "lod0": "models/bong-dem/v1/lod0.glb"
+      },
+      "stats": {
+        "lod0Tris": 180,
+        "materials": 1,
+        "maxTexture": 0,
+        "sizeMB": 0.089
+      },
+      "budgetCheck": {
+        "result": "pass",
+        "checks": [
+          {
+            "id": "lod0Tris",
+            "result": "pass",
+            "value": 180,
+            "limit": 8000
+          },
+          {
+            "id": "materials",
+            "result": "pass",
+            "value": 1,
+            "limit": 4
+          },
+          {
+            "id": "maxTexture",
+            "result": "pass",
+            "value": 0,
+            "limit": 2048
+          }
+        ]
+      },
+      "animation": {
+        "family": "thu4_nho",
+        "bones": [
+          "hips",
+          "spine",
+          "chest",
+          "neck",
+          "head",
+          "tail1",
+          "tail2",
+          "frontUpper.L",
+          "frontUpper.R",
+          "frontLower.L",
+          "frontLower.R",
+          "backUpper.L",
+          "backUpper.R",
+          "backLower.L",
+          "backLower.R"
+        ],
+        "clips": {
+          "idle": {
+            "durationS": 2,
+            "loop": true
+          },
+          "walk": {
+            "durationS": 1,
+            "loop": true
+          },
+          "run": {
+            "durationS": 0.6,
+            "loop": true
+          },
+          "lie": {
+            "durationS": 1,
+            "loop": false
+          },
+          "sit": {
+            "durationS": 1,
+            "loop": false
+          },
+          "sniff": {
+            "durationS": 1.4,
+            "loop": true
+          },
+          "eat": {
+            "durationS": 1.6,
+            "loop": true
+          }
+        },
+        "baseSpeed": {
+          "walk": 1.2,
+          "run": 4.5
+        },
+        "parts": [
+          {
+            "name": "chan",
+            "color": "#1e1830"
+          },
+          {
+            "name": "dau",
+            "color": "#3a2a5c"
+          },
+          {
+            "name": "duoi",
+            "color": "#3a2a5c"
+          },
+          {
+            "name": "than",
+            "color": "#2b2140"
+          }
+        ]
+      },
+      "provenanceRef": "provenance/bong-dem@1.json",
+      "createdBy": "claude",
+      "createdAt": "2026-12-08T11:12:10.948Z"
+    },
+    {
+      "schema": "asset/1",
+      "id": "bui-qua-khoi",
+      "version": 1,
+      "kind": "model",
+      "name": "bui-qua-khoi",
+      "tags": ["khoi"],
+      "source": "generator",
+      "license": "own",
+      "family": "khoi",
+      "recipeRef": "recipes/bui-qua-khoi.json",
+      "status": "Nhap",
+      "highRisk": false,
+      "realSize": [2.5, 1, 2.5],
+      "files": {
+        "lod0": "models/bui-qua-khoi/v1/lod0.glb",
+        "lod1": "models/bui-qua-khoi/v1/lod1.glb",
+        "lod2": "models/bui-qua-khoi/v1/lod2.glb",
+        "collider": "models/bui-qua-khoi/v1/collider.json"
+      },
+      "stats": {
+        "lod0Tris": 144,
+        "lod1Tris": 112,
+        "lod2Tris": 112,
+        "materials": 1,
+        "maxTexture": 0,
+        "sizeMB": 0.011
+      },
+      "budgetCheck": {
+        "result": "pass",
+        "checks": [
+          {
+            "id": "lod0Tris",
+            "result": "pass",
+            "value": 144,
+            "limit": 8000
+          },
+          {
+            "id": "materials",
+            "result": "pass",
+            "value": 1,
+            "limit": 4
+          },
+          {
+            "id": "maxTexture",
+            "result": "pass",
+            "value": 0,
+            "limit": 2048
+          }
+        ]
+      },
+      "provenanceRef": "provenance/bui-qua-khoi@1.json",
+      "createdBy": "claude",
+      "createdAt": "2026-12-08T11:12:19.660Z"
+    },
+    {
+      "schema": "asset/1",
+      "id": "bui-qua-khoi",
+      "version": 2,
+      "kind": "model",
+      "name": "bui-qua-khoi",
+      "tags": ["khoi"],
+      "source": "generator",
+      "license": "own",
+      "family": "khoi",
+      "recipeRef": "recipes/bui-qua-khoi.json",
+      "status": "Nhap",
+      "highRisk": false,
+      "realSize": [2.5, 1, 2.5],
+      "files": {
+        "lod0": "models/bui-qua-khoi/v2/lod0.glb",
+        "lod1": "models/bui-qua-khoi/v2/lod1.glb",
+        "lod2": "models/bui-qua-khoi/v2/lod2.glb",
+        "collider": "models/bui-qua-khoi/v2/collider.json"
+      },
+      "stats": {
+        "lod0Tris": 148,
+        "lod1Tris": 148,
+        "lod2Tris": 148,
+        "materials": 1,
+        "maxTexture": 0,
+        "sizeMB": 0.013
+      },
+      "budgetCheck": {
+        "result": "pass",
+        "checks": [
+          {
+            "id": "lod0Tris",
+            "result": "pass",
+            "value": 148,
+            "limit": 8000
+          },
+          {
+            "id": "materials",
+            "result": "pass",
+            "value": 1,
+            "limit": 4
+          },
+          {
+            "id": "maxTexture",
+            "result": "pass",
+            "value": 0,
+            "limit": 2048
+          }
+        ]
+      },
+      "provenanceRef": "provenance/bui-qua-khoi@2.json",
+      "createdBy": "claude",
+      "createdAt": "2026-12-08T11:51:57.266Z"
+    },
+    {
+      "schema": "asset/1",
+      "id": "cay-soi-khoi",
+      "version": 1,
+      "kind": "model",
+      "name": "cay-soi-khoi",
+      "tags": ["khoi"],
+      "source": "generator",
+      "license": "own",
+      "family": "khoi",
+      "recipeRef": "recipes/cay-soi-khoi.json",
+      "status": "Nhap",
+      "highRisk": false,
+      "realSize": [2.5, 3.5, 2.5],
+      "files": {
+        "lod0": "models/cay-soi-khoi/v1/lod0.glb",
+        "lod1": "models/cay-soi-khoi/v1/lod1.glb",
+        "lod2": "models/cay-soi-khoi/v1/lod2.glb",
+        "collider": "models/cay-soi-khoi/v1/collider.json"
+      },
+      "stats": {
+        "lod0Tris": 220,
+        "lod1Tris": 88,
+        "lod2Tris": 88,
+        "materials": 1,
+        "maxTexture": 0,
+        "sizeMB": 0.012
+      },
+      "budgetCheck": {
+        "result": "pass",
+        "checks": [
+          {
+            "id": "lod0Tris",
+            "result": "pass",
+            "value": 220,
+            "limit": 8000
+          },
+          {
+            "id": "materials",
+            "result": "pass",
+            "value": 1,
+            "limit": 4
+          },
+          {
+            "id": "maxTexture",
+            "result": "pass",
+            "value": 0,
+            "limit": 2048
+          }
+        ]
+      },
+      "provenanceRef": "provenance/cay-soi-khoi@1.json",
+      "createdBy": "claude",
+      "createdAt": "2026-12-08T11:12:23.426Z"
+    },
+    {
+      "schema": "asset/1",
+      "id": "cay-soi-khoi",
+      "version": 2,
+      "kind": "model",
+      "name": "cay-soi-khoi",
+      "tags": ["khoi"],
+      "source": "generator",
+      "license": "own",
+      "family": "khoi",
+      "recipeRef": "recipes/cay-soi-khoi.json",
+      "status": "Nhap",
+      "highRisk": false,
+      "realSize": [2.5, 3.5, 2.5],
+      "files": {
+        "lod0": "models/cay-soi-khoi/v2/lod0.glb",
+        "lod1": "models/cay-soi-khoi/v2/lod1.glb",
+        "lod2": "models/cay-soi-khoi/v2/lod2.glb",
+        "collider": "models/cay-soi-khoi/v2/collider.json"
+      },
+      "stats": {
+        "lod0Tris": 228,
+        "lod1Tris": 228,
+        "lod2Tris": 228,
+        "materials": 1,
+        "maxTexture": 0,
+        "sizeMB": 0.015
+      },
+      "budgetCheck": {
+        "result": "pass",
+        "checks": [
+          {
+            "id": "lod0Tris",
+            "result": "pass",
+            "value": 228,
+            "limit": 8000
+          },
+          {
+            "id": "materials",
+            "result": "pass",
+            "value": 1,
+            "limit": 4
+          },
+          {
+            "id": "maxTexture",
+            "result": "pass",
+            "value": 0,
+            "limit": 2048
+          }
+        ]
+      },
+      "provenanceRef": "provenance/cay-soi-khoi@2.json",
+      "createdBy": "claude",
+      "createdAt": "2026-12-08T11:52:02.027Z"
+    },
+    {
+      "schema": "asset/1",
+      "id": "cay-thong-khoi",
+      "version": 1,
+      "kind": "model",
+      "name": "cay-thong-khoi",
+      "tags": ["khoi"],
+      "source": "generator",
+      "license": "own",
+      "family": "khoi",
+      "recipeRef": "recipes/cay-thong-khoi.json",
+      "status": "Nhap",
+      "highRisk": false,
+      "realSize": [2.5, 4, 2.5],
+      "files": {
+        "lod0": "models/cay-thong-khoi/v1/lod0.glb",
+        "lod1": "models/cay-thong-khoi/v1/lod1.glb",
+        "lod2": "models/cay-thong-khoi/v1/lod2.glb",
+        "collider": "models/cay-thong-khoi/v1/collider.json"
+      },
+      "stats": {
+        "lod0Tris": 324,
+        "lod1Tris": 128,
+        "lod2Tris": 92,
+        "materials": 1,
+        "maxTexture": 0,
+        "sizeMB": 0.012
+      },
+      "budgetCheck": {
+        "result": "pass",
+        "checks": [
+          {
+            "id": "lod0Tris",
+            "result": "pass",
+            "value": 324,
+            "limit": 8000
+          },
+          {
+            "id": "materials",
+            "result": "pass",
+            "value": 1,
+            "limit": 4
+          },
+          {
+            "id": "maxTexture",
+            "result": "pass",
+            "value": 0,
+            "limit": 2048
+          }
+        ]
+      },
+      "provenanceRef": "provenance/cay-thong-khoi@1.json",
+      "createdBy": "claude",
+      "createdAt": "2026-12-08T11:12:26.808Z"
+    },
+    {
+      "schema": "asset/1",
+      "id": "cay-thong-khoi",
+      "version": 2,
+      "kind": "model",
+      "name": "cay-thong-khoi",
+      "tags": ["khoi"],
+      "source": "generator",
+      "license": "own",
+      "family": "khoi",
+      "recipeRef": "recipes/cay-thong-khoi.json",
+      "status": "Nhap",
+      "highRisk": false,
+      "realSize": [2.5, 4, 2.5],
+      "files": {
+        "lod0": "models/cay-thong-khoi/v2/lod0.glb",
+        "lod1": "models/cay-thong-khoi/v2/lod1.glb",
+        "lod2": "models/cay-thong-khoi/v2/lod2.glb",
+        "collider": "models/cay-thong-khoi/v2/collider.json"
+      },
+      "stats": {
+        "lod0Tris": 324,
+        "lod1Tris": 324,
+        "lod2Tris": 324,
+        "materials": 1,
+        "maxTexture": 0,
+        "sizeMB": 0.017
+      },
+      "budgetCheck": {
+        "result": "pass",
+        "checks": [
+          {
+            "id": "lod0Tris",
+            "result": "pass",
+            "value": 324,
+            "limit": 8000
+          },
+          {
+            "id": "materials",
+            "result": "pass",
+            "value": 1,
+            "limit": 4
+          },
+          {
+            "id": "maxTexture",
+            "result": "pass",
+            "value": 0,
+            "limit": 2048
+          }
+        ]
+      },
+      "provenanceRef": "provenance/cay-thong-khoi@2.json",
+      "createdBy": "claude",
+      "createdAt": "2026-12-08T11:52:06.186Z"
+    },
+    {
+      "schema": "asset/1",
+      "id": "cua-hang",
+      "version": 1,
+      "kind": "model",
+      "name": "cua-hang",
+      "tags": ["khoi"],
+      "source": "generator",
+      "license": "own",
+      "family": "khoi",
+      "recipeRef": "recipes/cua-hang.json",
+      "status": "Nhap",
+      "highRisk": false,
+      "realSize": [5, 5.5, 1.5],
+      "files": {
+        "lod0": "models/cua-hang/v1/lod0.glb",
+        "lod1": "models/cua-hang/v1/lod1.glb",
+        "lod2": "models/cua-hang/v1/lod2.glb",
+        "collider": "models/cua-hang/v1/collider.json"
+      },
+      "stats": {
+        "lod0Tris": 652,
+        "lod1Tris": 260,
+        "lod2Tris": 96,
+        "materials": 1,
+        "maxTexture": 0,
+        "sizeMB": 0.017
+      },
+      "budgetCheck": {
+        "result": "pass",
+        "checks": [
+          {
+            "id": "lod0Tris",
+            "result": "pass",
+            "value": 652,
+            "limit": 8000
+          },
+          {
+            "id": "materials",
+            "result": "pass",
+            "value": 1,
+            "limit": 4
+          },
+          {
+            "id": "maxTexture",
+            "result": "pass",
+            "value": 0,
+            "limit": 2048
+          }
+        ]
+      },
+      "provenanceRef": "provenance/cua-hang@1.json",
+      "createdBy": "claude",
+      "createdAt": "2026-12-08T11:12:30.329Z"
+    },
+    {
+      "schema": "asset/1",
+      "id": "cua-hang",
+      "version": 2,
+      "kind": "model",
+      "name": "cua-hang",
+      "tags": ["khoi"],
+      "source": "generator",
+      "license": "own",
+      "family": "khoi",
+      "recipeRef": "recipes/cua-hang.json",
+      "status": "Nhap",
+      "highRisk": false,
+      "realSize": [5, 5.5, 1.5],
+      "files": {
+        "lod0": "models/cua-hang/v2/lod0.glb",
+        "lod1": "models/cua-hang/v2/lod1.glb",
+        "lod2": "models/cua-hang/v2/lod2.glb",
+        "collider": "models/cua-hang/v2/collider.json"
+      },
+      "stats": {
+        "lod0Tris": 652,
+        "lod1Tris": 652,
+        "lod2Tris": 652,
+        "materials": 1,
+        "maxTexture": 0,
+        "sizeMB": 0.029
+      },
+      "budgetCheck": {
+        "result": "pass",
+        "checks": [
+          {
+            "id": "lod0Tris",
+            "result": "pass",
+            "value": 652,
+            "limit": 8000
+          },
+          {
+            "id": "materials",
+            "result": "pass",
+            "value": 1,
+            "limit": 4
+          },
+          {
+            "id": "maxTexture",
+            "result": "pass",
+            "value": 0,
+            "limit": 2048
+          }
+        ]
+      },
+      "provenanceRef": "provenance/cua-hang@2.json",
+      "createdBy": "claude",
+      "createdAt": "2026-12-08T11:52:09.998Z"
+    },
+    {
+      "schema": "asset/1",
+      "id": "da-xam-khoi",
+      "version": 1,
+      "kind": "model",
+      "name": "da-xam-khoi",
+      "tags": ["khoi"],
+      "source": "generator",
+      "license": "own",
+      "family": "khoi",
+      "recipeRef": "recipes/da-xam-khoi.json",
+      "status": "Nhap",
+      "highRisk": false,
+      "realSize": [2.5, 1, 2.5],
+      "files": {
+        "lod0": "models/da-xam-khoi/v1/lod0.glb",
+        "lod1": "models/da-xam-khoi/v1/lod1.glb",
+        "lod2": "models/da-xam-khoi/v1/lod2.glb",
+        "collider": "models/da-xam-khoi/v1/collider.json"
+      },
+      "stats": {
+        "lod0Tris": 136,
+        "lod1Tris": 82,
+        "lod2Tris": 80,
+        "materials": 1,
+        "maxTexture": 0,
+        "sizeMB": 0.01
+      },
+      "budgetCheck": {
+        "result": "pass",
+        "checks": [
+          {
+            "id": "lod0Tris",
+            "result": "pass",
+            "value": 136,
+            "limit": 8000
+          },
+          {
+            "id": "materials",
+            "result": "pass",
+            "value": 1,
+            "limit": 4
+          },
+          {
+            "id": "maxTexture",
+            "result": "pass",
+            "value": 0,
+            "limit": 2048
+          }
+        ]
+      },
+      "provenanceRef": "provenance/da-xam-khoi@1.json",
+      "createdBy": "claude",
+      "createdAt": "2026-12-08T11:12:34.139Z"
+    },
+    {
+      "schema": "asset/1",
+      "id": "da-xam-khoi",
+      "version": 2,
+      "kind": "model",
+      "name": "da-xam-khoi",
+      "tags": ["khoi"],
+      "source": "generator",
+      "license": "own",
+      "family": "khoi",
+      "recipeRef": "recipes/da-xam-khoi.json",
+      "status": "Nhap",
+      "highRisk": false,
+      "realSize": [2.5, 1, 2.5],
+      "files": {
+        "lod0": "models/da-xam-khoi/v2/lod0.glb",
+        "lod1": "models/da-xam-khoi/v2/lod1.glb",
+        "lod2": "models/da-xam-khoi/v2/lod2.glb",
+        "collider": "models/da-xam-khoi/v2/collider.json"
+      },
+      "stats": {
+        "lod0Tris": 144,
+        "lod1Tris": 144,
+        "lod2Tris": 144,
+        "materials": 1,
+        "maxTexture": 0,
+        "sizeMB": 0.012
+      },
+      "budgetCheck": {
+        "result": "pass",
+        "checks": [
+          {
+            "id": "lod0Tris",
+            "result": "pass",
+            "value": 144,
+            "limit": 8000
+          },
+          {
+            "id": "materials",
+            "result": "pass",
+            "value": 1,
+            "limit": 4
+          },
+          {
+            "id": "maxTexture",
+            "result": "pass",
+            "value": 0,
+            "limit": 2048
+          }
+        ]
+      },
+      "provenanceRef": "provenance/da-xam-khoi@2.json",
+      "createdBy": "claude",
+      "createdAt": "2026-12-08T11:52:14.472Z"
+    },
+    {
+      "schema": "asset/1",
+      "id": "lua-trai",
+      "version": 1,
+      "kind": "model",
+      "name": "lua-trai",
+      "tags": ["khoi"],
+      "source": "generator",
+      "license": "own",
+      "family": "khoi",
+      "recipeRef": "recipes/lua-trai.json",
+      "status": "Nhap",
+      "highRisk": false,
+      "realSize": [0.9, 0.9, 0.9],
+      "files": {
+        "lod0": "models/lua-trai/v1/lod0.glb",
+        "lod1": "models/lua-trai/v1/lod1.glb",
+        "lod2": "models/lua-trai/v1/lod2.glb",
+        "collider": "models/lua-trai/v1/collider.json"
+      },
+      "stats": {
+        "lod0Tris": 60,
+        "lod1Tris": 60,
+        "lod2Tris": 60,
+        "materials": 1,
+        "maxTexture": 0,
+        "sizeMB": 0.009
+      },
+      "budgetCheck": {
+        "result": "pass",
+        "checks": [
+          {
+            "id": "lod0Tris",
+            "result": "pass",
+            "value": 60,
+            "limit": 8000
+          },
+          {
+            "id": "materials",
+            "result": "pass",
+            "value": 1,
+            "limit": 4
+          },
+          {
+            "id": "maxTexture",
+            "result": "pass",
+            "value": 0,
+            "limit": 2048
+          }
+        ]
+      },
+      "provenanceRef": "provenance/lua-trai@1.json",
+      "createdBy": "claude",
+      "createdAt": "2026-12-08T11:12:37.651Z"
+    },
+    {
+      "schema": "asset/1",
+      "id": "lua-trai",
+      "version": 2,
+      "kind": "model",
+      "name": "lua-trai",
+      "tags": ["khoi"],
+      "source": "generator",
+      "license": "own",
+      "family": "khoi",
+      "recipeRef": "recipes/lua-trai.json",
+      "status": "Nhap",
+      "highRisk": false,
+      "realSize": [0.9, 0.9, 0.9],
+      "files": {
+        "lod0": "models/lua-trai/v2/lod0.glb",
+        "lod1": "models/lua-trai/v2/lod1.glb",
+        "lod2": "models/lua-trai/v2/lod2.glb",
+        "collider": "models/lua-trai/v2/collider.json"
+      },
+      "stats": {
+        "lod0Tris": 60,
+        "lod1Tris": 60,
+        "lod2Tris": 60,
+        "materials": 1,
+        "maxTexture": 0,
+        "sizeMB": 0.01
+      },
+      "budgetCheck": {
+        "result": "pass",
+        "checks": [
+          {
+            "id": "lod0Tris",
+            "result": "pass",
+            "value": 60,
+            "limit": 8000
+          },
+          {
+            "id": "materials",
+            "result": "pass",
+            "value": 1,
+            "limit": 4
+          },
+          {
+            "id": "maxTexture",
+            "result": "pass",
+            "value": 0,
+            "limit": 2048
+          }
+        ]
+      },
+      "provenanceRef": "provenance/lua-trai@2.json",
+      "createdBy": "claude",
+      "createdAt": "2026-12-08T11:52:19.557Z"
+    },
+    {
+      "schema": "asset/1",
+      "id": "o-trong-trot",
+      "version": 1,
+      "kind": "model",
+      "name": "o-trong-trot",
+      "tags": ["khoi"],
+      "source": "generator",
+      "license": "own",
+      "family": "khoi",
+      "recipeRef": "recipes/o-trong-trot.json",
+      "status": "Nhap",
+      "highRisk": false,
+      "realSize": [2, 1, 2],
+      "files": {
+        "lod0": "models/o-trong-trot/v1/lod0.glb",
+        "lod1": "models/o-trong-trot/v1/lod1.glb",
+        "lod2": "models/o-trong-trot/v1/lod2.glb",
+        "collider": "models/o-trong-trot/v1/collider.json"
+      },
+      "stats": {
+        "lod0Tris": 144,
+        "lod1Tris": 98,
+        "lod2Tris": 98,
+        "materials": 1,
+        "maxTexture": 0,
+        "sizeMB": 0.011
+      },
+      "budgetCheck": {
+        "result": "pass",
+        "checks": [
+          {
+            "id": "lod0Tris",
+            "result": "pass",
+            "value": 144,
+            "limit": 8000
+          },
+          {
+            "id": "materials",
+            "result": "pass",
+            "value": 1,
+            "limit": 4
+          },
+          {
+            "id": "maxTexture",
+            "result": "pass",
+            "value": 0,
+            "limit": 2048
+          }
+        ]
+      },
+      "provenanceRef": "provenance/o-trong-trot@1.json",
+      "createdBy": "claude",
+      "createdAt": "2026-12-08T11:12:41.123Z"
+    },
+    {
+      "schema": "asset/1",
+      "id": "o-trong-trot",
+      "version": 2,
+      "kind": "model",
+      "name": "o-trong-trot",
+      "tags": ["khoi"],
+      "source": "generator",
+      "license": "own",
+      "family": "khoi",
+      "recipeRef": "recipes/o-trong-trot.json",
+      "status": "Nhap",
+      "highRisk": false,
+      "realSize": [2, 1, 2],
+      "files": {
+        "lod0": "models/o-trong-trot/v2/lod0.glb",
+        "lod1": "models/o-trong-trot/v2/lod1.glb",
+        "lod2": "models/o-trong-trot/v2/lod2.glb",
+        "collider": "models/o-trong-trot/v2/collider.json"
+      },
+      "stats": {
+        "lod0Tris": 144,
+        "lod1Tris": 144,
+        "lod2Tris": 144,
+        "materials": 1,
+        "maxTexture": 0,
+        "sizeMB": 0.012
+      },
+      "budgetCheck": {
+        "result": "pass",
+        "checks": [
+          {
+            "id": "lod0Tris",
+            "result": "pass",
+            "value": 144,
+            "limit": 8000
+          },
+          {
+            "id": "materials",
+            "result": "pass",
+            "value": 1,
+            "limit": 4
+          },
+          {
+            "id": "maxTexture",
+            "result": "pass",
+            "value": 0,
+            "limit": 2048
+          }
+        ]
+      },
+      "provenanceRef": "provenance/o-trong-trot@2.json",
+      "createdBy": "claude",
+      "createdAt": "2026-12-08T11:52:25.542Z"
+    },
+    {
+      "schema": "asset/1",
+      "id": "quang-dong-khoi",
+      "version": 1,
+      "kind": "model",
+      "name": "quang-dong-khoi",
+      "tags": ["khoi"],
+      "source": "generator",
+      "license": "own",
+      "family": "khoi",
+      "recipeRef": "recipes/quang-dong-khoi.json",
+      "status": "Nhap",
+      "highRisk": false,
+      "realSize": [2.5, 1, 2.5],
+      "files": {
+        "lod0": "models/quang-dong-khoi/v1/lod0.glb",
+        "lod1": "models/quang-dong-khoi/v1/lod1.glb",
+        "lod2": "models/quang-dong-khoi/v1/lod2.glb",
+        "collider": "models/quang-dong-khoi/v1/collider.json"
+      },
+      "stats": {
+        "lod0Tris": 156,
+        "lod1Tris": 124,
+        "lod2Tris": 124,
+        "materials": 1,
+        "maxTexture": 0,
+        "sizeMB": 0.012
+      },
+      "budgetCheck": {
+        "result": "pass",
+        "checks": [
+          {
+            "id": "lod0Tris",
+            "result": "pass",
+            "value": 156,
+            "limit": 8000
+          },
+          {
+            "id": "materials",
+            "result": "pass",
+            "value": 1,
+            "limit": 4
+          },
+          {
+            "id": "maxTexture",
+            "result": "pass",
+            "value": 0,
+            "limit": 2048
+          }
+        ]
+      },
+      "provenanceRef": "provenance/quang-dong-khoi@1.json",
+      "createdBy": "claude",
+      "createdAt": "2026-12-08T11:12:44.762Z"
+    },
+    {
+      "schema": "asset/1",
+      "id": "quang-dong-khoi",
+      "version": 2,
+      "kind": "model",
+      "name": "quang-dong-khoi",
+      "tags": ["khoi"],
+      "source": "generator",
+      "license": "own",
+      "family": "khoi",
+      "recipeRef": "recipes/quang-dong-khoi.json",
+      "status": "Nhap",
+      "highRisk": false,
+      "realSize": [2.5, 1, 2.5],
+      "files": {
+        "lod0": "models/quang-dong-khoi/v2/lod0.glb",
+        "lod1": "models/quang-dong-khoi/v2/lod1.glb",
+        "lod2": "models/quang-dong-khoi/v2/lod2.glb",
+        "collider": "models/quang-dong-khoi/v2/collider.json"
+      },
+      "stats": {
+        "lod0Tris": 136,
+        "lod1Tris": 136,
+        "lod2Tris": 136,
+        "materials": 1,
+        "maxTexture": 0,
+        "sizeMB": 0.012
+      },
+      "budgetCheck": {
+        "result": "pass",
+        "checks": [
+          {
+            "id": "lod0Tris",
+            "result": "pass",
+            "value": 136,
+            "limit": 8000
+          },
+          {
+            "id": "materials",
+            "result": "pass",
+            "value": 1,
+            "limit": 4
+          },
+          {
+            "id": "maxTexture",
+            "result": "pass",
+            "value": 0,
+            "limit": 2048
+          }
+        ]
+      },
+      "provenanceRef": "provenance/quang-dong-khoi@2.json",
+      "createdBy": "claude",
+      "createdAt": "2026-12-08T11:52:33.375Z"
+    },
+    {
+      "schema": "asset/1",
+      "id": "tan-tich-khoi",
+      "version": 1,
+      "kind": "model",
+      "name": "tan-tich-khoi",
+      "tags": ["khoi"],
+      "source": "generator",
+      "license": "own",
+      "family": "khoi",
+      "recipeRef": "recipes/tan-tich-khoi.json",
+      "status": "Nhap",
+      "highRisk": false,
+      "realSize": [4, 3.5, 4],
+      "files": {
+        "lod0": "models/tan-tich-khoi/v1/lod0.glb",
+        "lod1": "models/tan-tich-khoi/v1/lod1.glb",
+        "lod2": "models/tan-tich-khoi/v1/lod2.glb",
+        "collider": "models/tan-tich-khoi/v1/collider.json"
+      },
+      "stats": {
+        "lod0Tris": 544,
+        "lod1Tris": 216,
+        "lod2Tris": 112,
+        "materials": 1,
+        "maxTexture": 0,
+        "sizeMB": 0.015
+      },
+      "budgetCheck": {
+        "result": "pass",
+        "checks": [
+          {
+            "id": "lod0Tris",
+            "result": "pass",
+            "value": 544,
+            "limit": 8000
+          },
+          {
+            "id": "materials",
+            "result": "pass",
+            "value": 1,
+            "limit": 4
+          },
+          {
+            "id": "maxTexture",
+            "result": "pass",
+            "value": 0,
+            "limit": 2048
+          }
+        ]
+      },
+      "provenanceRef": "provenance/tan-tich-khoi@1.json",
+      "createdBy": "claude",
+      "createdAt": "2026-12-08T11:12:48.500Z"
+    },
+    {
+      "schema": "asset/1",
+      "id": "tan-tich-khoi",
+      "version": 2,
+      "kind": "model",
+      "name": "tan-tich-khoi",
+      "tags": ["khoi"],
+      "source": "generator",
+      "license": "own",
+      "family": "khoi",
+      "recipeRef": "recipes/tan-tich-khoi.json",
+      "status": "Nhap",
+      "highRisk": false,
+      "realSize": [4, 3.5, 4],
+      "files": {
+        "lod0": "models/tan-tich-khoi/v2/lod0.glb",
+        "lod1": "models/tan-tich-khoi/v2/lod1.glb",
+        "lod2": "models/tan-tich-khoi/v2/lod2.glb",
+        "collider": "models/tan-tich-khoi/v2/collider.json"
+      },
+      "stats": {
+        "lod0Tris": 544,
+        "lod1Tris": 544,
+        "lod2Tris": 544,
+        "materials": 1,
+        "maxTexture": 0,
+        "sizeMB": 0.023
+      },
+      "budgetCheck": {
+        "result": "pass",
+        "checks": [
+          {
+            "id": "lod0Tris",
+            "result": "pass",
+            "value": 544,
+            "limit": 8000
+          },
+          {
+            "id": "materials",
+            "result": "pass",
+            "value": 1,
+            "limit": 4
+          },
+          {
+            "id": "maxTexture",
+            "result": "pass",
+            "value": 0,
+            "limit": 2048
+          }
+        ]
+      },
+      "provenanceRef": "provenance/tan-tich-khoi@2.json",
+      "createdBy": "claude",
+      "createdAt": "2026-12-08T11:52:43.203Z"
+    },
+    {
+      "schema": "asset/1",
+      "id": "tru-an-1",
+      "version": 1,
+      "kind": "model",
+      "name": "tru-an-1",
+      "tags": ["khoi"],
+      "source": "generator",
+      "license": "own",
+      "family": "khoi",
+      "recipeRef": "recipes/tru-an-1.json",
+      "status": "Nhap",
+      "highRisk": false,
+      "realSize": [3, 2.5, 3],
+      "files": {
+        "lod0": "models/tru-an-1/v1/lod0.glb",
+        "lod1": "models/tru-an-1/v1/lod1.glb",
+        "lod2": "models/tru-an-1/v1/lod2.glb",
+        "collider": "models/tru-an-1/v1/collider.json"
+      },
+      "stats": {
+        "lod0Tris": 320,
+        "lod1Tris": 128,
+        "lod2Tris": 70,
+        "materials": 1,
+        "maxTexture": 0,
+        "sizeMB": 0.013
+      },
+      "budgetCheck": {
+        "result": "pass",
+        "checks": [
+          {
+            "id": "lod0Tris",
+            "result": "pass",
+            "value": 320,
+            "limit": 8000
+          },
+          {
+            "id": "materials",
+            "result": "pass",
+            "value": 1,
+            "limit": 4
+          },
+          {
+            "id": "maxTexture",
+            "result": "pass",
+            "value": 0,
+            "limit": 2048
+          }
+        ]
+      },
+      "provenanceRef": "provenance/tru-an-1@1.json",
+      "createdBy": "claude",
+      "createdAt": "2026-12-08T11:12:52.223Z"
+    },
+    {
+      "schema": "asset/1",
+      "id": "tru-an-1",
+      "version": 2,
+      "kind": "model",
+      "name": "tru-an-1",
+      "tags": ["khoi"],
+      "source": "generator",
+      "license": "own",
+      "family": "khoi",
+      "recipeRef": "recipes/tru-an-1.json",
+      "status": "Nhap",
+      "highRisk": false,
+      "realSize": [3, 2.5, 3],
+      "files": {
+        "lod0": "models/tru-an-1/v2/lod0.glb",
+        "lod1": "models/tru-an-1/v2/lod1.glb",
+        "lod2": "models/tru-an-1/v2/lod2.glb",
+        "collider": "models/tru-an-1/v2/collider.json"
+      },
+      "stats": {
+        "lod0Tris": 320,
+        "lod1Tris": 320,
+        "lod2Tris": 320,
+        "materials": 1,
+        "maxTexture": 0,
+        "sizeMB": 0.018
+      },
+      "budgetCheck": {
+        "result": "pass",
+        "checks": [
+          {
+            "id": "lod0Tris",
+            "result": "pass",
+            "value": 320,
+            "limit": 8000
+          },
+          {
+            "id": "materials",
+            "result": "pass",
+            "value": 1,
+            "limit": 4
+          },
+          {
+            "id": "maxTexture",
+            "result": "pass",
+            "value": 0,
+            "limit": 2048
+          }
+        ]
+      },
+      "provenanceRef": "provenance/tru-an-1@2.json",
+      "createdBy": "claude",
+      "createdAt": "2026-12-08T11:52:52.405Z"
+    },
+    {
+      "schema": "asset/1",
+      "id": "tru-an-2",
+      "version": 1,
+      "kind": "model",
+      "name": "tru-an-2",
+      "tags": ["khoi"],
+      "source": "generator",
+      "license": "own",
+      "family": "khoi",
+      "recipeRef": "recipes/tru-an-2.json",
+      "status": "Nhap",
+      "highRisk": false,
+      "realSize": [3, 2, 3],
+      "files": {
+        "lod0": "models/tru-an-2/v1/lod0.glb",
+        "lod1": "models/tru-an-2/v1/lod1.glb",
+        "lod2": "models/tru-an-2/v1/lod2.glb",
+        "collider": "models/tru-an-2/v1/collider.json"
+      },
+      "stats": {
+        "lod0Tris": 388,
+        "lod1Tris": 154,
+        "lod2Tris": 58,
+        "materials": 1,
+        "maxTexture": 0,
+        "sizeMB": 0.013
+      },
+      "budgetCheck": {
+        "result": "pass",
+        "checks": [
+          {
+            "id": "lod0Tris",
+            "result": "pass",
+            "value": 388,
+            "limit": 8000
+          },
+          {
+            "id": "materials",
+            "result": "pass",
+            "value": 1,
+            "limit": 4
+          },
+          {
+            "id": "maxTexture",
+            "result": "pass",
+            "value": 0,
+            "limit": 2048
+          }
+        ]
+      },
+      "provenanceRef": "provenance/tru-an-2@1.json",
+      "createdBy": "claude",
+      "createdAt": "2026-12-08T11:12:55.771Z"
+    },
+    {
+      "schema": "asset/1",
+      "id": "tru-an-2",
+      "version": 2,
+      "kind": "model",
+      "name": "tru-an-2",
+      "tags": ["khoi"],
+      "source": "generator",
+      "license": "own",
+      "family": "khoi",
+      "recipeRef": "recipes/tru-an-2.json",
+      "status": "Nhap",
+      "highRisk": false,
+      "realSize": [3, 2, 3],
+      "files": {
+        "lod0": "models/tru-an-2/v2/lod0.glb",
+        "lod1": "models/tru-an-2/v2/lod1.glb",
+        "lod2": "models/tru-an-2/v2/lod2.glb",
+        "collider": "models/tru-an-2/v2/collider.json"
+      },
+      "stats": {
+        "lod0Tris": 388,
+        "lod1Tris": 388,
+        "lod2Tris": 388,
+        "materials": 1,
+        "maxTexture": 0,
+        "sizeMB": 0.02
+      },
+      "budgetCheck": {
+        "result": "pass",
+        "checks": [
+          {
+            "id": "lod0Tris",
+            "result": "pass",
+            "value": 388,
+            "limit": 8000
+          },
+          {
+            "id": "materials",
+            "result": "pass",
+            "value": 1,
+            "limit": 4
+          },
+          {
+            "id": "maxTexture",
+            "result": "pass",
+            "value": 0,
+            "limit": 2048
+          }
+        ]
+      },
+      "provenanceRef": "provenance/tru-an-2@2.json",
+      "createdBy": "claude",
+      "createdAt": "2026-12-08T11:53:01.073Z"
+    },
+    {
+      "schema": "asset/1",
+      "id": "tru-an-3",
+      "version": 1,
+      "kind": "model",
+      "name": "tru-an-3",
+      "tags": ["khoi"],
+      "source": "generator",
+      "license": "own",
+      "family": "khoi",
+      "recipeRef": "recipes/tru-an-3.json",
+      "status": "Nhap",
+      "highRisk": false,
+      "realSize": [4, 2, 4],
+      "files": {
+        "lod0": "models/tru-an-3/v1/lod0.glb",
+        "lod1": "models/tru-an-3/v1/lod1.glb",
+        "lod2": "models/tru-an-3/v1/lod2.glb",
+        "collider": "models/tru-an-3/v1/collider.json"
+      },
+      "stats": {
+        "lod0Tris": 416,
+        "lod1Tris": 166,
+        "lod2Tris": 62,
+        "materials": 1,
+        "maxTexture": 0,
+        "sizeMB": 0.012
+      },
+      "budgetCheck": {
+        "result": "pass",
+        "checks": [
+          {
+            "id": "lod0Tris",
+            "result": "pass",
+            "value": 416,
+            "limit": 8000
+          },
+          {
+            "id": "materials",
+            "result": "pass",
+            "value": 1,
+            "limit": 4
+          },
+          {
+            "id": "maxTexture",
+            "result": "pass",
+            "value": 0,
+            "limit": 2048
+          }
+        ]
+      },
+      "provenanceRef": "provenance/tru-an-3@1.json",
+      "createdBy": "claude",
+      "createdAt": "2026-12-08T11:12:59.372Z"
+    },
+    {
+      "schema": "asset/1",
+      "id": "tru-an-3",
+      "version": 2,
+      "kind": "model",
+      "name": "tru-an-3",
+      "tags": ["khoi"],
+      "source": "generator",
+      "license": "own",
+      "family": "khoi",
+      "recipeRef": "recipes/tru-an-3.json",
+      "status": "Nhap",
+      "highRisk": false,
+      "realSize": [4, 2, 4],
+      "files": {
+        "lod0": "models/tru-an-3/v2/lod0.glb",
+        "lod1": "models/tru-an-3/v2/lod1.glb",
+        "lod2": "models/tru-an-3/v2/lod2.glb",
+        "collider": "models/tru-an-3/v2/collider.json"
+      },
+      "stats": {
+        "lod0Tris": 416,
+        "lod1Tris": 416,
+        "lod2Tris": 416,
+        "materials": 1,
+        "maxTexture": 0,
+        "sizeMB": 0.019
+      },
+      "budgetCheck": {
+        "result": "pass",
+        "checks": [
+          {
+            "id": "lod0Tris",
+            "result": "pass",
+            "value": 416,
+            "limit": 8000
+          },
+          {
+            "id": "materials",
+            "result": "pass",
+            "value": 1,
+            "limit": 4
+          },
+          {
+            "id": "maxTexture",
+            "result": "pass",
+            "value": 0,
+            "limit": 2048
+          }
+        ]
+      },
+      "provenanceRef": "provenance/tru-an-3@2.json",
+      "createdBy": "claude",
+      "createdAt": "2026-12-08T11:53:11.638Z"
+    },
+    {
+      "schema": "asset/1",
+      "id": "xuong-rong-khoi",
+      "version": 1,
+      "kind": "model",
+      "name": "xuong-rong-khoi",
+      "tags": ["khoi"],
+      "source": "generator",
+      "license": "own",
+      "family": "khoi",
+      "recipeRef": "recipes/xuong-rong-khoi.json",
+      "status": "Nhap",
+      "highRisk": false,
+      "realSize": [2.5, 3, 0.5],
+      "files": {
+        "lod0": "models/xuong-rong-khoi/v1/lod0.glb",
+        "lod1": "models/xuong-rong-khoi/v1/lod1.glb",
+        "lod2": "models/xuong-rong-khoi/v1/lod2.glb",
+        "collider": "models/xuong-rong-khoi/v1/collider.json"
+      },
+      "stats": {
+        "lod0Tris": 100,
+        "lod1Tris": 68,
+        "lod2Tris": 68,
+        "materials": 1,
+        "maxTexture": 0,
+        "sizeMB": 0.01
+      },
+      "budgetCheck": {
+        "result": "pass",
+        "checks": [
+          {
+            "id": "lod0Tris",
+            "result": "pass",
+            "value": 100,
+            "limit": 8000
+          },
+          {
+            "id": "materials",
+            "result": "pass",
+            "value": 1,
+            "limit": 4
+          },
+          {
+            "id": "maxTexture",
+            "result": "pass",
+            "value": 0,
+            "limit": 2048
+          }
+        ]
+      },
+      "provenanceRef": "provenance/xuong-rong-khoi@1.json",
+      "createdBy": "claude",
+      "createdAt": "2026-12-08T11:13:02.838Z"
+    },
+    {
+      "schema": "asset/1",
+      "id": "xuong-rong-khoi",
+      "version": 2,
+      "kind": "model",
+      "name": "xuong-rong-khoi",
+      "tags": ["khoi"],
+      "source": "generator",
+      "license": "own",
+      "family": "khoi",
+      "recipeRef": "recipes/xuong-rong-khoi.json",
+      "status": "Nhap",
+      "highRisk": false,
+      "realSize": [2.5, 3, 0.5],
+      "files": {
+        "lod0": "models/xuong-rong-khoi/v2/lod0.glb",
+        "lod1": "models/xuong-rong-khoi/v2/lod1.glb",
+        "lod2": "models/xuong-rong-khoi/v2/lod2.glb",
+        "collider": "models/xuong-rong-khoi/v2/collider.json"
+      },
+      "stats": {
+        "lod0Tris": 100,
+        "lod1Tris": 100,
+        "lod2Tris": 100,
+        "materials": 1,
+        "maxTexture": 0,
+        "sizeMB": 0.011
+      },
+      "budgetCheck": {
+        "result": "pass",
+        "checks": [
+          {
+            "id": "lod0Tris",
+            "result": "pass",
+            "value": 100,
+            "limit": 8000
+          },
+          {
+            "id": "materials",
+            "result": "pass",
+            "value": 1,
+            "limit": 4
+          },
+          {
+            "id": "maxTexture",
+            "result": "pass",
+            "value": 0,
+            "limit": 2048
+          }
+        ]
+      },
+      "provenanceRef": "provenance/xuong-rong-khoi@2.json",
+      "createdBy": "claude",
+      "createdAt": "2026-12-08T11:53:20.150Z"
+    }
+  ]
+}

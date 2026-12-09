@@ -1,0 +1,45 @@
+{
+  "id": "bong-dem",
+  "species": "Bóng đêm",
+  "family": "thu4_nho",
+  "model": "asset:bong-dem@1",
+  "speed": {
+    "walk": 1.4,
+    "run": 3.6
+  },
+  "behavior": "graph:wander",
+  "spawn": {
+    "count": 4,
+    "around": [0, 45],
+    "radiusM": 40
+  },
+  "temperament": "san_dem",
+  "nightChase": {
+    "radiusM": 16,
+    "catchM": 1.2,
+    "cooldownS": 4,
+    "fromHour": 19,
+    "toHour": 5,
+    "message": "Bóng đêm vồ trúng! Bạn đánh rơi một quả.",
+    "effects": [
+      {
+        "op": "take_item",
+        "target": "qua",
+        "value": 1
+      }
+    ],
+    "safe": [
+      {
+        "center": [3, 3],
+        "radiusM": 4
+      },
+      {
+        "center": [12, -8],
+        "radiusM": 7,
+        "if": "flag.mai"
+      }
+    ],
+    "respawnIf": "true",
+    "respawnMessage": "Bạn tỉnh lại bên lửa trại."
+  }
+}

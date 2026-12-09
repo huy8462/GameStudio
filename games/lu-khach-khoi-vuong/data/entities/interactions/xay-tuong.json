@@ -1,0 +1,28 @@
+{
+  "id": "xay-tuong",
+  "label": "Xây tường (6 gỗ, 4 đá)",
+  "position": [12, 0, -8],
+  "radiusM": 4,
+  "action": {
+    "kind": "show_info",
+    "text": "Tường đã xây. Còn mái là xong nơi trú."
+  },
+  "condition": "flag.khung && !flag.tuong && item.go >= 6 && item.da >= 4",
+  "effects": [
+    {
+      "op": "take_item",
+      "target": "go",
+      "value": 6
+    },
+    {
+      "op": "take_item",
+      "target": "da",
+      "value": 4
+    },
+    {
+      "op": "set_flag",
+      "target": "tuong",
+      "value": true
+    }
+  ]
+}

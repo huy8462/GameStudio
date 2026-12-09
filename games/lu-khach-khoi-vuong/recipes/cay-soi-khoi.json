@@ -1,0 +1,16 @@
+{
+  "id": "cay-soi-khoi",
+  "family": "khoi",
+  "generatorVersion": "^1",
+  "seed": 11,
+  "params": {
+    "kieu": "cay",
+    "than": 5,
+    "tan": 2
+  },
+  "materialRefs": {
+    "go": "#7a5634",
+    "la": "#4f8a3c"
+  },
+  "tags": ["khoi"]
+}

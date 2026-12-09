@@ -1,0 +1,19 @@
+{
+  "id": "hai-qua",
+  "label": "Hái quả",
+  "position": [4, 0, -11],
+  "radiusM": 2.5,
+  "action": {
+    "kind": "pick_item",
+    "item": "qua",
+    "count": 2
+  },
+  "condition": "item.qua < 10",
+  "effects": [
+    {
+      "op": "give_item",
+      "target": "hat",
+      "value": 1
+    }
+  ]
+}

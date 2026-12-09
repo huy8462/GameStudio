@@ -1,0 +1,11 @@
+{
+  "id": "ban-xem",
+  "label": "Xem bàn chế tạo",
+  "position": [-4, 0, 4],
+  "radiusM": 2,
+  "action": {
+    "kind": "show_info",
+    "text": "Bàn chế tạo: cần gỗ và đá để làm công cụ. Gỗ chặt ở cây, đá nhặt ở các tảng đá xám."
+  },
+  "condition": "item.riu_da == 0 && (item.go < 2 || item.da < 2)"
+}

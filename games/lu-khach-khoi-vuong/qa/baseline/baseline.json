@@ -1,0 +1,34 @@
+{
+  "views": {
+    "cho-tru-an": {
+      "sha256": "06f7fecee2e2bf7070ff2d1770fc2f7e61ae18a2a87881a55b6962acc64625bd",
+      "acceptedBy": "Claude",
+      "at": "2026-12-09T00:40:23.223Z",
+      "reason": "T-0064 bong dem an ban ngay"
+    },
+    "hang": {
+      "sha256": "b9c56b5d396984fa77bb20f2b1b1bc9830d2bc646d7c5120ed82be141390ef51",
+      "acceptedBy": "Claude",
+      "at": "2026-12-09T00:40:23.223Z",
+      "reason": "T-0064 bong dem an ban ngay"
+    },
+    "tan-tich": {
+      "sha256": "52a203a0d677f7e2d5161e905ecab3bbbb0acb89d4482ec33979a78b784bc205",
+      "acceptedBy": "Claude",
+      "at": "2026-12-09T00:40:23.223Z",
+      "reason": "T-0064 bong dem an ban ngay"
+    },
+    "toan-canh": {
+      "sha256": "b63906e0ebcb60873851c8ca49b1372c7dc31317b554a5882fe50645d2be1b7b",
+      "acceptedBy": "Claude",
+      "at": "2026-12-09T00:40:23.223Z",
+      "reason": "T-0064 bong dem an ban ngay"
+    },
+    "trai": {
+      "sha256": "bf1b809de8c0e5f29d5fe40888a35fc07ac07acb2c018aa7d98fc354d490e480",
+      "acceptedBy": "Claude",
+      "at": "2026-12-09T00:40:23.223Z",
+      "reason": "T-0064 bong dem an ban ngay"
+    }
+  }
+}

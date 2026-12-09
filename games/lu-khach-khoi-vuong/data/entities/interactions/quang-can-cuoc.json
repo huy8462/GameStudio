@@ -1,0 +1,11 @@
+{
+  "id": "quang-can-cuoc",
+  "label": "Xem vân quặng",
+  "position": [56, 0, -66],
+  "radiusM": 2.5,
+  "action": {
+    "kind": "show_info",
+    "text": "Vân quặng đồng cứng quá, tay không đào được. Cần cuốc đá."
+  },
+  "condition": "item.cuoc_da == 0"
+}

@@ -1,0 +1,12 @@
+{
+  "schema": "provenance/1",
+  "assetId": "xuong-rong-khoi",
+  "version": 1,
+  "createdAt": "2026-12-08T11:13:02.838Z",
+  "type": "generator",
+  "family": "khoi",
+  "generatorVersion": "1.0.0",
+  "recipeHash": "sha256:19cb935cf124952b7cf99f42db378990ad6c3cc31c59f771647de48fbc01ed3f",
+  "seed": 13,
+  "engineCommit": "2eac3a4"
+}

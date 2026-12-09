@@ -1,0 +1,27 @@
+{
+  "id": "doc-tan-tich",
+  "label": "Xem phiến đá cổ",
+  "position": [-70, 0, 70],
+  "radiusM": 4,
+  "action": {
+    "kind": "show_info",
+    "text": "Phiến đá khắc hình những khối vuông xếp thành cổng trời. Ai đó đã đi trước bạn rất lâu."
+  },
+  "effects": [
+    {
+      "op": "set_flag",
+      "target": "da_doc_tan_tich",
+      "value": true
+    },
+    {
+      "op": "give_item",
+      "target": "manh_co",
+      "value": 1
+    },
+    {
+      "op": "quest_complete",
+      "target": "kham_pha"
+    }
+  ],
+  "once": true
+}

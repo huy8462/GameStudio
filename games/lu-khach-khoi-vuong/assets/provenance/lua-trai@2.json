@@ -1,0 +1,12 @@
+{
+  "schema": "provenance/1",
+  "assetId": "lua-trai",
+  "version": 2,
+  "createdAt": "2026-12-08T11:52:19.557Z",
+  "type": "generator",
+  "family": "khoi",
+  "generatorVersion": "1.1.0",
+  "recipeHash": "sha256:1748baf5de6a59de8c30728494dee2f8e96b19dfd72f430e2291c32afd9b48f4",
+  "seed": 18,
+  "engineCommit": "2eac3a4"
+}

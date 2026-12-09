@@ -1,0 +1,12 @@
+{
+  "schema": "provenance/1",
+  "assetId": "o-trong-trot",
+  "version": 1,
+  "createdAt": "2026-12-08T11:12:41.123Z",
+  "type": "generator",
+  "family": "khoi",
+  "generatorVersion": "1.0.0",
+  "recipeHash": "sha256:445a893f4b75acbabf4e9f5e27f97cbb7c7d3ca28e71c68e8f475273ebbfac08",
+  "seed": 22,
+  "engineCommit": "2eac3a4"
+}

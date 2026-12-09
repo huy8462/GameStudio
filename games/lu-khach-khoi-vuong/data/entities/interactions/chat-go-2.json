@@ -1,0 +1,12 @@
+{
+  "id": "chat-go-2",
+  "label": "Chặt gỗ",
+  "position": [-13, 0, 3],
+  "radiusM": 2.5,
+  "action": {
+    "kind": "pick_item",
+    "item": "go",
+    "count": 2
+  },
+  "condition": "item.go < 16"
+}

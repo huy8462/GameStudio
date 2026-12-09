@@ -1,0 +1,12 @@
+{
+  "schema": "provenance/1",
+  "assetId": "cay-thong-khoi",
+  "version": 2,
+  "createdAt": "2026-12-08T11:52:06.186Z",
+  "type": "generator",
+  "family": "khoi",
+  "generatorVersion": "1.1.0",
+  "recipeHash": "sha256:a76abbf1afac917a402bd0d564d6909c81a0b55b7360d1a996807dd1a2471912",
+  "seed": 12,
+  "engineCommit": "2eac3a4"
+}

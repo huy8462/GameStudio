@@ -1,0 +1,23 @@
+{
+  "id": "ren-cuoc-dong",
+  "label": "Rèn cuốc đồng (3 quặng đồng)",
+  "position": [-4, 0, 4],
+  "radiusM": 2,
+  "action": {
+    "kind": "show_info",
+    "text": "Cuốc đồng sáng loáng: trang bị đã được nâng cấp."
+  },
+  "condition": "item.cuoc_da >= 1 && item.cuoc_dong == 0 && item.quang_dong >= 3",
+  "effects": [
+    {
+      "op": "take_item",
+      "target": "quang_dong",
+      "value": 3
+    },
+    {
+      "op": "give_item",
+      "target": "cuoc_dong",
+      "value": 1
+    }
+  ]
+}

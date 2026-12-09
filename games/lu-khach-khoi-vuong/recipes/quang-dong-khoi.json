@@ -1,0 +1,17 @@
+{
+  "id": "quang-dong-khoi",
+  "family": "khoi",
+  "generatorVersion": "^1",
+  "seed": 15,
+  "params": {
+    "kieu": "quang",
+    "banKinh": 2,
+    "cao": 2,
+    "tiLe": 0.15
+  },
+  "materialRefs": {
+    "da": "#7c7b76",
+    "quang": "#d9874a"
+  },
+  "tags": ["khoi"]
+}

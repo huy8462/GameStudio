@@ -1,0 +1,12 @@
+{
+  "schema": "provenance/1",
+  "assetId": "bui-qua-khoi",
+  "version": 1,
+  "createdAt": "2026-12-08T11:12:19.660Z",
+  "type": "generator",
+  "family": "khoi",
+  "generatorVersion": "1.0.0",
+  "recipeHash": "sha256:73df1933dfec54e7e757be5dd1da5aa4db9d8f632ac66432faa88b34f8bd0af0",
+  "seed": 16,
+  "engineCommit": "2eac3a4"
+}

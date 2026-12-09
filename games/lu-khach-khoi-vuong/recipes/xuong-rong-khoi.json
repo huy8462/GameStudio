@@ -1,0 +1,22 @@
+{
+  "id": "xuong-rong-khoi",
+  "family": "khoi",
+  "generatorVersion": "^1",
+  "seed": 13,
+  "params": {
+    "kieu": "tu-do",
+    "hop": [
+      [0, 0, 0, 1, 5, 1, "than"],
+      [1, 2, 0, 1, 1, 1, "than"],
+      [2, 2, 0, 1, 2, 1, "than"],
+      [-1, 3, 0, 1, 1, 1, "than"],
+      [-2, 3, 0, 1, 2, 1, "than"],
+      [0, 5, 0, 1, 1, 1, "hoa"]
+    ]
+  },
+  "materialRefs": {
+    "than": "#4c9a5a",
+    "hoa": "#e8c84a"
+  },
+  "tags": ["khoi"]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "tru-an-1",
+  "family": "khoi",
+  "generatorVersion": "^1",
+  "seed": 19,
+  "params": {
+    "kieu": "tu-do",
+    "hop": [
+      [0, 0, 0, 1, 5, 1, "go"],
+      [5, 0, 0, 1, 5, 1, "go"],
+      [0, 0, 5, 1, 5, 1, "go"],
+      [5, 0, 5, 1, 5, 1, "go"],
+      [0, 0, 0, 6, 1, 6, "san"]
+    ]
+  },
+  "materialRefs": {
+    "go": "#6e4a2c",
+    "san": "#9a7a52"
+  },
+  "tags": ["khoi"]
+}

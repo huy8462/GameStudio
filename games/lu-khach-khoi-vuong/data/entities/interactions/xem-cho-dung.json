@@ -1,0 +1,11 @@
+{
+  "id": "xem-cho-dung",
+  "label": "Xem chỗ dựng nơi trú",
+  "position": [12, 0, -8],
+  "radiusM": 4,
+  "action": {
+    "kind": "show_info",
+    "text": "Chỗ đất phẳng này hợp để dựng nơi trú: cần 6 gỗ cho khung."
+  },
+  "condition": "!flag.khung && item.go < 6"
+}

@@ -1,0 +1,12 @@
+{
+  "schema": "provenance/1",
+  "assetId": "quang-dong-khoi",
+  "version": 2,
+  "createdAt": "2026-12-08T11:52:33.375Z",
+  "type": "generator",
+  "family": "khoi",
+  "generatorVersion": "1.1.0",
+  "recipeHash": "sha256:340f99328ddb1609b3e61121fcf28eb5f7d331d7d5b1d2156051424f56781766",
+  "seed": 15,
+  "engineCommit": "2eac3a4"
+}

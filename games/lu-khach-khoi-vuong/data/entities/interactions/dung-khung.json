@@ -1,0 +1,23 @@
+{
+  "id": "dung-khung",
+  "label": "Dựng khung (6 gỗ)",
+  "position": [12, 0, -8],
+  "radiusM": 4,
+  "action": {
+    "kind": "show_info",
+    "text": "Khung gỗ đã dựng. Tiếp theo: tường."
+  },
+  "condition": "!flag.khung && item.go >= 6",
+  "effects": [
+    {
+      "op": "take_item",
+      "target": "go",
+      "value": 6
+    },
+    {
+      "op": "set_flag",
+      "target": "khung",
+      "value": true
+    }
+  ]
+}

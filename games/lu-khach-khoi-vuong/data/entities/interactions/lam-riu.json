@@ -1,0 +1,28 @@
+{
+  "id": "lam-riu",
+  "label": "Làm rìu đá (2 gỗ, 2 đá)",
+  "position": [-4, 0, 4],
+  "radiusM": 2,
+  "action": {
+    "kind": "show_info",
+    "text": "Bạn ghép đá vào cán gỗ: có rìu đá, chặt gỗ nhanh hơn."
+  },
+  "condition": "item.riu_da == 0 && item.go >= 2 && item.da >= 2",
+  "effects": [
+    {
+      "op": "take_item",
+      "target": "go",
+      "value": 2
+    },
+    {
+      "op": "take_item",
+      "target": "da",
+      "value": 2
+    },
+    {
+      "op": "give_item",
+      "target": "riu_da",
+      "value": 1
+    }
+  ]
+}

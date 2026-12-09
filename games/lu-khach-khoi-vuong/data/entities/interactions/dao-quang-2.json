@@ -1,0 +1,12 @@
+{
+  "id": "dao-quang-2",
+  "label": "Đào quặng đồng",
+  "position": [63, 0, -67],
+  "radiusM": 2.5,
+  "action": {
+    "kind": "pick_item",
+    "item": "quang_dong",
+    "count": 1
+  },
+  "condition": "item.cuoc_da >= 1 && item.quang_dong < 6"
+}

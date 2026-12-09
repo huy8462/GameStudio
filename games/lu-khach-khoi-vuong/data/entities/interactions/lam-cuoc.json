@@ -1,0 +1,28 @@
+{
+  "id": "lam-cuoc",
+  "label": "Làm cuốc đá (2 gỗ, 3 đá)",
+  "position": [-4, 0, 4],
+  "radiusM": 2,
+  "action": {
+    "kind": "show_info",
+    "text": "Cuốc đá xong. Giờ đào được quặng trong hang phía đông nam."
+  },
+  "condition": "item.riu_da >= 1 && item.cuoc_da == 0 && item.go >= 2 && item.da >= 3",
+  "effects": [
+    {
+      "op": "take_item",
+      "target": "go",
+      "value": 2
+    },
+    {
+      "op": "take_item",
+      "target": "da",
+      "value": 3
+    },
+    {
+      "op": "give_item",
+      "target": "cuoc_da",
+      "value": 1
+    }
+  ]
+}

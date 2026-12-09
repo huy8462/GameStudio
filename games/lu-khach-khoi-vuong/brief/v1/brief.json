@@ -1,0 +1,46 @@
+{
+  "title": "Lữ Khách Khối Vuông",
+  "sourceRef": "intake:s-836b34e882e6e065",
+  "genre": "Sandbox thế giới mở kết hợp sinh tồn và phiêu lưu",
+  "camera": "third_person",
+  "setting": {
+    "place": "Đại lục khối vuông sinh ngẫu nhiên: đồng bằng, rừng rậm, sa mạc, núi tuyết, đại dương; hang động, khe nứt dung nham, tàn tích cổ",
+    "era": "không gắn thời đại",
+    "season": "he",
+    "timeOfDay": [
+      "sang",
+      "dem"
+    ],
+    "realPlace": false
+  },
+  "artStyle": {
+    "summary": "Thế giới dựng bằng khối vuông: địa hình, cây, đá, công trình và sinh vật đều tạo từ khối, màu phẳng theo bảng màu riêng",
+    "refs": []
+  },
+  "coreLoop": [
+    "Thu thập tài nguyên thiên nhiên (gỗ, đá, quả)",
+    "Chế tạo công cụ và nâng cấp trang bị ở bàn chế tạo",
+    "Dựng nơi trú ẩn theo từng bước, trồng trọt",
+    "Chống chọi sinh vật nguy hiểm ban đêm bằng cách về trú ẩn",
+    "Khám phá hang động và tàn tích cổ"
+  ],
+  "player": "Nhà thám hiểm tự do khởi đầu từ hai bàn tay trắng, phát triển theo lựa chọn",
+  "npcs": [],
+  "animals": [],
+  "features": {
+    "combat": false,
+    "hunting": false,
+    "dialogueMode": "static"
+  },
+  "scale": {
+    "zones": 1,
+    "areaKm2": 0.25
+  },
+  "highRiskAssets": [],
+  "assumptions": [],
+  "suggestions": [
+    "Bản E7 là lát cắt một zone: đồng bằng, rừng, mép sa mạc, một hang nhỏ và tàn tích",
+    "Phá và đặt khối tự do, thế giới vô tận, nhiều quần xã, chiến đấu, hầm ngục, trùm cuối, chiều không gian khác: để giai đoạn sau (CR-11)",
+    "Sinh vật đêm đuổi theo người chơi; trú ẩn đã dựng là nơi an toàn"
+  ]
+}
