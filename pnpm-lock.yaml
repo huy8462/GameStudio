@@ -485,15 +485,24 @@ importers:
       '@fastify/cookie':
         specifier: 11.1.5
         version: 11.1.5
+      '@gamestudio/cli':
+        specifier: workspace:*
+        version: link:../../engine/cli
       '@gamestudio/intake':
         specifier: workspace:*
         version: link:../../engine/intake
       '@gamestudio/schema':
         specifier: workspace:*
         version: link:../../engine/schema
+      '@gamestudio/status':
+        specifier: workspace:*
+        version: link:../../engine/status
       '@gamestudio/web-shared':
         specifier: workspace:*
         version: link:../shared
+      '@gamestudio/web-worker':
+        specifier: workspace:*
+        version: link:../worker
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(@electric-sql/pglite@0.6.1)(@types/pg@8.23.1)(pg@8.23.1)
@@ -552,6 +561,25 @@ importers:
         version: link:../shared
 
   web/shared: {}
+
+  web/worker:
+    dependencies:
+      '@gamestudio/web-shared':
+        specifier: workspace:*
+        version: link:../shared
+      pg:
+        specifier: 8.23.1
+        version: 8.23.1
+      ulid:
+        specifier: 3.0.2
+        version: 3.0.2
+    devDependencies:
+      '@electric-sql/pglite':
+        specifier: 0.6.1
+        version: 0.6.1
+      '@types/pg':
+        specifier: 8.23.1
+        version: 8.23.1
 
 packages:
 

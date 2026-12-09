@@ -1,19 +1,21 @@
 // Thư viện game và dữ liệu (FR-WEB-08, FR-WEB-09; EP-WEB-09, 13, 14, 28; PSC-WEB-04 rút gọn, PSC-WEB-10; STM-WEB-03).
-// W1: phiên bản lưu đầy đủ trong game_versions (chưa patch/zstd/kho đối tượng, chưa khoá sửa: W2–W3, CR-13 mục 4).
+// W2 (T-0076): ghi/đọc qua versions.ts (game_heads + mốc full/patch); khoá sửa ở W3.
 import { and, desc, eq, inArray, lt, ne, sql } from 'drizzle-orm';
 
-import { applyPatch, dataHash, type Json, type JsonPatchOp } from '@gamestudio/schema';
+import { applyPatch, type Json, type JsonPatchOp } from '@gamestudio/schema';
 import { AppError, type GamePerm, type GameSummary } from '@gamestudio/web-shared';
 
 import type { Db } from '../db/client.js';
-import { gameMembers, games, gameVersions } from '../db/schema.js';
+import { gameMembers, games, gameStatusCache } from '../db/schema.js';
 import type { AppDeps } from '../deps.js';
 import type { GameRow, SessionUser } from '../http/types.js';
 import { audit } from './audit.js';
 import type { Ctx } from './users.js';
+import { checkGameQuota } from './quota.js';
+import { readHead, readVersion, writeVersion } from './versions.js';
 
 export const TRASH_DAYS = 30;
-export type LibraryFilter = 'mine' | 'shared' | 'archived' | 'trash';
+export type LibraryFilter = 'mine' | 'shared' | 'archived' | 'trash' | 'unfinished';
 
 export async function loadGame(
   db: Db,
@@ -44,11 +46,18 @@ export async function listGames(
   if (filter === 'shared') cond.push(ne(gameMembers.perm, 'chu'), eq(games.status, 'DangLam'));
   if (filter === 'archived') cond.push(eq(games.status, 'LuuTru'));
   if (filter === 'trash') cond.push(eq(gameMembers.perm, 'chu'), eq(games.status, 'DaXoa'));
+  // FR-WEB-60 "Đang dở": chưa DaXuatBan hoặc có thay đổi chưa xuất bản (đọc đệm, không tính lại từng thẻ).
+  if (filter === 'unfinished')
+    cond.push(
+      eq(games.status, 'DangLam'),
+      sql`(${gameStatusCache.stage} is null or ${gameStatusCache.stage} <> 'DaXuatBan' or coalesce((${gameStatusCache.flags}->>'thayDoiChuaXuatBan')::int, 0) > 0)`,
+    );
   if (before) cond.push(lt(games.updatedAt, new Date(before)));
   const rows = await d.db
-    .select({ g: games, perm: gameMembers.perm })
+    .select({ g: games, perm: gameMembers.perm, stage: gameStatusCache.stage, flags: gameStatusCache.flags })
     .from(games)
     .innerJoin(gameMembers, eq(gameMembers.gameId, games.id))
+    .leftJoin(gameStatusCache, eq(gameStatusCache.gameId, games.id))
     .where(and(...cond))
     .orderBy(desc(games.updatedAt))
     .limit(limit + 1);
@@ -60,9 +69,20 @@ export async function listGames(
     myPerm: r.perm,
     currentVersion: r.g.currentVersion,
     updatedAt: r.g.updatedAt.toISOString(),
+    stage: r.stage ?? null,
+    pending: pendingOf(r.flags),
   }));
   const last = items.at(-1);
   return rows.length > limit && last ? { items, next: last.updatedAt } : { items };
+}
+
+/** Số việc còn treo trên thẻ game (FR-WEB-60): tổng các cờ đếm của báo cáo tiến độ. */
+function pendingOf(flags: unknown): number {
+  if (!flags || typeof flags !== 'object') return 0;
+  const f = flags as Record<string, unknown>;
+  return ['deXuatChoDuyet', 'assetChoDuyet', 'jobLoi', 'thieuProvenance']
+    .map((k) => (typeof f[k] === 'number' ? (f[k] as number) : 0))
+    .reduce((a, b) => a + b, 0) + (f['canNangCap'] === true ? 1 : 0);
 }
 
 /** Id game chưa dùng: slug, slug-2, … */
@@ -87,15 +107,14 @@ export async function createGame(
     .insert(games)
     .values({ id: g.id, name: g.name.slice(0, 80), ownerId: owner, createdAt: now, updatedAt: now });
   await tx.insert(gameMembers).values({ gameId: g.id, userId: owner, perm: 'chu', addedBy: owner, addedAt: now });
-  await tx.insert(gameVersions).values({
+  await writeVersion(tx, {
     gameId: g.id,
-    n: 1,
     authorId: owner,
     at: now,
     source: g.source,
     summary: g.summary,
-    dataHash: dataHash(g.data),
     data: g.data,
+    patch: null,
   });
 }
 
@@ -155,15 +174,12 @@ export async function readData(
   gameId: string,
   n?: number,
 ): Promise<{ version: number; dataHash: string; data: Record<string, unknown> }> {
-  const cond =
-    n === undefined ? eq(gameVersions.gameId, gameId) : and(eq(gameVersions.gameId, gameId), eq(gameVersions.n, n));
-  const v = (await d.db.select().from(gameVersions).where(cond).orderBy(desc(gameVersions.n)).limit(1))[0];
-  if (!v) throw new AppError('ERR-GEN-404');
-  return { version: v.n, dataHash: v.dataHash, data: v.data as Record<string, unknown> };
+  return readVersion(d.db, gameId, n);
 }
 
 /** Nhân bản: sao dữ liệu bản mới nhất sang game mới do người gọi làm chủ (FR-WEB-08). */
 export async function duplicateGame(d: AppDeps, u: SessionUser, g: GameRow, ctx: Ctx): Promise<string> {
+  await checkGameQuota(d, u.id);
   const head = await readData(d, g.id);
   const id = await freeGameId(d.db, `${g.id}-ban-sao`);
   await d.db.transaction(async (tx) => {
@@ -195,17 +211,10 @@ export async function patchData(
 ): Promise<{ version: number; dataHash: string }> {
   if (!Array.isArray(req.patch) || req.patch.length === 0 || req.patch.length > 2000)
     throw new AppError('ERR-GEN-400', { chiTiet: 'patch 1–2.000 op' }, '/patch');
-  return d.db.transaction(async (tx) => {
-    const locked = await tx.select({ v: games.currentVersion }).from(games).where(eq(games.id, g.id)).for('update');
-    const cur = locked[0]?.v ?? -1;
-    if (cur !== req.baseVersion) throw new AppError('ERR-WEB-07', { latestVersion: cur });
-    const head = (
-      await tx
-        .select()
-        .from(gameVersions)
-        .where(and(eq(gameVersions.gameId, g.id), eq(gameVersions.n, cur)))
-    )[0];
-    if (!head) throw new AppError('ERR-GEN-404');
+  return d.db.transaction(async (txr) => {
+    const tx = txr as unknown as Db;
+    const head = await readHead(tx, g.id);
+    if (head.version !== req.baseVersion) throw new AppError('ERR-WEB-07', { latestVersion: head.version });
     const r = applyPatch(head.data as Json, req.patch, { validate: true });
     if (!r.ok) {
       const e = r.error;
@@ -215,24 +224,15 @@ export async function patchData(
         : `op ${e.code === 'patch' ? e.opIndex : 0}`;
       throw new AppError('ERR-WEB-08', { truong: field }, field);
     }
-    const data = r.value.doc as Record<string, unknown>;
-    const n = cur + 1;
-    const hash = dataHash(data);
-    await tx.insert(gameVersions).values({
+    return writeVersion(tx, {
       gameId: g.id,
-      n,
       authorId: u.id,
       at: new Date(d.now()),
       source: req.source ?? 'editor',
-      summary: (req.summary ?? '').slice(0, 200),
-      dataHash: hash,
-      data,
+      summary: req.summary ?? '',
+      data: r.value.doc as Record<string, unknown>,
+      patch: req.patch,
     });
-    await tx
-      .update(games)
-      .set({ currentVersion: n, updatedAt: new Date(d.now()) })
-      .where(eq(games.id, g.id));
-    return { version: n, dataHash: hash };
   });
 }
 

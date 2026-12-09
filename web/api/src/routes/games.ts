@@ -27,7 +27,7 @@ import {
   startIntake,
 } from '../services/intake.js';
 
-const FILTERS: readonly LibraryFilter[] = ['mine', 'shared', 'archived', 'trash'];
+const FILTERS: readonly LibraryFilter[] = ['mine', 'shared', 'archived', 'trash', 'unfinished'];
 
 export function gameRoutes(app: FastifyInstance, d: AppDeps): void {
   const ctx = (req: FastifyRequest) => ({ ip: req.ip, requestId: req.id });

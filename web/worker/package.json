@@ -1,0 +1,30 @@
+{
+  "name": "@gamestudio/web-worker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Worker Web Studio: nhận job từ bảng jobs (ADR-039), chạy `engine` qua tiến trình con, đẩy kết quả lên kho đối tượng (MOD-WEB-21…25, IF-WEB-04; FR-WEB-40, 41, 45).",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@gamestudio/web-shared": "workspace:*",
+    "pg": "8.23.1",
+    "ulid": "3.0.2"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.1",
+    "@types/pg": "8.23.1"
+  }
+}

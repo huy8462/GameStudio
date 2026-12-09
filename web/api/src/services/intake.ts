@@ -11,7 +11,9 @@ import { briefVersions, chatMessages, intakeSessions, relayCalls } from '../db/s
 import type { AppDeps } from '../deps.js';
 import type { SessionUser } from '../http/types.js';
 import { audit } from './audit.js';
-import { createGame, freeGameId } from './games.js';
+import { createGame, freeGameId, loadGame } from './games.js';
+import { createJob } from './jobs.js';
+import { checkGameQuota } from './quota.js';
 import {
   replay,
   scopeOf,
@@ -194,15 +196,22 @@ export async function listOpenIntakes(d: AppDeps, u: SessionUser) {
     }));
 }
 
+function firstZone(data: Record<string, unknown>): string | undefined {
+  const zones = (data['world.json'] as { zones?: { id?: unknown }[] } | undefined)?.zones;
+  const ids = Array.isArray(zones) ? zones.map((z) => z.id).filter((x): x is string => typeof x === 'string') : [];
+  return ids.sort()[0];
+}
+
 /** EP-WEB-06: xác nhận brief → tạo game v1 + brief v1 DaXacNhan; chủ game là người gọi. */
 export async function confirmIntake(
   d: AppDeps,
   u: SessionUser,
   sid: string,
   ctx: Ctx,
-): Promise<{ gameId: string; version: 1 }> {
+): Promise<{ gameId: string; version: 1; fastJobId?: string }> {
   const row = await loadOwned(d, u, sid);
   if (row.status !== 'ChoXacNhan') throw new AppError('ERR-INT-08');
+  await checkGameQuota(d, u.id);
   const { r, deps } = await replay(d, row);
   if (!r.ok || r.value.session.status !== 'ChoXacNhan') throw new AppError('ERR-INT-08');
   const c = await confirm(sid, deps);
@@ -243,5 +252,14 @@ export async function confirmIntake(
   });
   await say(d, sid, gameId, 'system', `Đã tạo game ${gameId} (phiên bản 1).`, null);
   await audit(d, { userId: u.id, action: 'game_create', objectType: 'game', objectId: gameId, ...ctx });
-  return { gameId, version: 1 };
+  // Đường nhanh "bản chơi đầu tiên" (PSC-WEB-03 bước 5, NFR-WEB-08): build zone đầu, tier vua, bỏ bake, ưu tiên cao nhất.
+  const zone = firstZone(data);
+  const g = (await loadGame(d.db, gameId, u.id))?.game;
+  if (!zone || !g) return { gameId, version: 1 };
+  try {
+    const fast = await createJob(d, u, g, 'build', { fast: true, params: { zone, tier: 'vua', skipBake: true } });
+    return { gameId, version: 1, fastJobId: fast.job.id };
+  } catch {
+    return { gameId, version: 1 }; // hết hạn mức job: game vẫn tạo, người dùng build sau
+  }
 }

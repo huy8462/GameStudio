@@ -11,6 +11,8 @@ import './http/types.js';
 import { adminRoutes } from './routes/admin.js';
 import { authRoutes } from './routes/auth.js';
 import { gameRoutes } from './routes/games.js';
+import { jobRoutes } from './routes/jobs.js';
+import { versionRoutes } from './routes/versions.js';
 
 export async function buildApp(d: AppDeps, opts: { logger?: boolean } = {}): Promise<FastifyInstance> {
   const app = Fastify({
@@ -66,5 +68,7 @@ export async function buildApp(d: AppDeps, opts: { logger?: boolean } = {}): Pro
   authRoutes(app, d);
   adminRoutes(app, d);
   gameRoutes(app, d);
+  jobRoutes(app, d);
+  versionRoutes(app, d);
   return app;
 }

@@ -23,9 +23,12 @@
   "dependencies": {
     "@electric-sql/pglite": "0.6.1",
     "@fastify/cookie": "11.1.5",
+    "@gamestudio/cli": "workspace:*",
     "@gamestudio/intake": "workspace:*",
     "@gamestudio/schema": "workspace:*",
+    "@gamestudio/status": "workspace:*",
     "@gamestudio/web-shared": "workspace:*",
+    "@gamestudio/web-worker": "workspace:*",
     "drizzle-orm": "0.45.4",
     "fastify": "5.12.8",
     "openid-client": "6.9.1",

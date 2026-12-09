@@ -1,5 +1,6 @@
 // Dựng api trên PGlite (PostgreSQL trong tiến trình) cho test: cùng lược đồ, cùng migration; OIDC giả; đồng hồ tiêm.
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { PGlite } from '@electric-sql/pglite';
@@ -7,6 +8,8 @@ import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
 import type { FastifyInstance } from 'fastify';
 import { monotonicFactory } from 'ulid';
+
+import { ObjectStore } from '@gamestudio/web-shared/node';
 
 import { buildApp } from './app.js';
 import { MIGRATIONS_DIR, schema, type Db } from './db/client.js';
@@ -55,8 +58,17 @@ export async function startTestApp(): Promise<TestApp> {
   );
   const d: AppDeps = {
     db: db as unknown as Db,
-    config: { publicOrigin: ORIGIN, cookieSecure: false, devLogin: true, template },
+    config: {
+      publicOrigin: ORIGIN,
+      cookieSecure: false,
+      devLogin: true,
+      template,
+      stepsDir: join(import.meta.dirname, '../../../engine/build/steps'),
+      previewSecret: 'x'.repeat(32),
+      engineVersion: '0.1.0',
+    },
     oidc,
+    objects: new ObjectStore(mkdtempSync(join(tmpdir(), 'gs-api-obj-'))),
     now: () => clock.t,
     newId: () => ulid(clock.t),
     log: { info: () => undefined, error: () => undefined },

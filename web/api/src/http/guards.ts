@@ -4,9 +4,10 @@ import { createHash } from 'node:crypto';
 
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
-import { AppError, can, isGameAction, READ_ACTIONS } from '@gamestudio/web-shared';
+import { AppError, can, isGameAction, READ_ACTIONS, type GameAction, type GamePerm } from '@gamestudio/web-shared';
 
 import type { AppDeps } from '../deps.js';
+import type { GameRow, SessionUser } from './types.js';
 import { loadGame } from '../services/games.js';
 import { authenticate } from '../services/sessions.js';
 
@@ -71,18 +72,29 @@ export function guards(d: AppDeps) {
     const u = req.user;
     if (cfg.gameParam && isGameAction(action)) {
       const id = (req.params as Record<string, string>)[cfg.gameParam] ?? '';
-      const found = await loadGame(d.db, id, u.id);
-      // Không lộ sự tồn tại: không phải thành viên và không phải quản trị → 404.
-      if (!found || (found.perm === null && u.role !== 'admin')) throw new AppError('ERR-GEN-404');
-      const { game, perm } = found;
-      if (game.status === 'DaXoa' && !(perm === 'chu' && (action === 'game.delete' || action === 'game.view')))
-        throw new AppError('ERR-GEN-404');
-      if (u.role === 'admin' && perm === null && !READ_ACTIONS.has(action)) throw new AppError('ERR-WEB-04');
-      if (!can(u.role, perm, action, game.status)) throw new AppError('ERR-WEB-04');
+      const { game, perm } = await authorizeGame(d, u, id, action);
       req.game = game;
       req.perm = perm;
       return;
     }
     if (!can(u.role, null, action)) throw new AppError('ERR-WEB-04');
   };
+}
+
+/** Kiểm quyền theo game (PSC-WEB-02) cho route không có tham số game trong đường dẫn (vd /api/jobs/:id). */
+export async function authorizeGame(
+  d: AppDeps,
+  u: SessionUser,
+  gameId: string,
+  action: GameAction,
+): Promise<{ game: GameRow; perm: GamePerm | null }> {
+  const found = await loadGame(d.db, gameId, u.id);
+  // Không lộ sự tồn tại: không phải thành viên và không phải quản trị → 404.
+  if (!found || (found.perm === null && u.role !== 'admin')) throw new AppError('ERR-GEN-404');
+  const { game, perm } = found;
+  if (game.status === 'DaXoa' && !(perm === 'chu' && (action === 'game.delete' || action === 'game.view')))
+    throw new AppError('ERR-GEN-404');
+  if (u.role === 'admin' && perm === null && !READ_ACTIONS.has(action)) throw new AppError('ERR-WEB-04');
+  if (!can(u.role, perm, action, game.status)) throw new AppError('ERR-WEB-04');
+  return { game, perm };
 }

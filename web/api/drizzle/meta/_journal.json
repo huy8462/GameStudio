@@ -8,6 +8,13 @@
       "when": 1796834589593,
       "tag": "0000_w1_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796836566117,
+      "tag": "0001_w2_jobs",
+      "breakpoints": true
     }
   ]
 }
