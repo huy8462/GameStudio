@@ -1,0 +1,12 @@
+{
+  "schema": "provenance/1",
+  "assetId": "ban-che-tao",
+  "version": 2,
+  "createdAt": "2026-12-08T11:51:50.387Z",
+  "type": "generator",
+  "family": "khoi",
+  "generatorVersion": "1.1.0",
+  "recipeHash": "sha256:dcceb4613145c51f9ded7facea413e8902e904a7fd165dfae11cb2c784cf79cc",
+  "seed": 17,
+  "engineCommit": "2eac3a4"
+}

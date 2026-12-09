@@ -1,0 +1,23 @@
+{
+  "id": "gieo-hat",
+  "label": "Gieo hạt (1 hạt)",
+  "position": [4, 0, 12],
+  "radiusM": 3,
+  "action": {
+    "kind": "show_info",
+    "text": "Đã gieo hạt. Ruộng nhỏ sẽ cho quả."
+  },
+  "condition": "!flag.ruong && item.hat >= 1",
+  "effects": [
+    {
+      "op": "take_item",
+      "target": "hat",
+      "value": 1
+    },
+    {
+      "op": "set_flag",
+      "target": "ruong",
+      "value": true
+    }
+  ]
+}

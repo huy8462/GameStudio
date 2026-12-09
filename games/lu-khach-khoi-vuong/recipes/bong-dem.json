@@ -1,0 +1,14 @@
+{
+  "id": "bong-dem",
+  "family": "sinh-vat",
+  "generatorVersion": "^1",
+  "seed": 31,
+  "params": {
+    "family": "thu4_nho",
+    "heightM": 0.9,
+    "lengthM": 1.4,
+    "proportions": { "legs": 0.9, "head": 1.3 },
+    "colors": { "than": "#2b2140", "dau": "#3a2a5c", "chan": "#1e1830", "duoi": "#3a2a5c" }
+  },
+  "tags": ["thu4_nho", "khoi"]
+}

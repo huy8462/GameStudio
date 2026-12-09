@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../engine/schema/schemas/game/1.json",
+  "schemaVersion": 1,
+  "id": "lu-khach-khoi-vuong",
+  "title": "Lữ Khách Khối Vuông",
+  "engineVersion": "0.1.0",
+  "seed": 3611492116,
+  "language": "vi",
+  "camera": {
+    "mode": "third_person"
+  },
+  "orientation": "landscape",
+  "features": {
+    "combat": {
+      "enabled": false,
+      "style": "melee",
+      "targets": [],
+      "formula": "max(1, atk + weapon - def)"
+    },
+    "hunting": {
+      "enabled": false,
+      "species": []
+    },
+    "violence": {
+      "level": "minimal"
+    },
+    "dialogueMode": "static"
+  },
+  "briefVersion": 1,
+  "styleBibleVersion": null,
+  "state": {
+    "tru_an": "dang_lam",
+    "kham_pha": "chua_nhan",
+    "khung": false,
+    "tuong": false,
+    "mai": false,
+    "ruong": false,
+    "da_doc_tan_tich": false
+  }
+}

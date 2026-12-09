@@ -1,7 +1,8 @@
 """Bước terrain.erode (EP-WLD-03, MOD-WLD-06, PSC-WLD-06; T-0008).
 
 Đọc bundle hf/ của world.heightfield (upstream), xói mòn hạt + nhiệt (numba một luồng, hạt từ Pcg32(ctx.seed)),
-ghi hf/ mới (độ cao đã xói, mask và vectors chuyển tiếp nguyên byte, preview), flow.r8, sediment.r8.
+tuỳ chọn erosion.terraceM (T-0064): làm tròn xuống bội số m thành bậc khối; ghi hf/ mới (độ cao đã xói, mask
+và vectors chuyển tiếp nguyên byte, preview), flow.r8, sediment.r8.
 Chạy: uv run python -I main.py --ctx ctx.json (IF-CLI-02).
 """
 
@@ -21,7 +22,7 @@ gsio.single_thread_env()  # trước import numpy/numba
 
 import numpy as np  # noqa: E402
 
-from heightfield.erode import ErodeParams, erode  # noqa: E402
+from heightfield.erode import ErodeParams, erode, terrace  # noqa: E402
 from heightfield.io import read_hf, write_hf  # noqa: E402
 from heightfield.png import decode_png, write_png  # noqa: E402
 from heightfield.procedural import hillshade  # noqa: E402
@@ -60,6 +61,7 @@ def main() -> int:
         cell_m=meta.cellM,
         params=params,
     )
+    h2 = terrace(h2, float(ero.get("terraceM", 0) or 0))
     gsio.progress(80, f"{n} hạt xong, ghi bundle")
     out = Path(ctx["outDir"])
     hf = out / "hf"

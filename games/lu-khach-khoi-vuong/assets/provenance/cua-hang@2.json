@@ -1,0 +1,12 @@
+{
+  "schema": "provenance/1",
+  "assetId": "cua-hang",
+  "version": 2,
+  "createdAt": "2026-12-08T11:52:09.998Z",
+  "type": "generator",
+  "family": "khoi",
+  "generatorVersion": "1.1.0",
+  "recipeHash": "sha256:2bc2e4873d35575dbcf3aea80fbfab908f5d1a44042a269958536662fb0f02df",
+  "seed": 24,
+  "engineCommit": "2eac3a4"
+}

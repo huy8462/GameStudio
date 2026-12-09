@@ -61,6 +61,10 @@ namespace GameStudio.Tests
             Assert.AreEqual(2, cube.width);
             Assert.AreEqual(2, cube.mipmapCount);
             Object.DestroyImmediate(cube);
+            // T-0061: tệp có ít mức hơn chuỗi đủ → cubemap chỉ có đúng số mức đó (không để mức thô chứa rác).
+            var part = EnvironmentLighting.BuildCubemap(new byte[(6 * 16 + 6 * 4) * 4], 4, 2);
+            Assert.AreEqual(2, part.mipmapCount);
+            Object.DestroyImmediate(part);
             Assert.Throws<System.FormatException>(() => EnvironmentLighting.BuildCubemap(new byte[16], 2, 1));
         }
 

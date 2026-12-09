@@ -1,0 +1,17 @@
+{
+  "id": "bui-qua-khoi",
+  "family": "khoi",
+  "generatorVersion": "^1",
+  "seed": 16,
+  "params": {
+    "kieu": "bui",
+    "banKinh": 2,
+    "cao": 2,
+    "tiLe": 0.25
+  },
+  "materialRefs": {
+    "la": "#3f7a35",
+    "qua": "#c8324a"
+  },
+  "tags": ["khoi"]
+}

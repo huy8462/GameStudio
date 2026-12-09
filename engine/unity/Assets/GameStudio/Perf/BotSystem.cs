@@ -35,6 +35,9 @@ namespace GameStudio
         readonly NavMeshPath path = new NavMeshPath();
         readonly Vector3[] corners = new Vector3[64];
         int cornerN, cornerI, routed, sampled, blocked;
+        // T-0061: né cục bộ như người chơi: 1 s không tiến > 0,3 m (vướng thân cây, chum) → lệch ±70° trong 1,5 s.
+        Vector3 lastSec;
+        float lastSecT, detourUntil, detourSign = 1f;
         bool wasBlocked;
         string navNote = "";
 
@@ -70,6 +73,8 @@ namespace GameStudio
             if (t0 < 0f)
             {
                 t0 = t; last = lastCheck = ctx.Player.position; lastCheckT = t;
+                TimeOfDaySystem.ResetCycle(); // T-0064: chu kỳ ngày đêm và động vật tất định theo bước bot
+                AnimalSystem.Instance?.ResetForBot(t);
                 if (ctx.Camera != null) ctx.Camera.enabled = false; // không cần hình: chạy nhanh
                 var z = ctx.Manifest?.Zone(ctx.Manifest.StartZone);
                 area = z != null ? new Bounds(new Vector3(z.Bounds.center.x, 0, z.Bounds.center.z), new Vector3(z.Bounds.size.x, 1e4f, z.Bounds.size.z)) : new Bounds(Vector3.zero, new Vector3(400, 1e4f, 400));
@@ -91,6 +96,12 @@ namespace GameStudio
             }
             else if (t - goalT > GoalTimeoutS) NextGoal(t);
             // Lệnh đi theo hướng camera (PlayerController đi theo yaw camera).
+            if (t - lastSecT >= 1f)
+            {
+                if (new Vector2(p.x - lastSec.x, p.z - lastSec.z).magnitude < 0.3f && t >= detourUntil) { detourUntil = t + 1.5f; detourSign = -detourSign; }
+                lastSec = p; lastSecT = t;
+            }
+            if (t < detourUntil) to = Quaternion.Euler(0, 70f * detourSign, 0) * to;
             float yaw = PlayerSystem.Instance != null ? PlayerSystem.Instance.CameraYaw : 0f;
             var local = Quaternion.Euler(0, -yaw, 0) * to.normalized;
             ctx.Input.Clear();

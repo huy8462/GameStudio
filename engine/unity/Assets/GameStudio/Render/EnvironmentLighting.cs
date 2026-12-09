@@ -100,7 +100,10 @@ namespace GameStudio
         /// </summary>
         public static Cubemap BuildCubemap(byte[] raw, int face, int mips)
         {
-            var cube = new Cubemap(face, TextureFormat.RGBA32, mips > 1, true);
+            // T-0061: đúng số mip có trong tệp. Trước dùng chuỗi mip đủ (log2(face)+1) mà chỉ ghi `mips` mức đầu: mức thô còn rác,
+            // bề mặt nhám (chum, thân cây) phản chiếu loang hồng/xanh, đổi mỗi lần chạy (ảnh QA lệch).
+            var cube = new Cubemap(face, UnityEngine.Experimental.Rendering.GraphicsFormat.R8G8B8A8_UNorm,
+                mips > 1 ? UnityEngine.Experimental.Rendering.TextureCreationFlags.MipChain : UnityEngine.Experimental.Rendering.TextureCreationFlags.None, Mathf.Max(1, mips));
             int off = 0;
             for (int m = 0; m < mips; m++)
             {
@@ -122,7 +125,17 @@ namespace GameStudio
             return cube;
         }
 
+        /// <summary>T-0061: tăng sau mỗi lần Load kết thúc (có hay không có HDRI); TimeOfDaySystem lấy SH mốc khi số này đổi,
+        /// không lấy ở khung đầu (khung đầu có thể chạy trước khi SH nạp xong → ảnh QA lệch màu giữa các lần).</summary>
+        public static int Version { get; private set; }
+
         public static async Task Load(string manifestUrl, Manifest m, ILog log)
+        {
+            try { await LoadCore(manifestUrl, m, log); }
+            finally { Version++; }
+        }
+
+        static async Task LoadCore(string manifestUrl, Manifest m, ILog log)
         {
             if (string.IsNullOrEmpty(m.EnvShPath)) return;
             try

@@ -1,0 +1,23 @@
+{
+  "id": "ban-che-tao",
+  "family": "khoi",
+  "generatorVersion": "^1",
+  "seed": 17,
+  "params": {
+    "kieu": "tu-do",
+    "hop": [
+      [0, 0, 0, 1, 2, 1, "go"],
+      [2, 0, 0, 1, 2, 1, "go"],
+      [0, 0, 1, 1, 2, 1, "go"],
+      [2, 0, 1, 1, 2, 1, "go"],
+      [0, 2, 0, 3, 1, 2, "mat"],
+      [0, 3, 1, 1, 1, 1, "da"]
+    ]
+  },
+  "materialRefs": {
+    "go": "#6e4a2c",
+    "mat": "#a8784a",
+    "da": "#8b8a84"
+  },
+  "tags": ["khoi"]
+}

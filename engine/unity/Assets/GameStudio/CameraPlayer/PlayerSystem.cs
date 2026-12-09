@@ -57,6 +57,17 @@ namespace GameStudio
             PlaceCamera(0f);
         }
 
+        /// <summary>T-0064: đưa người chơi về điểm xuất phát (bị sinh vật đêm bắt quá số lần cho phép).</summary>
+        public void Respawn()
+        {
+            if (ctx.Manifest == null) return;
+            var p = ctx.Manifest.SpawnPos;
+            float g = ctx.Terrain != null ? ctx.Terrain.HeightAt(p.x, p.z) : float.NaN;
+            if (!float.IsNaN(g)) p.y = g + 0.05f;
+            controller.Teleport(p, ctx.Manifest.SpawnYaw);
+            PlaceCamera(0f);
+        }
+
         public override void Tick(float dt, float t)
         {
             if (!placed) return;

@@ -1,0 +1,12 @@
+{
+  "schema": "provenance/1",
+  "assetId": "da-xam-khoi",
+  "version": 2,
+  "createdAt": "2026-12-08T11:52:14.472Z",
+  "type": "generator",
+  "family": "khoi",
+  "generatorVersion": "1.1.0",
+  "recipeHash": "sha256:760fcc5d6773fdb7e7234708db1b290ad8cbce0a0a194784809bfc5d48a2e61d",
+  "seed": 14,
+  "engineCommit": "2eac3a4"
+}

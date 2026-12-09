@@ -18,6 +18,8 @@ namespace GameStudio
         public readonly List<Material> Materials = new List<Material>();
         /// <summary>T-0045: submesh theo từng phần (cây: luôn 0).</summary>
         public readonly List<int> SubMeshes = new List<int>();
+        /// <summary>T-0064: biến đổi mesh → gốc glb (node của glb lượng tử hoá mang tỉ lệ + dời); thiếu = đơn vị.</summary>
+        public readonly List<Matrix4x4> Local = new List<Matrix4x4>();
     }
 
     public sealed class TreeModel

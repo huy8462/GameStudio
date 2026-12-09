@@ -1,0 +1,12 @@
+{
+  "schema": "provenance/1",
+  "assetId": "tan-tich-khoi",
+  "version": 2,
+  "createdAt": "2026-12-08T11:52:43.203Z",
+  "type": "generator",
+  "family": "khoi",
+  "generatorVersion": "1.1.0",
+  "recipeHash": "sha256:783ca9ee9cb081aeee9878f370d5bb0df4d03fa0d8d0d29a500caadc33e510f3",
+  "seed": 23,
+  "engineCommit": "2eac3a4"
+}

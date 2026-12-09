@@ -185,3 +185,10 @@ def erode(  # noqa: PLR0913 (tham số khớp world.erosion + ô lưới)
     if iterations > 0 and strength > 0:
         _thermal(hf, math.tan(math.radians(params.talus_deg)) * cell_m, THERMAL_PASSES)
     return hf.astype(np.float32), to_r8(flow), to_r8(sed), n
+
+
+def terrace(h: npt.NDArray[np.float32], step_m: float) -> npt.NDArray[np.float32]:
+    """T-0064: bậc khối — làm tròn xuống bội số step_m (phong cách thế giới khối vuông); step_m <= 0 → giữ nguyên."""
+    if step_m <= 0:
+        return h
+    return (np.floor(h.astype(np.float64) / step_m) * step_m).astype(np.float32)

@@ -3,7 +3,7 @@
 // (sắp theo id) rải Poisson Bridson trong vùng (đa giác hoặc region id) ∩ zone với seed deriveSeed(seed,'placement',zone,
 // rule.seed), bỏ điểm dốc quá, trên nước (trừ onWater), gần nước (avoidWaterM), bị chiếm; số lượng theo count [a,b] hoặc
 // densityPerHa. Mọi asset được dùng phải qua kiểm provenance (asset check) — thiếu thì bước lỗi và chỉ rõ asset.
-// Đầu ra placement/placement.json {objects:[{asset, x,y,z, yaw, scale, source, rule?}], assets:{id@v: {lod0, lod1?, collider?}}},
+// Đầu ra placement/placement.json {objects:[{asset, x,y,z, yaw, scale, source, rule?, id?, visibleIf?} (T-0064: id + visibleIf của đối tượng đặt tay)], assets:{id@v: {lod0, lod1?, collider?}}},
 // và chép glb của asset vào placement/assets/<id>@<v>/.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -53,6 +53,7 @@ interface Placed {
   rotation?: [number, number, number];
   scale?: number | [number, number, number];
   snap?: boolean;
+  visibleIf?: string;
 }
 export interface PlacedOut {
   asset: string;
@@ -63,6 +64,9 @@ export interface PlacedOut {
   scale: number;
   source: 'rule' | 'manual';
   rule?: string;
+  /** T-0064: id đối tượng đặt tay và điều kiện hiện (biểu thức trạng thái game, runtime đánh giá). */
+  id?: string;
+  visibleIf?: string;
 }
 
 const ref = (r: string): string => r.replace(/^asset:/, '');
@@ -135,6 +139,8 @@ export function run(ctx: PlacementCtx): { metrics: Record<string, number>; warni
       yaw: ((p.rotation?.[0] ?? 0) * Math.PI) / 180,
       scale: s,
       source: 'manual',
+      id: p.id,
+      ...(p.visibleIf ? { visibleIf: p.visibleIf } : {}),
     });
   }
 

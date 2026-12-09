@@ -1,0 +1,15 @@
+{
+  "id": "da-xam-khoi",
+  "family": "khoi",
+  "generatorVersion": "^1",
+  "seed": 14,
+  "params": {
+    "kieu": "da",
+    "banKinh": 2,
+    "cao": 2
+  },
+  "materialRefs": {
+    "da": "#8b8a84"
+  },
+  "tags": ["khoi"]
+}

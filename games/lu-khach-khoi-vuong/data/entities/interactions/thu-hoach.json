@@ -1,0 +1,12 @@
+{
+  "id": "thu-hoach",
+  "label": "Thu hoạch",
+  "position": [4, 0, 12],
+  "radiusM": 3,
+  "action": {
+    "kind": "pick_item",
+    "item": "qua",
+    "count": 3
+  },
+  "condition": "flag.ruong && item.qua < 10"
+}

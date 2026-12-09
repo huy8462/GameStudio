@@ -1,0 +1,12 @@
+{
+  "schema": "provenance/1",
+  "assetId": "cay-soi-khoi",
+  "version": 1,
+  "createdAt": "2026-12-08T11:12:23.426Z",
+  "type": "generator",
+  "family": "khoi",
+  "generatorVersion": "1.0.0",
+  "recipeHash": "sha256:5bd2068e82ea878be950438a24f0ed03fbf26533c9e5b1b8459a134f7fdefde2",
+  "seed": 11,
+  "engineCommit": "2eac3a4"
+}

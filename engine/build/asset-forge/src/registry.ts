@@ -13,6 +13,8 @@ export interface Generator {
   /** Schema cụ thể theo tham số (vd. primitive theo `type`); thiếu thì dùng paramsSchema. */
   schemaFor?: (params: Record<string, unknown>) => object;
   build: (params: Record<string, unknown>, rng: Pcg32) => MeshBuilder;
+  /** T-0064: không simplify LOD1/2 (họ khối: hộp bị gộp làm vật co nhỏ ở xa). */
+  lodKeep?: boolean;
 }
 
 const generators = new Map<string, Generator>();

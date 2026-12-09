@@ -63,10 +63,17 @@ namespace GameStudio
             Service.Builder.AgentLimit = Mathf.RoundToInt(QueryNum(GsBridge.Query(), "navagents", 0f, 0f, 4f));
         }
 
-        public override void OnZoneLoaded(LoadedZone z)
+        // T-0061: chờ bố trí/động vật nạp xong (PendingLoads = 0) để collider đồ bố trí vào NavMesh.
+        LoadedZone pendingZone;
+
+        public override void OnZoneLoaded(LoadedZone z) => pendingZone = z;
+
+        void BeginPending()
         {
+            var z = pendingZone;
+            pendingZone = null;
             var doc = Sources(z);
-            var n = Service.Builder.Begin(z, doc, PlayerPos());
+            var n = Service.Builder.Begin(z, doc, PlayerPos(), NavZoneSources.Collect(z, ctx));
             ctx.Log.Info($"navmesh {z.Id}: {doc.Tiles.Count} ô × {doc.Agents.Count} họ, {n.Sources.Count} nguồn, lát {Service.Builder.SliceM} m");
         }
 
@@ -79,6 +86,7 @@ namespace GameStudio
 
         internal void Frame(float unscaledDt)
         {
+            if (pendingZone != null && ctx.PendingLoads == 0) BeginPending();
             Service.Builder.Pump(PlayerPos(), unscaledDt, ctx.Playing);
             var n = Service.Builder.Active;
             if (n == null || ctx.Perf == null) return;
@@ -90,7 +98,8 @@ namespace GameStudio
         }
 
         /// <summary>Cạnh lát dựng mặc định: Web 16 m (luồng chính), nền khác cả ô 64 m.</summary>
-        public static float DefaultSliceM(bool web) => web ? 16f : NavSourcesDoc.DefaultTile;
+        /// <summary>T-0061: Web 12,8 m = đúng một ô Recast (64 voxel × 0,2 m), mỗi việc dựng một ô (A56: lát 16 m chạm 2–4 ô, khung 110 ms).</summary>
+        public static float DefaultSliceM(bool web) => web ? 12.8f : NavSourcesDoc.DefaultTile;
 
         /// <summary>?navslice=&lt;m&gt; (thử trên A56): cạnh lát dựng, 0 &lt; m ≤ 64.</summary>
         public static float SliceFromQuery(string q, float fallback) => QueryNum(q, "navslice", fallback, 0.001f, 64f);

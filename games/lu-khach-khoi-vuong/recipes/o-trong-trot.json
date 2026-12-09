@@ -1,0 +1,23 @@
+{
+  "id": "o-trong-trot",
+  "family": "khoi",
+  "generatorVersion": "^1",
+  "seed": 22,
+  "params": {
+    "kieu": "tu-do",
+    "hop": [
+      [0, 0, 0, 4, 1, 4, "dat"],
+      [0, 1, 0, 1, 1, 1, "mam"],
+      [2, 1, 0, 1, 1, 1, "mam"],
+      [1, 1, 2, 1, 1, 1, "mam"],
+      [3, 1, 2, 1, 1, 1, "mam"],
+      [0, 1, 3, 1, 1, 1, "mam"],
+      [2, 1, 3, 1, 1, 1, "mam"]
+    ]
+  },
+  "materialRefs": {
+    "dat": "#5a3e26",
+    "mam": "#7cc04a"
+  },
+  "tags": ["khoi"]
+}

@@ -1,0 +1,316 @@
+{
+  "$schema": "../../../engine/schema/schemas/world/1.json",
+  "schemaVersion": 1,
+  "seed": 185129934,
+  "source": "procedural",
+  "procedural": {
+    "preset": "doi",
+    "maxHeight": 30,
+    "roughness": 0.45,
+    "features": []
+  },
+  "heightScale": 1,
+  "smoothing": 0,
+  "erosion": {
+    "iterations": 40,
+    "strength": 0.3,
+    "terraceM": 1
+  },
+  "playArea": [
+    [-250, -250],
+    [250, -250],
+    [250, 250],
+    [-250, 250]
+  ],
+  "zones": [
+    {
+      "id": "z1",
+      "seed": 2805051631,
+      "polygon": [
+        [-250, -250],
+        [250, -250],
+        [250, 250],
+        [-250, 250]
+      ],
+      "neighbors": []
+    }
+  ],
+  "water": [],
+  "vegetation": [],
+  "placementRules": [
+    {
+      "id": "rung-soi",
+      "ref": "asset:cay-soi-khoi@2",
+      "region": [
+        [-200, 30],
+        [40, 30],
+        [40, 220],
+        [-200, 220]
+      ],
+      "count": [90, 90],
+      "minSpacing": 6,
+      "maxSlope": 35,
+      "scale": [0.9, 1.3],
+      "seed": 21
+    },
+    {
+      "id": "rung-thong",
+      "ref": "asset:cay-thong-khoi@2",
+      "region": [
+        [-220, 60],
+        [-60, 60],
+        [-60, 230],
+        [-220, 230]
+      ],
+      "count": [50, 50],
+      "minSpacing": 6,
+      "maxSlope": 40,
+      "scale": [0.9, 1.4],
+      "seed": 22
+    },
+    {
+      "id": "cay-le",
+      "ref": "asset:cay-soi-khoi@2",
+      "region": [
+        [-60, -40],
+        [40, -40],
+        [40, 30],
+        [-60, 30]
+      ],
+      "count": [10, 10],
+      "minSpacing": 10,
+      "maxSlope": 30,
+      "scale": [0.9, 1.2],
+      "seed": 23
+    },
+    {
+      "id": "xuong-rong",
+      "ref": "asset:xuong-rong-khoi@2",
+      "region": [
+        [90, -200],
+        [230, -200],
+        [230, 200],
+        [90, 200]
+      ],
+      "count": [45, 45],
+      "minSpacing": 8,
+      "maxSlope": 30,
+      "scale": [0.8, 1.3],
+      "seed": 24
+    },
+    {
+      "id": "da-rai",
+      "ref": "asset:da-xam-khoi@2",
+      "region": [
+        [-230, -230],
+        [230, -230],
+        [230, 230],
+        [-230, 230]
+      ],
+      "count": [60, 60],
+      "minSpacing": 8,
+      "maxSlope": 40,
+      "scale": [0.7, 1.6],
+      "seed": 25
+    },
+    {
+      "id": "bui-rai",
+      "ref": "asset:bui-qua-khoi@2",
+      "region": [
+        [-150, -150],
+        [80, -150],
+        [80, 150],
+        [-150, 150]
+      ],
+      "count": [30, 30],
+      "minSpacing": 6,
+      "maxSlope": 30,
+      "scale": [0.8, 1.2],
+      "seed": 26
+    }
+  ],
+  "placedObjects": [
+    {
+      "id": "lua-trai",
+      "assetId": "asset:lua-trai@2",
+      "position": [3, 0, 3],
+      "snap": true
+    },
+    {
+      "id": "ban-che-tao",
+      "assetId": "asset:ban-che-tao@2",
+      "position": [-4, 0, 4],
+      "snap": true,
+      "rotation": [30, 0, 0]
+    },
+    {
+      "id": "cay-1",
+      "assetId": "asset:cay-soi-khoi@2",
+      "position": [-9, 0, -5],
+      "snap": true
+    },
+    {
+      "id": "cay-2",
+      "assetId": "asset:cay-soi-khoi@2",
+      "position": [-13, 0, 3],
+      "snap": true,
+      "rotation": [90, 0, 0]
+    },
+    {
+      "id": "cay-3",
+      "assetId": "asset:cay-thong-khoi@2",
+      "position": [-7, 0, 13],
+      "snap": true
+    },
+    {
+      "id": "da-1",
+      "assetId": "asset:da-xam-khoi@2",
+      "position": [15, 0, 6],
+      "snap": true
+    },
+    {
+      "id": "da-2",
+      "assetId": "asset:da-xam-khoi@2",
+      "position": [-15, 0, -11],
+      "snap": true,
+      "rotation": [120, 0, 0]
+    },
+    {
+      "id": "bui-1",
+      "assetId": "asset:bui-qua-khoi@2",
+      "position": [4, 0, -11],
+      "snap": true
+    },
+    {
+      "id": "tru-an-khung",
+      "assetId": "asset:tru-an-1@2",
+      "position": [12, 0, -8],
+      "snap": true,
+      "visibleIf": "flag.khung"
+    },
+    {
+      "id": "tru-an-tuong",
+      "assetId": "asset:tru-an-2@2",
+      "position": [12, 0.5, -8],
+      "snap": true,
+      "visibleIf": "flag.tuong"
+    },
+    {
+      "id": "tru-an-mai",
+      "assetId": "asset:tru-an-3@2",
+      "position": [12, 2.5, -8],
+      "snap": true,
+      "visibleIf": "flag.mai"
+    },
+    {
+      "id": "ruong",
+      "assetId": "asset:o-trong-trot@2",
+      "position": [4, 0, 12],
+      "snap": true,
+      "visibleIf": "flag.ruong"
+    },
+    {
+      "id": "cua-hang",
+      "assetId": "asset:cua-hang@2",
+      "position": [60, 0, -60],
+      "snap": true,
+      "rotation": [45, 0, 0]
+    },
+    {
+      "id": "quang-1",
+      "assetId": "asset:quang-dong-khoi@2",
+      "position": [56, 0, -66],
+      "snap": true
+    },
+    {
+      "id": "quang-2",
+      "assetId": "asset:quang-dong-khoi@2",
+      "position": [63, 0, -67],
+      "snap": true,
+      "rotation": [70, 0, 0]
+    },
+    {
+      "id": "tan-tich",
+      "assetId": "asset:tan-tich-khoi@2",
+      "position": [-70, 0, 70],
+      "snap": true,
+      "rotation": [15, 0, 0]
+    }
+  ],
+  "regions": [
+    {
+      "id": "spawn",
+      "kind": "spawn",
+      "polygon": [
+        [-3, -3],
+        [3, -3],
+        [3, 3],
+        [-3, 3]
+      ]
+    }
+  ],
+  "timeOfDay": [
+    {
+      "id": "sang",
+      "hour": 7,
+      "baked": true,
+      "sun": {
+        "elevation": 15,
+        "azimuth": 100
+      }
+    },
+    {
+      "id": "trua",
+      "hour": 12,
+      "baked": true,
+      "sun": {
+        "elevation": 70,
+        "azimuth": 180
+      }
+    },
+    {
+      "id": "hoang-hon",
+      "hour": 18,
+      "baked": true,
+      "sun": {
+        "elevation": 5,
+        "azimuth": 260
+      }
+    },
+    {
+      "id": "dem",
+      "hour": 22,
+      "baked": false,
+      "sun": {
+        "elevation": -20,
+        "azimuth": 200
+      }
+    }
+  ],
+  "dayNightCycle": {
+    "enabled": true,
+    "minutesPerDay": 12
+  },
+  "atmosphere": {},
+  "postFx": {
+    "toneMapping": "aces",
+    "bloom": false
+  },
+  "weather": {
+    "wind": 0.2
+  },
+  "spawns": [],
+  "ambience": [],
+  "lights": [
+    {
+      "id": "lua-trai",
+      "position": [3, 1.2, 3],
+      "snap": true,
+      "color": "#ff8a3c",
+      "intensity": 5,
+      "rangeM": 12,
+      "hours": [18, 6],
+      "flicker": true
+    }
+  ]
+}

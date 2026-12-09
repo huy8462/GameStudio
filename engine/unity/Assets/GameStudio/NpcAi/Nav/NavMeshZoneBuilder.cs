@@ -52,7 +52,7 @@ namespace GameStudio
         public bool Building => active != null && !active.Queue.AllDone;
 
         /// <summary>Zone nạp xong: zone đã có trong cache thì gắn lại, không thì thu nguồn và xếp hàng dựng.</summary>
-        public ZoneNav Begin(LoadedZone z, NavSourcesDoc doc, Vector3 player)
+        public ZoneNav Begin(LoadedZone z, NavSourcesDoc doc, Vector3 player, List<NavMeshBuildSource> sources = null)
         {
             Abandon();
             if (cache.TryGet(z.Id, out var hit))
@@ -62,7 +62,8 @@ namespace GameStudio
                 return hit;
             }
             var n = new ZoneNav { Id = z.Id, Doc = doc, StartMs = NowMs };
-            NavMeshBuilder.CollectSources(z.Root, ~0, NavMeshCollectGeometry.PhysicsColliders, 0, new List<NavMeshBuildMarkup>(), n.Sources);
+            if (sources != null) n.Sources.AddRange(sources); // T-0061: nguồn cả zone (đồ bố trí, nước sâu)
+            else NavMeshBuilder.CollectSources(z.Root, ~0, NavMeshCollectGeometry.PhysicsColliders, 0, new List<NavMeshBuildMarkup>(), n.Sources);
             foreach (var s in n.Sources) n.SourceBounds.Add(WorldBounds(s));
             if (AgentLimit > 0 && doc.Agents.Count > AgentLimit) doc.Agents.RemoveRange(AgentLimit, doc.Agents.Count - AgentLimit);
             n.Data = new NavMeshData[doc.Agents.Count];

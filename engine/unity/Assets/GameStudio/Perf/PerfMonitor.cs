@@ -27,7 +27,7 @@ namespace GameStudio
         float runT = -1f, startupMaxMs;
         int statusSec = -1;
 
-        public PerfMonitor(bool enabled) { Enabled = enabled; }
+        public PerfMonitor(bool enabled) { Enabled = enabled; RenderStats.Track = enabled; }
 
         /// <summary>Gọi mỗi khung từ EngineRunner, kể cả lúc đang tải.</summary>
         public void OnFrame(float unscaledDt, EngineState state, EngineContext ctx)
@@ -87,7 +87,9 @@ namespace GameStudio
             b.Append("\"render\":{\"countersValid\":").Append(render.Valid ? "true" : "false")
                 .Append(",\"drawCallsMax\":").Append(render.DrawCallsMax).Append(",\"drawCallsAvg\":").Append(render.DrawCallsAvg)
                 .Append(",\"batchesMax\":").Append(render.BatchesMax).Append(",\"setPassMax\":").Append(render.SetPassMax)
-                .Append(",\"trisMax\":").Append(render.TrisMax).Append(",\"trisAvg\":").Append(render.TrisAvg).Append("},");
+                .Append(",\"trisMax\":").Append(render.TrisMax).Append(",\"trisAvg\":").Append(render.TrisAvg)
+                .Append(",\"materialsMax\":").Append(render.MaterialsMax).Append(",\"usedMemMBMax\":").Append(render.UsedMemMBMax)
+                .Append(",\"textureMemMBMax\":").Append(render.TextureMemMBMax).Append("},");
             foreach (var kv in Extra) b.Append(S(kv.Key)).Append(':').Append(kv.Value).Append(',');
             b.Append("\"sampleS\":").Append(F(SampleS, 0)).Append(",\"frames\":").Append(frames.Count).Append('}');
             Status = $"XONG. fps tb {F(Fps(frames.Mean))} | p5 {F(Fps(frames.Quantile(0.95f)))} | khung max {F(frames.Max, 1)} ms";

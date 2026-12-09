@@ -3,6 +3,7 @@
 // Legacy) rồi nhân bản; màu theo bảng màu + colors. Hành vi: AnimalBrain (thú, gia cầm, chim, cá) và NpcBrain (lịch trình).
 // LOD hành vi (FR-CHR-37): < 30 m mỗi khung, 30–80 m 8 Hz, > 80 m 2 Hz (dt dồn lại nên vị trí "nhảy cóc" đúng thời gian đã
 // trôi); ẩn hình > 60 m (chim 120 m). Tránh va chạm cục bộ (FR-CHR-19): lực đẩy giữa cá thể gần < 1 m, chỉ trong vùng gần.
+// T-0063 (FR-CHR-22): thú, gia cầm, người xa hơn 40 m vẽ bằng CrowdInstancing (LOD thấp, instancing) tới 80…200 m theo tier.
 // NPC có hội thoại: đăng ký điểm tương tác "Nói chuyện" gắn theo NPC (InteractionSystem.Anchors).
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -17,6 +18,8 @@ namespace GameStudio
         public override int Order => GameStudio.Order.Characters;
         public const float VisibleM = 60f, VisibleBirdM = 120f, NearM = 30f, MidM = 80f, MidHz = 8f, FarHz = 2f, PushM = 1f;
         float nextCull, nextBark;
+        readonly CrowdInstancing crowd = new CrowdInstancing();
+        int crowdMax;
 
         EngineContext ctx;
         readonly List<Agent> agents = new List<Agent>();
@@ -78,6 +81,7 @@ namespace GameStudio
                 Radius = (float)MiniJson.Num(spawn, "radiusM", 15), MinDepth = (float)MiniJson.Num(o, "minDepth", 0.4),
                 Temperament = MiniJson.Str(o, "temperament") ?? "tho_o", Herd = o.TryGetValue("herd", out var hb) && hb is bool hbb && hbb,
             };
+            if (k.Temperament == "san_dem") k.Night = NightChase.Read(MiniJson.Obj(o.TryGetValue("nightChase", out var ncv) ? ncv : null)) ?? new NightChase();
             k.Rest = RestClips(k.Family);
             var snd = MiniJson.Obj(o.TryGetValue("sounds", out var sdv) ? sdv : null);
             if (snd != null && snd.Count > 0)
@@ -107,20 +111,34 @@ namespace GameStudio
                     if (!await import.InstantiateMainSceneAsync(body)) { Object.Destroy(go); break; }
                     ApplyLook(body, MiniJson.Arr(o.TryGetValue("parts", out var pv) ? pv : null), colors, k.Family == "nguoi" || k.Family == "thu4_lon");
                     proto = body;
+                    crowd.Bake(k, go.transform, body.GetComponentInChildren<Animation>());
                 }
                 else body = Object.Instantiate(proto, go.transform, false);
-                var rng = new Pcg32(Pcg32.DeriveSeed("animal", zone, k.Id, i));
-                var a = new Agent { K = k, Index = i, T = go.transform, A = body.GetComponentInChildren<Animation>(), Rng = rng, Angle = (float)rng.Float() * 360f, Renderers = go.GetComponentsInChildren<Renderer>() };
+                var a = new Agent { K = k, Index = i, T = go.transform, A = body.GetComponentInChildren<Animation>(), Seed = Pcg32.DeriveSeed("animal", zone, k.Id, i), Renderers = go.GetComponentsInChildren<Renderer>() };
                 if (npc) a.Npc = ReadNpc(o);
-                var p = npc ? new Vector3(k.Home.x, 0, k.Home.y) : RandomPoint(k, rng);
-                go.transform.SetPositionAndRotation(Ground(p, k.Family), Quaternion.Euler(0, npc ? a.Npc.Yaw : a.Angle, 0));
-                AnimalBrain.Rest(a, 0f);
-                a.NextSound = 3f + (float)rng.Float() * 10f;
+                Place(a, 0f);
                 k.Members.Add(a);
                 agents.Add(a);
                 if (npc) Register(a);
             }
         }
+
+        /// <summary>Trạng thái đầu của cá thể từ hạt giống (lúc sinh, và T-0064 khi bot bắt đầu: tất định dù nạp lâu ngắn).</summary>
+        void Place(Agent a, float t)
+        {
+            var k = a.K;
+            a.Rng = new Pcg32(a.Seed);
+            a.Angle = (float)a.Rng.Float() * 360f;
+            a.Chasing = a.Moving = false;
+            if (k.Night != null) a.Hidden = !k.Night.IsNight(TimeOfDaySystem.Hour);
+            if (a.Hidden) a.SetVisible(false); // ảnh QA (dt = 0) không chạy Cull
+            var p = a.Npc != null ? new Vector3(k.Home.x, 0, k.Home.y) : RandomPoint(k, a.Rng);
+            a.T.SetPositionAndRotation(Ground(p, k.Family), Quaternion.Euler(0, a.Npc != null ? a.Npc.Yaw : a.Angle, 0));
+            AnimalBrain.Rest(a, t);
+            a.NextSound = t + 3f + (float)a.Rng.Float() * 10f;
+        }
+
+        public void ResetForBot(float t) { foreach (var a in agents) Place(a, t); NightHunter.Reset(); }
 
         static NpcInfo ReadNpc(Dictionary<string, object> o)
         {
@@ -222,7 +240,17 @@ namespace GameStudio
             if (ctx.CameraOverride)
             {
                 // Dáng đứng yên ở khung 0 của clip hiện tại.
-                foreach (var a in agents) if (a.A != null && a.Clip != null && a.A[a.Clip] != null) { a.A[a.Clip].time = 0f; a.A[a.Clip].speed = 0f; }
+                // T-0063: ảnh QA cũng vẽ dải đám đông xa như lúc chơi.
+                var vc = ctx.Camera != null ? ctx.Camera.transform.position : Vector3.zero;
+                float vf = CrowdInstancing.FarFor(ctx.Tier);
+                foreach (var a in agents)
+                {
+                    if (a.A != null && a.Clip != null && a.A[a.Clip] != null) { a.A[a.Clip].time = 0f; a.A[a.Clip].speed = 0f; }
+                    if (a.K.Night != null) a.Hidden = !a.K.Night.IsNight(TimeOfDaySystem.Hour); // giờ đặt sau lúc sinh
+                    Cull(a, (a.T.position - vc).sqrMagnitude, vf);
+                    if (a.Far) crowd.Add(a, 0f);
+                }
+                crowd.Draw();
                 return;
             }
             var player = ctx.Player != null ? ctx.Player.position : new Vector3(1e6f, 0, 0);
@@ -231,12 +259,14 @@ namespace GameStudio
             if (cull) nextCull = t + 0.5f;
             bool bark = t >= nextBark;
             if (bark) nextBark = t + 1f;
+            float crowdFar = CrowdInstancing.FarFor(ctx.Tier);
             foreach (var a in agents)
             {
                 var pos = a.T.position;
                 float d2 = (pos - cam).sqrMagnitude;
                 bool bird = a.K.Family == "chim";
-                if (cull) a.SetVisible(d2 < (bird ? VisibleBirdM * VisibleBirdM : VisibleM * VisibleM));
+                if (cull) Cull(a, d2, crowdFar);
+                if (a.Far) crowd.Add(a, t);
                 // LOD hành vi: dồn dt, chạy khi đủ chu kỳ của dải khoảng cách.
                 a.Accum += dt;
                 float period = d2 < NearM * NearM ? 0f : d2 < MidM * MidM ? 1f / MidHz : 1f / FarHz;
@@ -248,9 +278,26 @@ namespace GameStudio
                     NpcBrain.Tick(a, this, player, step, t, ctx.Log, ctx.Nav);
                     if (bark) { var line = NpcBrain.Bark(a, player, t, ctx.State); if (line != null) GsBridge.Ui("{\"t\":\"info\",\"text\":" + UiBridgeSystem.Q(line) + "}"); }
                 }
+                else if (a.K.Night != null && !NightHunter.Tick(a, this, player, step, t, ctx.State)) { a.SetVisible(false); a.Far = false; }
                 else AnimalBrain.Tick(a, this, player, step, t);
                 if (period == 0f && !bird && a.K.Family != "ca") Push(a);
             }
+            crowd.Draw();
+            if (crowd.Drawn > crowdMax) { crowdMax = crowd.Drawn; if (ctx.Perf != null) ctx.Perf.Extra["crowd"] = $"{{\"farMax\":{crowdMax},\"farM\":{crowdFar:0}}}"; }
+        }
+
+        /// <summary>Dải hiển thị: đủ chi tiết / đám đông xa (CrowdInstancing) / ẩn.</summary>
+        void Cull(Agent a, float d2, float crowdFar)
+        {
+            if (a.Hidden) { a.SetVisible(false); a.Far = false; return; }
+            if (crowd.Has(a.K))
+            {
+                bool near = d2 < CrowdInstancing.NearM * CrowdInstancing.NearM;
+                a.SetVisible(near);
+                a.Far = !near && d2 < crowdFar * crowdFar;
+                if (a.A != null) a.A.enabled = near; // dải xa không cần tính khung xương
+            }
+            else a.SetVisible(d2 < (a.K.Family == "chim" ? VisibleBirdM * VisibleBirdM : VisibleM * VisibleM));
         }
 
         /// <summary>Tránh va chạm cục bộ: đẩy nhẹ khỏi cá thể và người chơi gần hơn PushM (chỉ dải gần, n nhỏ).</summary>

@@ -100,13 +100,14 @@ export interface LodSet {
 }
 
 /** PSC-AST-03: LOD0 trong trần `cap` (≤ cap·1,05, không thì ERR-AST-04), LOD1/LOD2 theo tỉ lệ so LOD0. */
-export async function makeLods(src: Document, cap: number): Promise<LodSet> {
+/** keep (T-0064): LOD1/2 sao y LOD0 — lưới khối ít tam giác, simplify gộp hộp làm vật co nhỏ ở xa. */
+export async function makeLods(src: Document, cap: number, keep = false): Promise<LodSet> {
   const t0 = countTris(src);
   const lod0 = t0 <= cap ? cloneDocument(src) : await simplified(src, cap / t0);
   const tris0 = countTris(lod0);
   if (tris0 > cap * 1.05)
     throw Object.assign(new Error(`LOD0 ${tris0} tam giác vượt trần ${cap}`), { code: 'ERR-AST-04' });
   const docs = [lod0];
-  for (const r of LOD_RATIOS.slice(1)) docs.push(await simplified(lod0, r));
+  for (const r of LOD_RATIOS.slice(1)) docs.push(keep ? cloneDocument(lod0) : await simplified(lod0, r));
   return { docs, tris: docs.map(countTris) };
 }

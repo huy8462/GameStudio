@@ -1,0 +1,12 @@
+{
+  "schema": "provenance/1",
+  "assetId": "tru-an-3",
+  "version": 2,
+  "createdAt": "2026-12-08T11:53:11.638Z",
+  "type": "generator",
+  "family": "khoi",
+  "generatorVersion": "1.1.0",
+  "recipeHash": "sha256:c6828dfe3b2ad190a34604549e7c8b652922131d8c780e21a526ca1a90485303",
+  "seed": 21,
+  "engineCommit": "2eac3a4"
+}

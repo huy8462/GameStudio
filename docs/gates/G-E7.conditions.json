@@ -1,0 +1,13 @@
+[
+  { "id": "c1", "desc": "Điều kiện G-E6: tam giác đỉnh ≤ 650k trên A56 (LOD0 cây theo tier, T-0061)", "kind": "manual", "check": "a56" },
+  { "id": "c2", "desc": "Điều kiện G-E6: NavMesh không khung > 100 ms lúc chơi (navOver100 = 0, T-0061)", "kind": "manual", "check": "a56" },
+  { "id": "c3", "desc": "Điều kiện G-E6: bot 600 s × 2 trùng nhau, 0 kẹt (T-0061, game thử và game mẫu)", "kind": "auto" },
+  { "id": "c4", "desc": "Điều kiện G-E6: ảnh QA lặp lại ổn định (T-0061)", "kind": "auto" },
+  { "id": "c5", "desc": "NFR-RTM-01, MOD-RTM-13: JSON perf rút gọn, số vật liệu ≤ 32, bộ nhớ theo tier (T-0062)", "kind": "auto" },
+  { "id": "c6", "desc": "BO-04, BO-05: số đo 4 tier trên A56 (Thấp, Vừa, Cao, Tối đa)", "kind": "manual", "check": "a56" },
+  { "id": "c7", "desc": "FR-CHR-22: đám đông xa LOD thấp, instancing (T-0063)", "kind": "auto" },
+  { "id": "c8", "desc": "Game mẫu một zone từ mô tả của Huy, vòng chơi tối thiểu chạy được (T-0064)", "kind": "auto" },
+  { "id": "c9", "desc": "Kiểm thử, ngân sách player ≤ 10 MB", "kind": "auto" },
+  { "id": "c10", "desc": "A56: chơi thử game mẫu (thu thập, chế tạo, dựng nơi trú, đêm có bóng đêm đuổi)", "kind": "manual", "check": "a56" },
+  { "id": "m1", "desc": "Duyệt CR-11 và phần hoãn", "kind": "manual" }
+]

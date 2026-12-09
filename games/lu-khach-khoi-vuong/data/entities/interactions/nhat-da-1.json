@@ -1,0 +1,12 @@
+{
+  "id": "nhat-da-1",
+  "label": "Nhặt đá",
+  "position": [15, 0, 6],
+  "radiusM": 2.5,
+  "action": {
+    "kind": "pick_item",
+    "item": "da",
+    "count": 1
+  },
+  "condition": "item.da < 12"
+}

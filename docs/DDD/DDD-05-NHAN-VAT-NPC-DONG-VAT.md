@@ -3,8 +3,8 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | DDD-05 |
-| Phiên bản | 1.5 |
-| Ngày | 02/12/2026 |
+| Phiên bản | 1.6 |
+| Ngày | 09/12/2026 |
 | Tài liệu cha | DDD-00 `DDD-00-TONG-QUAN.md` |
 | TSD nguồn | TSD-05 v1.2 (IF-CHR-01…04, SCH-CHR-01…06, ALG-CHR-01…16, TST-CHR-01…10) |
 | SRS nguồn | SRS-05 v1.1 (FR-CHR-01…44, NFR-CHR-01…04) |
@@ -29,12 +29,12 @@ Thiết kế chi tiết người chơi (controller viên nang, camera), khung x�
 | MOD-CHR-02 | `CameraPlayer/ThirdPersonCamera.cs`, `CameraPlayer/FirstPersonCamera.cs` | Camera ngôi ba (sphere cast, kéo gần), ngôi một (head-bob) |
 | MOD-CHR-03 | `Characters/FamilyRegistry.cs`, `Characters/FamilyLoader.cs` (glTFast) | Nạp `family.json`, khung xương, clip của họ. Hiện có (CR-08, T-0046): khung xương 6 họ + clip trong `engine/build/blender/creature/families.py`, mô hình sinh thẳng trên khung xương (không retarget), thông tin họ trong `asset.animation` |
 | MOD-CHR-04 | `Characters/CharactersSystem.cs`, `Characters/AnimatorPool.cs` (Playables `AnimationMixerPlayable`), `Characters/FootIk.cs`, `Characters/HeadLook.cs`, `Characters/CharacterLod.cs` | Hệ thống `characters` (order 40): pool đồ thị Playables, IK chân, xoay đầu, LOD hình. Hiện có (CR-08, T-0047): `NpcAi/AnimalSystem.cs` Animation Legacy glTFast (CrossFade 0,2 s, tốc độ clip theo baseSpeed), một vật liệu bảng màu, tắt bóng con nhỏ, ẩn > 60 m; IK chân, HeadLook, CharacterLod chưa làm (E6) |
-| MOD-CHR-05 | `Characters/CrowdInstancing.cs`, `Shaders/Vat.shadergraph` | Đám đông xa bằng VAT trên GPU |
+| MOD-CHR-05 | `Characters/CrowdInstancing.cs`, `Shaders/Vat.shadergraph` | Đám đông xa bằng VAT trên GPU Hiện có (CR-11, T-0063): `NpcAi/CrowdInstancing.cs`, lưới tĩnh nướng dáng idle + `Graphics.RenderMeshInstanced`, chưa `Vat.shadergraph`. |
 | MOD-CHR-06 | `NpcAi/AgentStore.cs` | `AgentStore` SoA bằng `NativeArray` (DTO-CHR-08) |
 | MOD-CHR-07 | `NpcAi/Graph/{GraphLoader.cs, GraphCompile.cs}`; kiểm tĩnh và gộp `extends` chạy ở build/Web Studio (`engine/shared/behavior/src/{check.ts, extends.ts}`) | Nạp graph đã gộp, biên dịch điều kiện bằng `Shared/Expr` C# |
 | MOD-CHR-08 | `NpcAi/Actions/{Idle, Patrol, Wander, Goto, Follow, React, Graze, Rest, Herd, Flee, AnimalAction}.cs`, `NpcAi/Actions/ActionRegistry.cs` | Thư viện hành động (`ActionImpl`). CR-08: E4 dùng hành vi tối giản trong AnimalSystem (nghỉ, lang thang, chạy trốn, bay/bơi vòng); thư viện hành động ở E6. CR-10 (T-0057, T-0058): `NpcAi/Agents/{Agent,AnimalBrain,NpcBrain}.cs`: lịch trình NPC (idle/wander/goto/patrol/follow) thay máy trạng thái khai báo, quay nhìn bằng thân; đàn theo con đầu, gà tán loạn rồi tụ lại, chim boids, cá ràng buộc mask; hoãn: graph hành vi đầy đủ, đám đông, perch, nhận chủ |
 | MOD-CHR-09 | `NpcAi/Scheduler.cs` | Phân nhóm LOD hành vi, xoay vòng, nhảy cóc. CR-10 (T-0058): LOD hành vi trong `AnimalSystem` (< 30 m mỗi khung, 30–80 m 8 Hz, > 80 m 2 Hz, dt dồn) |
-| MOD-CHR-10 | `NpcAi/Nav/NavService.cs`, `NpcAi/Nav/NavMeshZoneBuilder.cs` | `NavService` bọc Unity AI Navigation (`NavMesh.CalculatePath`, `NavMeshAgent`); dựng `NavMeshData` theo ô bất đồng bộ lúc nạp zone, giữ trong phiên (CR-02, POC-U1). CR-10 (T-0060): sửa dựng NavMesh theo lát (bao tăng dần, lát sau không xoá lát trước) và id họ tác nhân âm (`NavMeshZoneBuilder.NoAgent`) |
+| MOD-CHR-10 | `NpcAi/Nav/NavService.cs`, `NpcAi/Nav/NavMeshZoneBuilder.cs` | `NavService` bọc Unity AI Navigation (`NavMesh.CalculatePath`, `NavMeshAgent`); dựng `NavMeshData` theo ô bất đồng bộ lúc nạp zone, giữ trong phiên (CR-02, POC-U1). CR-10 (T-0060): sửa dựng NavMesh theo lát (bao tăng dần, lát sau không xoá lát trước) và id họ tác nhân âm (`NavMeshZoneBuilder.NoAgent`) CR-11 (T-0061): lát NavMesh Web 12,8 m (một ô Recast); NavMesh đồ bố trí dựng sau khi nạp xong, nguồn cả zone, chặn nước sâu. Hoãn: chưa cập nhật khi vật `visibleIf` hiện ra. |
 | MOD-CHR-11 | `NpcAi/Perception.cs`, `NpcAi/Personality.cs` | Nhận thức người chơi, tham số tính cách |
 | MOD-CHR-12 | `NpcAi/Herd.cs`, `NpcAi/Poultry.cs` | Đàn thú, gia cầm tán loạn/tụ lại |
 | MOD-CHR-13 | `NpcAi/FlockBirds.cs`, `NpcAi/SpatialHash.cs` | Boids chim 3D, đậu/cất cánh, sprite xa |
@@ -43,7 +43,7 @@ Thiết kế chi tiết người chơi (controller viên nang, camera), khung x�
 | MOD-CHR-16 | `NpcAi/Spawn.cs` | Luật xuất hiện khi zone nạp |
 | MOD-CHR-17 | `NpcAi/NpcAiSystem.cs`, `NpcAi/AnimalAudio.cs` | Hệ thống `npcAi` (order 30) điều phối; pool âm động vật |
 | MOD-CHR-18 | `engine/build/steps/navmesh/{step.json, index.ts, agent-types.ts}` | Gom hình nguồn (collider địa hình, vật đặt, vùng nước sâu) và thông số tác nhân thành `nav/sources.json` cho player; không dựng navmesh ở build (CR-02) |
-| MOD-CHR-19 | `engine/build/steps/characters-bake/{step.json, index.ts, vat-bake.ts}` | Nướng clip thành texture VAT |
+| MOD-CHR-19 | `engine/build/steps/characters-bake/{step.json, index.ts, vat-bake.ts}` | Nướng clip thành texture VAT Hoãn (CR-11): VAT và bước `characters-bake` tới khi có đám đông lớn. |
 | MOD-CHR-20 | `engine/families/<family>/{family.json, skeleton.glb, clips/*.glb, default.graph.json}` | 6 họ: `nguoi`, `dong_vat_4_chan_nho`, `dong_vat_4_chan_lon`, `gia_cam`, `chim`, `ca` |
 | MOD-CHR-21 | `engine/build/asset-import/src/retarget/{bone-map.ts, retarget.ts}`, `engine/build/blender/retarget/retarget.py` | Retarget mô hình và clip về họ |
 | MOD-CHR-22 | `web/app/src/features/npc/npc-editor-panel.tsx`, `features/animals/animal-editor-panel.tsx`, `features/behavior/behavior-graph-panel.tsx`, `features/behavior/condition-builder.tsx` | SCR-CHR-01, SCR-CHR-02, SCR-CHR-03 |
@@ -102,7 +102,7 @@ Sự kiện runtime (IF-CHR-04) dùng `EventBus` (DDD-04): `EVT_AGENT_STUCK (a =
 |---|---|---|
 | DTO-CHR-01 | `player.json` (SCH-CHR-01) | `{model: AssetRef, family:'nguoi', heightM: 1.7, radiusM: 0.3, speed: {walk: 1.4, run: 4.0}, abilities: {jump: bool, sit: bool, swim: bool, climb: bool}, runInput: 'hold'\|'toggle', maxSlopeDeg: 40, stepHeightM: 0.35, customization?: {outfits: string[], colors: {[slot]: string[]}}}` |
 | DTO-CHR-02 | `npc.json` / `npc-template` (SCH-CHR-02) | `{id, name, role, template?: bool, appearance: {model: AssetRef, outfitVariant?, colors: {[slot]: hex}}, behavior: 'graph:<id>' \| BehaviorGraph, patrol?: [x,y,z][], schedule: ScheduleEntry[], dialogue?: NpcDialogue /*DDD-07*/, personality: Personality, interactable: bool, invulnerable: bool, essential: bool, homeRegion?: regionId, combat?: CombatBlock /*DDD-06*/}`; template thêm `variation: {outfits[], colors[], heightJitter: 0.05}`. CR-10 (T-0057): schema `npc/1` (nhà, lịch trình, hội thoại, quay nhìn; model/home thiếu = bản nháp); NPC đi cùng bước `animals` (`npcs[]`) |
-| DTO-CHR-03 | `animal.json` (SCH-CHR-03) | `{id, species, family, model: AssetRef, behavior: 'graph:<id>', personality, speed: {walk, run}, sounds: {[behaviorState]: AudioRef[]}, minDepth? /*cá*/, adoptable?: bool, perchTags?: string[] /*chim*/, fleeRadius?, combat?}`. CR-08 (T-0047): schema `animal/1`; `model`, `speed` tuỳ chọn (bản nháp intake), `spawn {count, around, radiusM}` thay luật xuất hiện tới E6. CR-10 (T-0058, T-0059): thêm `temperament`, `herd`; bước animals xuất `sounds`, `minDepth` |
+| DTO-CHR-03 | `animal.json` (SCH-CHR-03) | `{id, species, family, model: AssetRef, behavior: 'graph:<id>', personality, speed: {walk, run}, sounds: {[behaviorState]: AudioRef[]}, minDepth? /*cá*/, adoptable?: bool, perchTags?: string[] /*chim*/, fleeRadius?, combat?}`. CR-08 (T-0047): schema `animal/1`; `model`, `speed` tuỳ chọn (bản nháp intake), `spawn {count, around, radiusM}` thay luật xuất hiện tới E6. CR-10 (T-0058, T-0059): thêm `temperament`, `herd`; bước animals xuất `sounds`, `minDepth` CR-11 (T-0064): tính cách `san_dem` + `nightChase` (bán kính đuổi, vùng an toàn có điều kiện, bắt → hiệu ứng, hồi sinh về điểm xuất phát), `animals` v3. |
 | DTO-CHR-04 | Graph hành vi (SCH-CHR-04) | `{id, extends?: graphId, initial: stateId, states: [{id, action: ActionId, params: object}], transitions: [{from: stateId \| '*', to, when: string /*biểu thức*/, priority: int, cooldownS?: number}]}` |
 | DTO-CHR-05 | Luật xuất hiện (SCH-CHR-05) | `{id, zone, region, ref: 'animal:<id>' \| 'npc:template:<id>', min, max, hours: [[from,to]], group?: {size: [a,b], leader: bool}, seed}` |
 | DTO-CHR-06 | Nguồn navmesh (SCH-CHR-06, CR-02) | `build/<id>/<zone>/nav/sources.json` (schema `nav-sources/1`, CR-05) = `{schema: 'nav-sources/1', zone, agentTypes: [{agentType, radius, height, maxSlope, maxClimb}], voxelSize: 0.2, tileSize: 64, bounds, tiles: [{x, z, bounds}], sources: [{kind: 'terrain'\|'placement'\|'water_deep', ref, area: 'walkable'\|'not_walkable'}]}`; player dựng `NavMeshData` từng ô bằng `NavMeshBuilder.UpdateNavMeshDataAsync` |
@@ -125,7 +125,7 @@ Sự kiện runtime (IF-CHR-04) dùng `EventBus` (DDD-04): `EVT_AGENT_STUCK (a =
 | Mã | Giao thức | Đặc tả |
 |---|---|---|
 | EP-CHR-01 | Bước `navmesh` | `deps: [terrain.mesh, water, placement]`; `dataPointers: ['/entities~1animals', '/entities~1npc', '/world.json/spawns']` (chỉ để biết loại tác nhân cần); `perZone: true`, runner node; đầu ra DTO-CHR-06 cho các `agentType` có mặt trong zone (CR-02: NavMesh dựng lúc nạp trong player) |
-| EP-CHR-02 | Bước `characters-bake` | `deps: [assets]`; đầu vào: họ và clip `walk/idle/work` của mô hình đám đông; đầu ra `vat/<model>.ktx2` (RGBA16F hoặc RGBA8 mã hai kênh, OIT-CHR-02) + `vat/<model>.json {frames, fps:30, bones, clipRanges}` |
+| EP-CHR-02 | Bước `characters-bake` | `deps: [assets]`; đầu vào: họ và clip `walk/idle/work` của mô hình đám đông; đầu ra `vat/<model>.ktx2` (RGBA16F hoặc RGBA8 mã hai kênh, OIT-CHR-02) + `vat/<model>.json {frames, fps:30, bones, clipRanges}` Hoãn (CR-11, T-0063). |
 | EP-CHR-03 | API test engine cho editor | `EditorBridge` (DDD-08) gọi engine: `resetSeed()`, `setHour(h)`, `placePatrolPoint(x,y) → {pos, valid}` (raycast địa hình + `nearestValid`) |
 
 ---
@@ -284,6 +284,8 @@ envFor(a): ident(hour) = clock.hour; call(dist) = |player - pos[a]| (bình phư�
 ```
 
 ### PSC-CHR-07 Tìm đường, tránh nhau, kẹt (ALG-CHR-07)
+
+> CR-11 (T-0061): bot và NPC né vật cản cục bộ khi lệch đường.
 ```
 dựng navmesh (CR-02, POC-U1: dựng một lần cả zone mất 1,8 s chặn luồng chính trên A56):
   lúc nạp zone: với mỗi agentType có trong nav/sources.json: NavMeshBuildSettings {agentRadius, agentHeight, agentSlope: maxSlope, agentClimb: maxClimb, voxelSize: 0.2, tileSize: 64 voxel}
@@ -343,6 +345,8 @@ spawnZone(z):
 ```
 
 ### PSC-CHR-15 Đám đông VAT (ALG-CHR-15)
+
+> CR-11 (T-0063): bản hiện tại 40 m tới 80/120/160/200 m theo tier bằng lưới tĩnh instancing; VAT hoãn.
 Build: với mỗi mô hình đám đông, lấy mẫu clip `walk/idle/work` 30 fps → ma trận xương → vị trí đỉnh đã skinning của LOD1 → texture hàng = khung, cột = đỉnh (RGBA16F; dự phòng RGBA8 hai kênh hi/lo) → KTX2. Runtime: `Graphics.RenderMeshInstanced` + shader `Vat.shadergraph` đọc texture theo `(frame + instancePhase) mod frames`; dùng cho NPC đám đông ở khoảng > 40 m (E7).
 
 ### PSC-CHR-16 Âm động vật và bước chân (ALG-CHR-16)
@@ -459,3 +463,4 @@ Pool 8 `AudioSource` 3D (`spatialBlend = 1`, rolloff tuyến tính; tier Thấp 
 | 1.3 | 29/11/2026 | Claude | CR-06 (Huy duyệt 29/11/2026): MOD-CHR-01, IF PlayerController theo bản đã chạy (`PlayerController(PlayerConfig, TerrainHeights)`, `Tick(dt, input, camYaw)`, `PlayerSystem` thay `CameraPlayerSystem`, thân viên nang tạm); STM-CHR-01 ghi hoãn `Ngoi`, `Boi`, kẹp `playArea`, bước chân, camera ngôi một, `ActionButtons.cs` (T-0028) |
 | 1.4 | 30/11/2026 | Claude | CR-08 (Huy duyệt 30/11/2026): MOD-CHR-03, 04, 08, DTO-CHR-03, CFG-CHR-06 (khung xương 6 họ, động vật E4; T-0040, T-0046, T-0047) |
 | 1.5 | 02/12/2026 | Claude | CR-10 (Huy duyệt 02/12/2026): MOD-CHR-08, 09, 10, DTO-CHR-02, 03 (T-0057…T-0060) |
+| 1.6 | 09/12/2026 | Claude | CR-11 (Huy duyệt 09/12/2026): MOD-CHR-05, 10, 19, EP-CHR-02, DTO-CHR-03, PSC-CHR-07, 15 (đám đông instancing, lát NavMesh, san_dem; T-0061, T-0063, T-0064) |

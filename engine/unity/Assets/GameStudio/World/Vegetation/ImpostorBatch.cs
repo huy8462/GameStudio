@@ -94,6 +94,7 @@ namespace GameStudio
         {
             foreach (var it in items)
             {
+                RenderStats.Note(it.Material);
                 var rp = new RenderParams(it.Material)
                 {
                     shadowCastingMode = ShadowCastingMode.Off,

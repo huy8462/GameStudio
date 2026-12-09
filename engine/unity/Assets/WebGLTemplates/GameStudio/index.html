@@ -3,7 +3,7 @@
 <head>
   <!-- T-0022 (IF-RTM-01, SEQ-RTM-01, EP-RTM-01, ERR-RTM-01; CMP-GEN-33): trang nạp player Unity Web.
        Tham số: ?manifest=<url> (mặc định data/manifest.json), ?mode=play|preview|test, ?seed=, ?tier=, ?dpr= (trần DPR, mặc định 1,5),
-       ?turntable=<glb> (T-0044, chụp asset), ?tod=<mốc>, ?todbtn=1 (T-0051, nút đổi giờ), ?perf=1 (tự bấm Chơi, đo 20 s, nút Sao chép JSON + Xem/Ẩn ở góc; JSON mặc định thu gọn), ?autoplay=1 (tự bấm Chơi), ?dev=1. -->
+       ?turntable=<glb> (T-0044, chụp asset), ?tod=<mốc>, ?todbtn=1 (T-0051, nút đổi giờ), ?perf=1 (tự bấm Chơi, đo 20 s, nút Sao chép JSON + Xem/Ẩn ở góc; JSON mặc định thu gọn; nội dung là bản rút gọn perf-gon/1, nút Đủ hoặc ?perffull=1 cho bản đủ), ?autoplay=1 (tự bấm Chơi), ?dev=1. -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>{{{ PRODUCT_NAME }}}</title>
@@ -31,7 +31,7 @@
     <button id="gs-play">Chơi</button>
   </div>
   <textarea id="gs-result" readonly></textarea>
-  <div id="gs-perf"><button id="gs-copy">Sao chép JSON</button><button id="gs-toggle">Xem</button></div>
+  <div id="gs-perf"><button id="gs-copy">Sao chép JSON</button><button id="gs-toggle">Xem</button><button id="gs-full">Đủ</button></div>
   <button id="gs-tod" style="position:fixed;left:8px;bottom:8px;z-index:10;padding:10px 14px;font-size:15px;display:none">Đổi giờ</button>
   <script src="gs-hud.js"></script>
   <script>
@@ -77,9 +77,21 @@
           fail(e.detail.message || 'Có lỗi khi tải game.');
         }
       });
+      // T-0061 (NFR-RTM-01, MOD-RTM-13): bản rút gọn chỉ giữ chỉ số cổng để gửi nhanh; ?perffull=1 hoặc nút "Đủ" lấy bản đủ.
+      // window.__GS_PERF__ luôn là bản đủ (công cụ QA đọc).
+      function brief(r) {
+        var n = r.navmesh || {}, f = r.fps || {}, m = r.frameMs || {}, g = r.render || {};
+        return JSON.stringify({ schema: 'perf-gon/1', tier: r.tier, player: r.player, drawCalls: g.drawCallsMax, tris: g.trisMax,
+          materials: g.materialsMax, memMB: g.usedMemMBMax, fpsAvg: f.avg, fpsP5: f.p5, frameMaxMs: m.max,
+          navOver100: n.framesOver100Playing, navMaxMs: n.frameMsMaxPlaying });
+      }
+      var full = q.get('perffull') === '1', fullText = '', briefText = '';
       window.addEventListener('gs:perf', function (e) {
         ta.value = e.detail;
         if (/"view-ready\/1"/.test(e.detail)) return; // chụp ảnh QA (?view=): không hiện gì
+        fullText = e.detail;
+        try { var r = JSON.parse(e.detail); briefText = r.schema === 'perf-sample/player-1' ? brief(r) : e.detail; } catch (x) { briefText = e.detail; }
+        ta.value = full ? fullText : briefText;
         panel.style.display = 'flex';
       });
 
@@ -91,6 +103,10 @@
       play.onclick = start; // chạm của người chơi cũng mở khoá âm thanh của trình duyệt
       function show(on) { ta.style.display = on ? 'block' : 'none'; toggle.textContent = on ? 'Ẩn' : 'Xem'; }
       toggle.onclick = function () { show(ta.style.display !== 'block'); };
+      $('#gs-full').onclick = function () {
+        full = !full; ta.value = full ? fullText : briefText;
+        this.textContent = full ? 'Gọn' : 'Đủ'; copy.textContent = 'Sao chép JSON';
+      };
       copy.onclick = function () {
         var ok = false;
         if (ta.style.display === 'block') { ta.select(); try { ok = document.execCommand('copy'); } catch (e) {} }

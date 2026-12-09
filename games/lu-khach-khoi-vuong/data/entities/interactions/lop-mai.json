@@ -1,0 +1,31 @@
+{
+  "id": "lop-mai",
+  "label": "Lợp mái (4 gỗ)",
+  "position": [12, 0, -8],
+  "radiusM": 4,
+  "action": {
+    "kind": "show_info",
+    "text": "Nơi trú hoàn thành! Ban đêm đứng trong nhà, sinh vật bóng đêm không vào được."
+  },
+  "condition": "flag.tuong && !flag.mai && item.go >= 4",
+  "effects": [
+    {
+      "op": "take_item",
+      "target": "go",
+      "value": 4
+    },
+    {
+      "op": "set_flag",
+      "target": "mai",
+      "value": true
+    },
+    {
+      "op": "quest_complete",
+      "target": "tru_an"
+    },
+    {
+      "op": "quest_start",
+      "target": "kham_pha"
+    }
+  ]
+}

@@ -37,6 +37,7 @@ interface Animal {
   herd?: boolean;
   minDepth?: number;
   sounds?: Record<string, string[]>;
+  nightChase?: Record<string, unknown>;
 }
 
 function zonePolygon(ctx: AnimalsCtx): [number, number][] {
@@ -105,6 +106,8 @@ export function run(ctx: AnimalsCtx): { metrics: Record<string, number>; warning
       minDepth: a.minDepth ?? 0.4,
       // T-0059: tiếng theo hành vi (id clip của bước audio).
       sounds: a.sounds ?? {},
+      // T-0064: tính cách san_dem (sinh vật đêm).
+      ...(a.nightChase ? { nightChase: a.nightChase } : {}),
     };
   });
   mkdirSync(join(ctx.outDir, 'animals'), { recursive: true });

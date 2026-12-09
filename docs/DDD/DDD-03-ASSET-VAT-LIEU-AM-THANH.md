@@ -3,8 +3,8 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | DDD-03 |
-| Phiên bản | 1.5 |
-| Ngày | 02/12/2026 |
+| Phiên bản | 1.6 |
+| Ngày | 09/12/2026 |
 | Tài liệu cha | DDD-00 `DDD-00-TONG-QUAN.md` |
 | TSD nguồn | TSD-03 v1.2 (IF-AST-01…06, SCH-AST-01…06, ALG-AST-01…15, TST-AST-01…10) |
 | SRS nguồn | SRS-03 v1.1 (FR-AST-01…40, NFR-AST-01…04) |
@@ -26,10 +26,10 @@ Thiết kế chi tiết pipeline asset: nhập CC0 có kiểm license và chốn
 | MOD-AST-01 | `asset-import/src/safe-fetch.ts` | Tải URL an toàn: HTTPS, miền trong danh sách, phân giải DNS rồi chặn IP riêng, nối đúng IP đã kiểm, không theo chuyển hướng khác miền, ≤ 500 MB, 60 s; giải nén zip có kiểm zip-slip. Chưa làm ở E4 (CR-08, T-0041): `engine asset import --file` nhận tệp đã tải + `<tệp>.source.json`; tự tải khi Huy duyệt |
 | MOD-AST-02 | `asset-import/src/license/{index.ts, polyhaven.ts, page.ts}` | Kiểm license theo nguồn (PSC-AST-01), lưu bằng chứng |
 | MOD-AST-03 | `asset-import/src/normalize.ts`, `engine/build/blender/convert/to_gltf.py` | Đổi định dạng (FBX/OBJ/BLEND → glTF), đơn vị, trục, pivot, scale, tên. Hiện có (CR-08, T-0041): `engine/build/asset-import/src/geometry.ts` (gltf-transform + meshoptimizer), chỉ glb/gltf; đổi FBX/OBJ qua Blender chưa làm |
-| MOD-AST-04 | `asset-import/src/lod-uv2.ts` | LOD0–2 bằng `meshoptimizer.simplify`, UV2 bằng `xatlas-wasm`. CR-08: LOD trong `geometry.ts`; UV2 xatlas làm ở E5 cùng lighting.bake |
+| MOD-AST-04 | `asset-import/src/lod-uv2.ts` | LOD0–2 bằng `meshoptimizer.simplify`, UV2 bằng `xatlas-wasm`. CR-08: LOD trong `geometry.ts`; UV2 xatlas làm ở E5 cùng lighting.bake CR-11 (T-0064): generator khai báo `lodKeep` thì LOD1/2 sao y LOD0. |
 | MOD-AST-05 | `asset-import/src/material-sync.ts`, `src/color/{lab.ts, de2000.ts}` | Đồng bộ màu theo `palette`, gộp vật liệu, atlas khi > 4. CR-08 (T-0041): đồng bộ màu nhân baseColorFactor (ΔE2000, hệ số 0,7), atlas khi > 4 vật liệu chưa làm (cảnh báo) |
 | MOD-AST-06 | `asset-import/src/pipeline.ts` | Điều phối `import`: fetch → license → normalize → LOD → material → (retarget DDD-05) → turntable → ghi bản ghi `Nhap` |
-| MOD-AST-07 | `asset-forge/src/{registry.ts, run-recipe.ts, collider.ts}`, `asset-forge/families/<family>/index.ts` | Đăng ký generator, chạy recipe, sinh collider. Hiện có (CR-08, T-0042, T-0043, T-0046): gói `engine/build/asset-forge` `{mesh, primitives, gltf, registry, run-recipe, kit-builder, organic, creature}.ts`; glb generator phải có cảnh mặc định |
+| MOD-AST-07 | `asset-forge/src/{registry.ts, run-recipe.ts, collider.ts}`, `asset-forge/families/<family>/index.ts` | Đăng ký generator, chạy recipe, sinh collider. Hiện có (CR-08, T-0042, T-0043, T-0046): gói `engine/build/asset-forge` `{mesh, primitives, gltf, registry, run-recipe, kit-builder, organic, creature}.ts`; glb generator phải có cảnh mặc định CR-11 (T-0064): họ `khoi` 1.1.0 (voxel: cay, da, quang, bui, tu-do; chỉ phát mặt lộ; 1 vật liệu). |
 | MOD-AST-08 | `engine/build/blender/forge/forge_entry.py`, `blender/forge/families/<family>.py` | Cầu nối generator Blender (hữu cơ: SDF/metaball/remesh). CR-08: hữu cơ (da, goc-cay) bằng TS; Blender chỉ cho họ `sinh-vat` (`engine/build/blender/creature`) |
 | MOD-AST-09 | `kit-builder/src/{kit-builder.ts, kits/<kit>.json}` | Ghép công trình từ module kit theo lưới gian. CR-08: kit trong mã (`kit-builder.ts`, họ `nha`) thay `kits/<kit>.json` |
 | MOD-AST-10 | `asset-import/src/turntable/{turntable.ts, page/index.html}` | Playwright mở trang nhúng Unity player cùng `engineVersion` ở chế độ `?turntable=` (CR-02), chụp 4 góc + ảnh trong cảnh, đo thông số; worker không cần Unity Editor. Hiện có (CR-08, T-0044): `engine/qa/src/turntable.ts` chụp qua bản build player `?turntable=`, ánh sáng studio thủ tục (chưa HDRI), lưới ảnh `grid.png`; ảnh trong cảnh chưa làm |
@@ -213,6 +213,8 @@ normalize(gltf, opts):
 ```
 
 ### PSC-AST-03 LOD và UV2 (ALG-AST-03)
+
+> CR-11 (T-0064): `lodKeep` bỏ qua simplify (hộp khối bị gộp làm vật méo, co nhỏ).
 ```
 cap = budgets.assetCaps[kind].lod0Tris      # vd prop nhỏ 3k, nhà 15k, cây 8k, nhân vật 12k (DDD đề xuất, CFG-AST-02)
 lod0 = tris(src) <= cap ? src : simplify(src, targetRatio = cap/tris, lockBorder, error ≤ 0.01)
@@ -234,6 +236,8 @@ chỉ áp cho mô hình CC0 (OIT-AST-01); vật liệu scan giữ nguyên
 ```
 
 ### PSC-AST-05 Generator theo họ (ALG-AST-05)
+
+> CR-11: bảng màu vật liệu đồ bố trí chỉ mip 0, lọc Point (T-0061); họ `khoi` (T-0064).
 
 > Hiện có (CR-09, T-0048): glb generator một primitive, vật liệu `palette` (ảnh rộng lũy thừa 2 ≥ 4 × cao 4, NEAREST; UV0 trỏ giữa ô màu); bỏ UV lát và kim loại riêng theo khe. Sinh vật cùng quy ước (`creature_gen.py`, `AnimalSystem.ApplyLook`).
 ```
@@ -284,6 +288,8 @@ CR-06 (T-0025): nút texture liền mép theo cấu tạo; `assets/materials/<id
 ```
 
 ### PSC-AST-10 HDRI (ALG-AST-10)
+
+> CR-11 (T-0061): cubemap phản chiếu tạo đúng số mip đã ghi; SH mốc giờ lấy sau khi HDRI nạp.
 Tải `.hdr`/`.exr` 4K; tier Thấp/Vừa giảm 2K; ở build (CR-02) Python/numpy chiếu equirect → cubemap 6 mặt, tiền lọc GGX theo mip (độ nhám 0…1, 6 mip, lấy mẫu quan trọng 256 mẫu/texel, seed cố định) → mã RGBM → KTX2 UASTC; tính 9 hệ số SH bậc 2 cho ánh sáng môi trường → `hdri/<id>.sh.json`. Runtime gán cubemap cho `RenderSettings.customReflectionTexture` và SH cho `RenderSettings.ambientProbe` (không tính lọc lúc chạy). CR-06 (T-0030): thêm `env-rgbm.bin` (cubemap GGX RGBM thô, vì KTX for Unity 3.8 chưa nạp cubemap); SH tính sau khi kẹp radiance ≤ 2 (mặt trời có đèn riêng, tránh rung SH); runtime đổi sang `SphericalHarmonicsL2` bằng tỉ lệ đo qua `Evaluate`, cubemap phản chiếu RGBA32 (RGBAHalf lỗi trên WebGL).
 
 ### PSC-AST-11 Âm thanh (ALG-AST-11)
@@ -443,3 +449,4 @@ LIMIT 48 OFFSET $page*48;
 | 1.3 | 30/11/2026 | Claude | CR-08 (Huy duyệt 30/11/2026): MOD-AST-01, 03, 04, 05, 07, 08, 09, 10, 17, DTO-AST-01, CFG-AST-02 theo mã E4 và phần hoãn (T-0041…T-0046) |
 | 1.4 | 01/12/2026 | Claude | CR-09 (Huy duyệt 01/12/2026): PSC-AST-05 vật liệu bảng màu một primitive (T-0048) |
 | 1.5 | 02/12/2026 | Claude | CR-10 (Huy duyệt 02/12/2026): PSC-AST-11, CFG-AST-05 âm hiệu ứng (T-0059) |
+| 1.6 | 09/12/2026 | Claude | CR-11 (Huy duyệt 09/12/2026): MOD-AST-04, 07, PSC-AST-03, 05, 10 (họ khoi, lodKeep, bảng màu mip 0, cubemap đúng số mip; T-0061, T-0064) |
