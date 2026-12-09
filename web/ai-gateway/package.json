@@ -1,0 +1,29 @@
+{
+  "name": "@gamestudio/web-ai-gateway",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cổng AI: chỉ nơi giữ khoá Gemini/ElevenLabs, giới hạn tần suất, ghi sử dụng (MOD-WEB-26…28; ADR-031, ADR-035: không có Claude).",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "fastify": "5.12.8",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.1",
+    "@types/pg": "8.23.1"
+  }
+}

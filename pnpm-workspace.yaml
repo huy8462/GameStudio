@@ -7,5 +7,7 @@ packages:
   - 'engine/build/steps/*'
   - 'web/*'
   - 'prototypes/*'
+allowBuilds:
+  esbuild: true
 minimumReleaseAgeExclude:
   - dependency-cruiser@18.9.0

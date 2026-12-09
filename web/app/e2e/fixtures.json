@@ -1,0 +1,145 @@
+{
+  "DESC": "Làng chài ven biển miền Trung, phong cách low-poly sáng. Góc nhìn thứ ba. Chiều hoàng hôn mùa hè. Người chơi là cô bé bán cá, đi chợ, giúp ngư dân kéo lưới và nhặt vỏ sò. Có mèo và hải âu.",
+  "analysis": {
+    "fields": {
+      "title": {
+        "value": "Làng chài hoàng hôn",
+        "status": "tu_mo_ta",
+        "evidence": ["Làng chài ven biển"]
+      },
+      "genre": {
+        "value": "khám phá",
+        "status": "tu_mo_ta",
+        "evidence": ["đi chợ"]
+      },
+      "camera": {
+        "value": "third_person",
+        "status": "tu_mo_ta",
+        "evidence": ["Góc nhìn thứ ba"]
+      },
+      "setting.place": {
+        "value": "làng chài ven biển miền Trung",
+        "status": "tu_mo_ta",
+        "evidence": ["Làng chài ven biển miền Trung"]
+      },
+      "setting.era": {
+        "value": "hiện đại",
+        "status": "tu_mo_ta",
+        "evidence": ["Làng chài"]
+      },
+      "setting.season": {
+        "value": "he",
+        "status": "tu_mo_ta",
+        "evidence": ["mùa hè"]
+      },
+      "setting.timeOfDay": {
+        "value": ["hoang_hon"],
+        "status": "tu_mo_ta",
+        "evidence": ["Chiều hoàng hôn"]
+      },
+      "artStyle": {
+        "value": "low-poly sáng",
+        "status": "tu_mo_ta",
+        "evidence": ["phong cách low-poly sáng"]
+      },
+      "coreLoop": {
+        "value": ["đi chợ", "kéo lưới", "nhặt vỏ sò"],
+        "status": "tu_mo_ta",
+        "evidence": ["đi chợ, giúp ngư dân kéo lưới và nhặt vỏ sò"]
+      },
+      "player": {
+        "value": "cô bé bán cá",
+        "status": "tu_mo_ta",
+        "evidence": ["cô bé bán cá"]
+      },
+      "animals": {
+        "value": [
+          {
+            "species": "mèo",
+            "count": 3
+          },
+          {
+            "species": "hải âu",
+            "count": 8
+          }
+        ],
+        "status": "tu_mo_ta",
+        "evidence": ["Có mèo và hải âu"]
+      }
+    }
+  },
+  "clarify": {
+    "questions": [
+      {
+        "field": "scale",
+        "text": "Rộng cỡ nào?",
+        "choices": [
+          {
+            "id": "nho",
+            "label": "0,25 km²",
+            "value": {
+              "zones": 1,
+              "areaKm2": 0.25
+            }
+          },
+          {
+            "id": "vua",
+            "label": "1 km²",
+            "value": {
+              "zones": 4,
+              "areaKm2": 1
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "brief": {
+    "title": "Làng chài hoàng hôn",
+    "sourceRef": "intake:x",
+    "genre": "Khám phá",
+    "camera": "third_person",
+    "setting": {
+      "place": "Làng chài miền Trung",
+      "era": "hiện đại",
+      "season": "hè",
+      "timeOfDay": ["hoàng hôn"],
+      "realPlace": false
+    },
+    "artStyle": {
+      "summary": "Low-poly sáng",
+      "refs": []
+    },
+    "coreLoop": ["Đi chợ", "Kéo lưới", "Nhặt vỏ sò"],
+    "player": "Cô bé bán cá",
+    "npcs": [
+      {
+        "name": "Ông Ba",
+        "role": "ngư dân",
+        "count": 1
+      }
+    ],
+    "animals": [
+      {
+        "species": "mèo",
+        "count": 3
+      },
+      {
+        "species": "hải âu",
+        "count": 8
+      }
+    ],
+    "features": {
+      "combat": false,
+      "hunting": false,
+      "dialogueMode": "static"
+    },
+    "scale": {
+      "zones": 1,
+      "areaKm2": 0.25
+    },
+    "highRiskAssets": [],
+    "assumptions": [],
+    "suggestions": []
+  }
+}

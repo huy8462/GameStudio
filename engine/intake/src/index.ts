@@ -23,6 +23,14 @@ export { defaultFor, pendingFields } from './clarify/select.js';
 export { buildDeterministic, gameSeed, zonesFor } from './generate/deterministic.js';
 export { renderBrief } from './generate/brief-render.js';
 export { FakeLlmClient } from './llm/fake.js';
+export {
+  RELAY_SCHEMA,
+  RelayLlmClient,
+  toBase64,
+  toRelayRequest,
+  type RelayPart,
+  type RelayRequestJson,
+} from './llm/relay.js';
 export { MemoryIntakeStore } from './store.js';
 export { SCHEMAS, validateOutput } from './schemas/index.js';
 export { PROMPTS } from './prompts.js';

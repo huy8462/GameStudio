@@ -1,14 +1,27 @@
 # web/
 
-Web Studio (TSD-08, DDD-08; ADR-027…032). Hiện **chưa có gói**; dựng từ W1 (sau cổng G-E1).
+Web Studio (TSD-08, DDD-08; ADR-027…032, ADR-035). W1 dựng ngày 09/12/2026 (CR-13, phiếu T-0067…T-0072).
 
 | Thư mục | Gói | Ghi chú |
 |---|---|---|
+| `shared/` | `@gamestudio/web-shared` | DTO, mã lỗi, ma trận quyền, giao thức cầu nối |
+| `api/` | `@gamestudio/web-api` | Fastify + PostgreSQL 17 + Drizzle; đăng nhập Google, quyền, thư viện, chat, tiếp nhận |
+| `ai-gateway/` | `@gamestudio/web-ai-gateway` | **chỉ nơi này giữ khoá AI** (Gemini, ElevenLabs; ADR-031); không có Claude (ADR-035) |
+| `bridge/` | `@gamestudio/web-bridge` | `gs-bridge`: cầu nối Claude Code chạy trên máy người dùng (127.0.0.1) |
 | `app/` | `@gamestudio/web-app` | SPA React 19 + Vite |
-| `api/` | `@gamestudio/web-api` | Fastify, PostgreSQL 17 + Drizzle |
-| `ai-gateway/` | `@gamestudio/web-ai-gateway` | Fastify; **chỉ nơi này giữ khoá AI** (ADR-031) |
-| `worker/` | `@gamestudio/web-worker` | pg-boss, gọi `engine` qua tiến trình con |
-| `shared/` | `@gamestudio/web-shared` | DTO, mã lỗi, ma trận quyền |
-| `deploy/` | không phải gói | `compose.yaml`, `Caddyfile`, `Dockerfile.*` |
+| `worker/` | `@gamestudio/web-worker` | W2: pg-boss, gọi `engine` qua tiến trình con |
+| `deploy/` | không phải gói | `compose.yaml`, `Caddyfile`, `Dockerfile.node` |
 
-Luật phụ thuộc kiểm bằng `pnpm depcruise` (`.dependency-cruiser.cjs`).
+Soạn game: trình duyệt ↔ `gs-bridge` (máy người dùng) ↔ `claude -p`; máy chủ chỉ phát lại phiên và kiểm `outputSchema`.
+
+Chạy thử cục bộ (không cần PostgreSQL):
+
+```
+pnpm --filter "@gamestudio/web-*..." build
+DATABASE_URL=pglite:.data/pg PUBLIC_ORIGIN=http://localhost:5173 GS_DEV_LOGIN=1 BOOTSTRAP_ADMIN_EMAIL=<email> node web/api/dist/main.js
+pnpm --filter @gamestudio/web-app dev
+node web/bridge/dist/main.js --origin http://localhost:5173
+```
+
+Luật phụ thuộc kiểm bằng `pnpm depcruise` (`.dependency-cruiser.cjs`): app không tới api/gateway/worker/bridge; máy chủ không
+tới Claude Code CLI (`server-no-claude-cli`).

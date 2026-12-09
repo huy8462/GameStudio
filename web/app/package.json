@@ -1,0 +1,24 @@
+{
+  "name": "@gamestudio/web-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SPA Web Studio: React 19 + Vite (MOD-WEB-20, 24, 25; ADR-027). Không giữ khoá nào (FR-WEB-46).",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "scan:keys": "node scripts/scan-keys.mjs dist"
+  },
+  "dependencies": {
+    "@gamestudio/web-shared": "workspace:*",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "vite": "8.3.8"
+  }
+}

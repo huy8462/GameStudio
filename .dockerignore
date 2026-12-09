@@ -1,0 +1,13 @@
+# Ngữ cảnh build ảnh Web Studio (web/deploy/Dockerfile.node): bỏ phụ thuộc, bản build, bí mật, tài liệu.
+**/node_modules
+**/dist
+.git
+.env
+.env.*
+**/.env
+docs
+engine/unity/Library
+engine/unity/Build
+games/*/build
+.venv
+**/cache
