@@ -1,0 +1,14 @@
+[
+  { "id": "c1", "desc": "FR-WEB-40, 41, 45, 14, 50: hàng đợi job + worker gọi engine, ưu tiên, huỷ, thử lại, cache, doctor; thẻ job, SSE, chuông (ADR-039)", "kind": "auto" },
+  { "id": "c2", "desc": "FR-WEB-31, 32, 33 + AC-08-08: mốc bất biến, khác biệt, khôi phục tạo mốc mới, đặt tên/gắn sao", "kind": "auto" },
+  { "id": "c3", "desc": "FR-WEB-06, 07 + AC-08-07: hạn mức AI/ngày, job đồng thời, dung lượng, số game; 80% cảnh báo, 100% chặn + kiểm toán + báo quản trị", "kind": "auto" },
+  { "id": "c4", "desc": "FR-WEB-60…63, 68, FR-INT-34: tiến độ, Đang dở/Làm tiếp, build phần thay đổi, nâng cấp, tóm tắt khi mở lại", "kind": "auto" },
+  { "id": "c5", "desc": "FR-WEB-48, 51…54, 58: quản trị vận hành (tổng quan, job mọi game, kiểm toán + CSV, game, hạn mức, thông báo hệ thống)", "kind": "auto" },
+  { "id": "c6", "desc": "FR-WEB-16, 18…20: xem trước Unity nhúng, chế độ xem/zone/giờ/tier/khung điện thoại, số đo so ngân sách, QR + token 24 giờ", "kind": "auto" },
+  { "id": "c7", "desc": "FR-WEB-44: sao lưu CSDL hằng ngày (30 bản), đối tượng hằng tuần (8 bản), nhịp + cảnh báo, diễn tập khôi phục", "kind": "auto" },
+  { "id": "c8", "desc": "Kiểm thử: lint, tsc, depcruise, test web; giao diện tsc + vite build", "kind": "auto" },
+  { "id": "m1", "desc": "Unity: test EditMode (EditorBridgeTests) + build WebGL trên máy Huy; chép player vào public/engine/0.1.0", "kind": "manual" },
+  { "id": "m2", "desc": "Compose trên máy chủ poc (api, worker, db, caddy) + Google OAuth + tên miền (mang từ G-W1 m2); dựng Dockerfile.worker, doctor worker đạt", "kind": "manual" },
+  { "id": "m3", "desc": "Đích G-W2: mô tả → xem trước một zone trên web và trên điện thoại (QR); ghi số đo A56", "kind": "manual" },
+  { "id": "m4", "desc": "Duyệt CR-14 và ADR-039 (và CR-13 nếu chưa)", "kind": "manual" }
+]
