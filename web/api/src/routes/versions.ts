@@ -13,12 +13,21 @@ import { diffData } from '../services/diff.js';
 import { createJob } from '../services/jobs.js';
 import { myUsage } from '../services/quota.js';
 import { getStatus } from '../services/status.js';
-import { filePatch, listVersions, markVersion, readHead, readVersion, restoreVersion, writeVersion } from '../services/versions.js';
+import {
+  filePatch,
+  listVersions,
+  markVersion,
+  readHead,
+  readVersion,
+  restoreVersion,
+  writeVersion,
+} from '../services/versions.js';
 import type { Db } from '../db/client.js';
 
 const num = (v: unknown, field: string): number => {
   const n = Number(v);
-  if (!Number.isInteger(n) || n < 1) throw new AppError('ERR-GEN-400', { chiTiet: `${field} là số nguyên ≥ 1` }, `/${field}`);
+  if (!Number.isInteger(n) || n < 1)
+    throw new AppError('ERR-GEN-400', { chiTiet: `${field} là số nguyên ≥ 1` }, `/${field}`);
   return n;
 };
 

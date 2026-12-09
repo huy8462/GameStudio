@@ -74,7 +74,16 @@ async function purge(w: WorkerDeps, j: JobRow): Promise<void> {
   if (g.rows[0]?.status !== 'DaXoa') throw new UnsupportedJob('game không ở thùng rác');
   for (const k of [`private/builds/${j.game_id}`, `private/cache/${j.game_id}`, `private/upgrades/${j.game_id}`])
     await w.objects.remove(k);
-  for (const t of ['game_versions', 'game_heads', 'brief_versions', 'chat_messages', 'storage_usage', 'game_status_cache', 'upgrade_candidates', 'game_members'])
+  for (const t of [
+    'game_versions',
+    'game_heads',
+    'brief_versions',
+    'chat_messages',
+    'storage_usage',
+    'game_status_cache',
+    'upgrade_candidates',
+    'game_members',
+  ])
     await w.db.query(`DELETE FROM ${t} WHERE game_id = $1`, [j.game_id]);
   await w.db.query(`DELETE FROM jobs WHERE game_id = $1 AND id <> $2`, [j.game_id, j.id]);
   await w.db.query(`DELETE FROM games WHERE id = $1`, [j.game_id]);

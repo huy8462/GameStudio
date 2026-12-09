@@ -47,8 +47,15 @@ describe('job', () => {
     const r = await t.req('POST', '/api/games/g1/jobs', chu.cookie, { type: 'build', zone: 'z1', tier: 'vua' });
     expect(r.status).toBe(202);
     const j = r.json() as JobView & { warning?: string };
-    expect(j).toMatchObject({ type: 'build', status: 'Cho', params: { zone: 'z1', tier: 'vua' }, warning: 'ERR-WEB-11' });
-    const again = (await t.req('POST', '/api/games/g1/jobs', chu.cookie, { type: 'build', zone: 'z1', tier: 'vua' })).json() as JobView;
+    expect(j).toMatchObject({
+      type: 'build',
+      status: 'Cho',
+      params: { zone: 'z1', tier: 'vua' },
+      warning: 'ERR-WEB-11',
+    });
+    const again = (
+      await t.req('POST', '/api/games/g1/jobs', chu.cookie, { type: 'build', zone: 'z1', tier: 'vua' })
+    ).json() as JobView;
     expect(again.id).toBe(j.id);
     const row = (await t.d.db.select().from(jobs).where(eq(jobs.id, j.id)))[0];
     expect(row?.snapshotRef).toMatch(/^private\/data\//);
@@ -60,7 +67,12 @@ describe('job', () => {
   });
 
   it('kiểm tham số: type lạ, zone sai, stale cho qa → 400; người xem → 403', async () => {
-    for (const b of [{ type: 'rm' }, { type: 'build', zone: '../x' }, { type: 'qa', stale: true }, { type: 'build', tier: 'x' }])
+    for (const b of [
+      { type: 'rm' },
+      { type: 'build', zone: '../x' },
+      { type: 'qa', stale: true },
+      { type: 'build', tier: 'x' },
+    ])
       expect((await t.req('POST', '/api/games/g1/jobs', chu.cookie, b)).status).toBe(400);
     expect((await t.req('POST', '/api/games/g1/jobs', xem.cookie, { type: 'build' })).status).toBe(403);
   });
@@ -102,21 +114,31 @@ describe('phiên bản', () => {
     expect(rows.find((r) => r.n === 20)?.kind).toBe('full');
     expect(rows.find((r) => r.n === 7)?.kind).toBe('patch');
     expect(rows.find((r) => r.n === 7)?.data).toBeNull();
-    const v7 = (await t.req('GET', '/api/games/g1/data?version=7', chu.cookie)).json() as { data: { 'game.json': { title: string } } };
+    const v7 = (await t.req('GET', '/api/games/g1/data?version=7', chu.cookie)).json() as {
+      data: { 'game.json': { title: string } };
+    };
     expect(v7.data['game.json'].title).toBe('T6');
-    const v21 = (await t.req('GET', '/api/games/g1/data?version=21', chu.cookie)).json() as { data: { 'game.json': { title: string } } };
+    const v21 = (await t.req('GET', '/api/games/g1/data?version=21', chu.cookie)).json() as {
+      data: { 'game.json': { title: string } };
+    };
     expect(v21.data['game.json'].title).toBe('T20');
   });
 
   it('dòng thời gian, khác biệt, đặt tên/gắn sao', async () => {
-    const page = (await t.req('GET', '/api/games/g1/versions', chu.cookie)).json() as { items: { n: number; source: string }[] };
+    const page = (await t.req('GET', '/api/games/g1/versions', chu.cookie)).json() as {
+      items: { n: number; source: string }[];
+    };
     expect(page.items[0]).toMatchObject({ n: 22, source: 'editor' });
     const diff = (await t.req('GET', '/api/games/g1/versions/1/diff/3', chu.cookie)).json() as { changes: unknown[] };
     expect(diff.changes).toEqual([
       expect.objectContaining({ file: 'game.json', kind: 'change', pointer: '/title', after: 'T2' }),
     ]);
-    expect((await t.req('PATCH', '/api/games/g1/versions/3', chu.cookie, { name: 'Mốc đẹp', starred: true })).status).toBe(200);
-    const again = (await t.req('GET', '/api/games/g1/versions', chu.cookie)).json() as { items: { n: number; name: string | null; starred: boolean }[] };
+    expect(
+      (await t.req('PATCH', '/api/games/g1/versions/3', chu.cookie, { name: 'Mốc đẹp', starred: true })).status,
+    ).toBe(200);
+    const again = (await t.req('GET', '/api/games/g1/versions', chu.cookie)).json() as {
+      items: { n: number; name: string | null; starred: boolean }[];
+    };
     expect(again.items.find((v) => v.n === 3)).toMatchObject({ name: 'Mốc đẹp', starred: true });
     expect((await t.req('PATCH', '/api/games/g1/versions/3', xem.cookie, { starred: false })).status).toBe(403);
   });
@@ -124,10 +146,15 @@ describe('phiên bản', () => {
   it('AC-08-08: khôi phục mốc cũ → mốc mới nguồn restore, lịch sử giữ nguyên', async () => {
     const r = await t.req('POST', '/api/games/g1/versions/3/restore', chu.cookie, {});
     expect(r.json()).toMatchObject({ version: 23 });
-    const head = (await t.req('GET', '/api/games/g1/data', chu.cookie)).json() as { version: number; data: { 'game.json': { title: string } } };
+    const head = (await t.req('GET', '/api/games/g1/data', chu.cookie)).json() as {
+      version: number;
+      data: { 'game.json': { title: string } };
+    };
     expect(head).toMatchObject({ version: 23 });
     expect(head.data['game.json'].title).toBe('T2');
-    const page = (await t.req('GET', '/api/games/g1/versions', chu.cookie)).json() as { items: { n: number; source: string; summary: string }[] };
+    const page = (await t.req('GET', '/api/games/g1/versions', chu.cookie)).json() as {
+      items: { n: number; source: string; summary: string }[];
+    };
     expect(page.items[0]).toMatchObject({ n: 23, source: 'restore', summary: 'Khôi phục #3' });
     expect(page.items).toHaveLength(23);
   });

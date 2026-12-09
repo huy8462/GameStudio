@@ -9,15 +9,7 @@ import type { AppDeps } from '../deps.js';
 import { authorizeGame } from '../http/guards.js';
 import type { GameRow, SessionUser } from '../http/types.js';
 import { lastEventId, readEvents } from '../services/events.js';
-import {
-  cancelJob,
-  createJob,
-  getJob,
-  jobReportsOf,
-  listGameJobs,
-  parseCreate,
-  toView,
-} from '../services/jobs.js';
+import { cancelJob, createJob, getJob, jobReportsOf, listGameJobs, parseCreate, toView } from '../services/jobs.js';
 import { dryRunStale } from '../services/status.js';
 
 const HEARTBEAT_MS = 20_000;
@@ -107,7 +99,9 @@ export function jobRoutes(app: FastifyInstance, d: AppDeps): void {
     while (!closed) {
       const ev = await readEvents(d.db, channels, after).catch(() => []);
       for (const e of ev) {
-        res.write(`id: ${e.id}\nevent: ${e.type}\ndata: ${JSON.stringify({ channel: e.channel, ...(e.payload as object) })}\n\n`);
+        res.write(
+          `id: ${e.id}\nevent: ${e.type}\ndata: ${JSON.stringify({ channel: e.channel, ...(e.payload as object) })}\n\n`,
+        );
         after = e.id;
       }
       if (Date.now() - beat > HEARTBEAT_MS) {
@@ -130,17 +124,15 @@ export function jobRoutes(app: FastifyInstance, d: AppDeps): void {
       .limit(50);
     return {
       unread: rows.filter((r) => !r.readAt).length,
-      items: rows.map(
-        (r): NotificationView => ({
-          id: r.id,
-          kind: r.kind,
-          gameId: r.gameId,
-          payload: r.payload as Record<string, unknown>,
-          count: r.count,
-          read: r.readAt !== null,
-          createdAt: r.createdAt.toISOString(),
-        }),
-      ),
+      items: rows.map((r): NotificationView => ({
+        id: r.id,
+        kind: r.kind,
+        gameId: r.gameId,
+        payload: r.payload as Record<string, unknown>,
+        count: r.count,
+        read: r.readAt !== null,
+        createdAt: r.createdAt.toISOString(),
+      })),
     };
   });
   app.post('/api/notifications/read', { config: { action: 'authenticated' } }, async (req, reply) => {

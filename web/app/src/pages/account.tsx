@@ -9,7 +9,19 @@ import { api } from '../api.js';
 const usd = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'USD', minimumFractionDigits: 2 });
 const gb = (b: number) => `${(b / 1024 ** 3).toLocaleString('vi-VN', { maximumFractionDigits: 2 })} GB`;
 
-function Meter({ label, used, limit, text, warn }: { label: string; used: number; limit: number; text: string; warn: boolean }) {
+function Meter({
+  label,
+  used,
+  limit,
+  text,
+  warn,
+}: {
+  label: string;
+  used: number;
+  limit: number;
+  text: string;
+  warn: boolean;
+}) {
   return (
     <div className="meter">
       <div className="row between">
@@ -30,12 +42,40 @@ export function AccountPage() {
   return (
     <section className="card">
       <h2>Tài khoản của tôi</h2>
-      {u.warn.length > 0 && <p className="alert">Bạn đã dùng từ 80% hạn mức ở một số mục. Liên hệ quản trị nếu cần nâng.</p>}
-      <Meter label="Chi phí AI hôm nay (ảnh, âm thanh)" used={u.ai.usedUsd} limit={u.ai.limitUsd} warn={w('ai')} text={`${usd.format(u.ai.usedUsd)} / ${usd.format(u.ai.limitUsd)}`} />
-      <p className="muted">Claude Code tự trả qua tài khoản Claude của bạn hôm nay: {usd.format(u.ai.selfPaidUsd)} (không tính hạn mức).</p>
-      <Meter label="Job đang chờ/chạy" used={u.jobs.active} limit={u.jobs.limit} warn={w('jobs')} text={`${u.jobs.active} / ${u.jobs.limit}`} />
-      <Meter label="Dung lượng" used={u.storage.bytes} limit={u.storage.limitBytes} warn={w('storage')} text={`${gb(u.storage.bytes)} / ${gb(u.storage.limitBytes)}`} />
-      <Meter label="Số game" used={u.games.count} limit={u.games.limit} warn={w('games')} text={`${u.games.count} / ${u.games.limit}`} />
+      {u.warn.length > 0 && (
+        <p className="alert">Bạn đã dùng từ 80% hạn mức ở một số mục. Liên hệ quản trị nếu cần nâng.</p>
+      )}
+      <Meter
+        label="Chi phí AI hôm nay (ảnh, âm thanh)"
+        used={u.ai.usedUsd}
+        limit={u.ai.limitUsd}
+        warn={w('ai')}
+        text={`${usd.format(u.ai.usedUsd)} / ${usd.format(u.ai.limitUsd)}`}
+      />
+      <p className="muted">
+        Claude Code tự trả qua tài khoản Claude của bạn hôm nay: {usd.format(u.ai.selfPaidUsd)} (không tính hạn mức).
+      </p>
+      <Meter
+        label="Job đang chờ/chạy"
+        used={u.jobs.active}
+        limit={u.jobs.limit}
+        warn={w('jobs')}
+        text={`${u.jobs.active} / ${u.jobs.limit}`}
+      />
+      <Meter
+        label="Dung lượng"
+        used={u.storage.bytes}
+        limit={u.storage.limitBytes}
+        warn={w('storage')}
+        text={`${gb(u.storage.bytes)} / ${gb(u.storage.limitBytes)}`}
+      />
+      <Meter
+        label="Số game"
+        used={u.games.count}
+        limit={u.games.limit}
+        warn={w('games')}
+        text={`${u.games.count} / ${u.games.limit}`}
+      />
     </section>
   );
 }

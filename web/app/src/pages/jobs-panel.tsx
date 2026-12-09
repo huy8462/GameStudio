@@ -10,7 +10,8 @@ import { useEvents } from '../sse.js';
 const STATUS: Record<string, string> = { Cho: 'Chờ', DangChay: 'Đang chạy', Xong: 'Xong', Loi: 'Lỗi', DaHuy: 'Đã huỷ' };
 const STEP: Record<string, string> = { cho: 'chờ', chay: 'đang chạy', xong: 'xong', loi: 'lỗi', cache: 'từ cache' };
 
-export const fmtS = (s: number): string => (s >= 3600 ? `${Math.round(s / 360) / 10} giờ` : s >= 60 ? `${Math.round(s / 60)} phút` : `${Math.round(s)} giây`);
+export const fmtS = (s: number): string =>
+  s >= 3600 ? `${Math.round(s / 360) / 10} giờ` : s >= 60 ? `${Math.round(s / 60)} phút` : `${Math.round(s)} giây`;
 
 export function JobCard({ j, onCancel }: { j: JobView; onCancel?: () => void }) {
   const [reports, setReports] = useState<{ step: string; report: unknown }[] | null>(null);
@@ -54,7 +55,10 @@ export function JobCard({ j, onCancel }: { j: JobView; onCancel?: () => void }) 
           </button>
         )}
         {(j.status === 'Xong' || j.status === 'Loi') && (
-          <button className="ghost" onClick={() => void api<typeof reports>('GET', `/api/jobs/${j.id}/reports`).then(setReports)}>
+          <button
+            className="ghost"
+            onClick={() => void api<typeof reports>('GET', `/api/jobs/${j.id}/reports`).then(setReports)}
+          >
             Báo cáo
           </button>
         )}

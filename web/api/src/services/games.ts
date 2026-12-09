@@ -80,9 +80,11 @@ export async function listGames(
 function pendingOf(flags: unknown): number {
   if (!flags || typeof flags !== 'object') return 0;
   const f = flags as Record<string, unknown>;
-  return ['deXuatChoDuyet', 'assetChoDuyet', 'jobLoi', 'thieuProvenance']
-    .map((k) => (typeof f[k] === 'number' ? (f[k] as number) : 0))
-    .reduce((a, b) => a + b, 0) + (f['canNangCap'] === true ? 1 : 0);
+  return (
+    ['deXuatChoDuyet', 'assetChoDuyet', 'jobLoi', 'thieuProvenance']
+      .map((k) => (typeof f[k] === 'number' ? (f[k] as number) : 0))
+      .reduce((a, b) => a + b, 0) + (f['canNangCap'] === true ? 1 : 0)
+  );
 }
 
 /** Id game chưa dùng: slug, slug-2, … */

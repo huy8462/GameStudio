@@ -16,7 +16,8 @@ export class ObjectStore {
 
   /** Đường dẫn tuyệt đối của khoá; ném lỗi khi khoá sai dạng hoặc có đoạn '..'. */
   path(key: string): string {
-    if (!KEY.test(key) || key.split('/').some((s) => s === '..' || s === '.')) throw new ObjectKeyError(`khoá sai: ${key}`);
+    if (!KEY.test(key) || key.split('/').some((s) => s === '..' || s === '.'))
+      throw new ObjectKeyError(`khoá sai: ${key}`);
     const p = join(this.root, ...key.split('/').filter(Boolean));
     if (!p.startsWith(this.root + sep) && p !== this.root) throw new ObjectKeyError(`khoá thoát gốc: ${key}`);
     return p;

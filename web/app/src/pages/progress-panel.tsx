@@ -22,12 +22,26 @@ const STAGES = [
 interface Report {
   stage: string;
   dataVersion: number;
-  flags: { jobLoi: number; canNangCap: boolean; thayDoiChuaXuatBan: number; deXuatChoDuyet: number; assetChoDuyet: number };
+  flags: {
+    jobLoi: number;
+    canNangCap: boolean;
+    thayDoiChuaXuatBan: number;
+    deXuatChoDuyet: number;
+    assetChoDuyet: number;
+  };
   zones: { id: string; built: boolean; staleSteps: string[]; qa: string }[];
   next: { action: string; label: string };
 }
 
-export function ProgressPanel({ gameId, canBuild, onSummary }: { gameId: string; canBuild: boolean; onSummary?: (s: string[]) => void }) {
+export function ProgressPanel({
+  gameId,
+  canBuild,
+  onSummary,
+}: {
+  gameId: string;
+  canBuild: boolean;
+  onSummary?: (s: string[]) => void;
+}) {
   const [r, setR] = useState<Report | null>(null);
   const [dry, setDry] = useState<DryRunRes | null>(null);
   const [upJob, setUpJob] = useState<string | null>(null);
@@ -87,12 +101,21 @@ export function ProgressPanel({ gameId, canBuild, onSummary }: { gameId: string;
           <button
             disabled={!stale}
             title={stale ? '' : 'Đã build đủ'}
-            onClick={() => void run(async () => setDry(await api<DryRunRes>('POST', `${base}/jobs`, { type: 'build', dryRun: true })))}
+            onClick={() =>
+              void run(async () =>
+                setDry(await api<DryRunRes>('POST', `${base}/jobs`, { type: 'build', dryRun: true })),
+              )
+            }
           >
             {stale ? 'Build phần thay đổi' : 'Đã build đủ'}
           </button>
           {r?.flags.canNangCap && (
-            <button className="ghost" onClick={() => void run(async () => setUpJob((await api<{ jobId: string }>('POST', `${base}/upgrade`)).jobId))}>
+            <button
+              className="ghost"
+              onClick={() =>
+                void run(async () => setUpJob((await api<{ jobId: string }>('POST', `${base}/upgrade`)).jobId))
+              }
+            >
               Nâng cấp
             </button>
           )}
@@ -112,7 +135,11 @@ export function ProgressPanel({ gameId, canBuild, onSummary }: { gameId: string;
             ))}
           </ul>
           <div className="row">
-            <button onClick={() => void run(async () => (await api('POST', `${base}/jobs`, { type: 'build', stale: true }), setDry(null)))}>
+            <button
+              onClick={() =>
+                void run(async () => (await api('POST', `${base}/jobs`, { type: 'build', stale: true }), setDry(null)))
+              }
+            >
               Chạy
             </button>
             <button className="ghost" onClick={() => setDry(null)}>
@@ -125,8 +152,19 @@ export function ProgressPanel({ gameId, canBuild, onSummary }: { gameId: string;
         <div className="dialog" role="dialog" aria-label="Ứng viên nâng cấp">
           <p>Job nâng cấp {upJob} đang chạy. Khi xong, xem báo cáo rồi chấp nhận để tạo phiên bản mới.</p>
           <div className="row">
-            <button onClick={() => void run(async () => (await api('POST', `${base}/upgrade/${upJob}/accept`), setUpJob(null)))}>Chấp nhận</button>
-            <button className="ghost" onClick={() => void run(async () => (await api('POST', `${base}/upgrade/${upJob}/reject`), setUpJob(null)))}>
+            <button
+              onClick={() =>
+                void run(async () => (await api('POST', `${base}/upgrade/${upJob}/accept`), setUpJob(null)))
+              }
+            >
+              Chấp nhận
+            </button>
+            <button
+              className="ghost"
+              onClick={() =>
+                void run(async () => (await api('POST', `${base}/upgrade/${upJob}/reject`), setUpJob(null)))
+              }
+            >
               Bỏ
             </button>
           </div>

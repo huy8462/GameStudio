@@ -78,7 +78,7 @@ export function runEngine(o: RunOpts): Promise<EngineRun> {
       if (killer) clearTimeout(killer);
       o.signal.removeEventListener('abort', onAbort);
       const last = out.trim().split('\n').at(-1) ?? '';
-      let report: unknown = null;
+      let report: unknown;
       try {
         report = last ? (JSON.parse(last) as unknown) : null;
       } catch {

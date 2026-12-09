@@ -21,7 +21,12 @@ let db: SqlClient;
 let objects: ObjectStore;
 let w: Worker;
 
-async function addJob(id: string, type: string, game: Record<string, unknown>, o: { priority?: number; params?: object } = {}) {
+async function addJob(
+  id: string,
+  type: string,
+  game: Record<string, unknown>,
+  o: { priority?: number; params?: object } = {},
+) {
   const ref = await objects.putSnapshot({
     gameId: 'g1',
     dataVersion: 1,
@@ -39,8 +44,11 @@ const job = async (id: string) =>
 
 beforeAll(async () => {
   pg = new PGlite();
-  for (const f of readdirSync(MIG).filter((x) => x.endsWith('.sql')).sort())
-    for (const s of readFileSync(join(MIG, f), 'utf8').split('--> statement-breakpoint')) if (s.trim()) await pg.exec(s);
+  for (const f of readdirSync(MIG)
+    .filter((x) => x.endsWith('.sql'))
+    .sort())
+    for (const s of readFileSync(join(MIG, f), 'utf8').split('--> statement-breakpoint'))
+      if (s.trim()) await pg.exec(s);
   db = pg as unknown as SqlClient;
   await db.query(`INSERT INTO users (id, email, name, role) VALUES ('u1', 'a@x.vn', 'A', 'creator')`);
   await db.query(`INSERT INTO games (id, name, owner_id) VALUES ('g1', 'G1', 'u1')`);
@@ -66,7 +74,15 @@ afterAll(async () => pg.close());
 describe('lệnh cố định', () => {
   it('argv theo loại, không shell, kiểm zone/tier', () => {
     expect(commandFor('build', { zone: 'z1', tier: 'vua', skipBake: true }, '/g')).toEqual([
-      'build', '--game', '/g', '--json', '--zone', 'z1', '--tier', 'vua', '--skip-bake',
+      'build',
+      '--game',
+      '/g',
+      '--json',
+      '--zone',
+      'z1',
+      '--tier',
+      'vua',
+      '--skip-bake',
     ]);
     expect(commandFor('build', { stale: true }, '/g')).toEqual(['build', '--game', '/g', '--json', '--stale']);
     expect(() => commandFor('build', { zone: 'z1;rm -rf /' }, '/g')).toThrow();
@@ -75,7 +91,12 @@ describe('lệnh cố định', () => {
     expect(outcomeOf(4, false)).toBe('fail_data');
     expect(outcomeOf(5, false)).toBe('fail_env');
     expect(outcomeOf(null, true)).toBe('cancelled');
-    expect(parseProgress('[terrain.mesh@z1] 40% x')).toEqual({ step: 'terrain.mesh', zone: 'z1', state: 'chay', pct: 40 });
+    expect(parseProgress('[terrain.mesh@z1] 40% x')).toEqual({
+      step: 'terrain.mesh',
+      zone: 'z1',
+      state: 'chay',
+      pct: 40,
+    });
   });
 });
 
@@ -151,7 +172,9 @@ describe('worker', () => {
     expect(await job('j-up')).toMatchObject({ status: 'Xong' });
     const c = await db.query<{ status: string; candidate_ref: string }>(`SELECT * FROM upgrade_candidates`);
     expect(c.rows[0]?.status).toBe('cho');
-    const snap = (await objects.getSnapshot(c.rows[0]?.candidate_ref ?? '')) as { data: Record<string, { engineVersion: string }> };
+    const snap = (await objects.getSnapshot(c.rows[0]?.candidate_ref ?? '')) as {
+      data: Record<string, { engineVersion: string }>;
+    };
     expect(snap.data['game.json']?.engineVersion).toBe('0.2.0');
   });
 

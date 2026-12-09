@@ -73,7 +73,12 @@ export class EditorBridge {
 /** So số đo với ngân sách tier (FR-WEB-20): trả các chỉ số vượt để tô đỏ. */
 export function overBudget(
   s: LiveStats,
-  b: { drawCalls?: number | undefined; tris?: number | undefined; memMB?: number | undefined; fps?: number | undefined },
+  b: {
+    drawCalls?: number | undefined;
+    tris?: number | undefined;
+    memMB?: number | undefined;
+    fps?: number | undefined;
+  },
 ): string[] {
   const over: string[] = [];
   if (b.drawCalls !== undefined && s.drawCalls > b.drawCalls) over.push('drawCalls');

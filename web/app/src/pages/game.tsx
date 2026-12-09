@@ -72,70 +72,76 @@ export function GamePage({ gameId, tab: initial }: { gameId: string; tab?: strin
   const canEdit = g?.myPerm === 'chu' || g?.myPerm === 'sua';
   return (
     <div className="workspace">
-    <section className="card">
-      <div className="row between">
-        <h2>{g?.name ?? gameId}</h2>
-        <span className="muted">Phiên bản {g?.currentVersion ?? '…'}</span>
-        <BridgeBadge />
-      </div>
-      <div className="row">
-        <input
-          aria-label="Tìm trong lịch sử"
-          placeholder="Tìm trong lịch sử"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-        />
-        <button className="ghost" onClick={() => void load(undefined, q)}>
-          Tìm
-        </button>
-      </div>
-      {summary.length > 0 && (
-        <div className="msg system summary" aria-label="Tóm tắt tiến độ">
-          {summary.map((l, i) => (
-            <p key={i}>{l}</p>
+      <section className="card">
+        <div className="row between">
+          <h2>{g?.name ?? gameId}</h2>
+          <span className="muted">Phiên bản {g?.currentVersion ?? '…'}</span>
+          <BridgeBadge />
+        </div>
+        <div className="row">
+          <input
+            aria-label="Tìm trong lịch sử"
+            placeholder="Tìm trong lịch sử"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+          />
+          <button className="ghost" onClick={() => void load(undefined, q)}>
+            Tìm
+          </button>
+        </div>
+        {summary.length > 0 && (
+          <div className="msg system summary" aria-label="Tóm tắt tiến độ">
+            {summary.map((l, i) => (
+              <p key={i}>{l}</p>
+            ))}
+          </div>
+        )}
+        <div className="chat-log">
+          {[...items].reverse().map((m) => (
+            <p key={m.id} className={`msg ${m.kind}`}>
+              {m.body}
+            </p>
+          ))}
+          {next && (
+            <button className="ghost" onClick={() => void load(next)}>
+              Xem tin cũ hơn
+            </button>
+          )}
+        </div>
+        {msg && <p className="alert">{msg}</p>}
+        <div className="row">
+          <textarea
+            aria-label="Tin nhắn"
+            rows={2}
+            maxLength={4000}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Hỏi về game của bạn…"
+          />
+          <button disabled={busy || !text.trim()} onClick={() => void send()}>
+            {busy ? 'Đang trả lời…' : 'Gửi'}
+          </button>
+        </div>
+      </section>
+      <aside className="card side">
+        <div className="tabs" role="tablist">
+          {TABS.map(([id, label]) => (
+            <button
+              key={id}
+              role="tab"
+              aria-selected={tab === id}
+              className={tab === id ? 'on' : ''}
+              onClick={() => setTab(id)}
+            >
+              {label}
+            </button>
           ))}
         </div>
-      )}
-      <div className="chat-log">
-        {[...items].reverse().map((m) => (
-          <p key={m.id} className={`msg ${m.kind}`}>
-            {m.body}
-          </p>
-        ))}
-        {next && (
-          <button className="ghost" onClick={() => void load(next)}>
-            Xem tin cũ hơn
-          </button>
-        )}
-      </div>
-      {msg && <p className="alert">{msg}</p>}
-      <div className="row">
-        <textarea
-          aria-label="Tin nhắn"
-          rows={2}
-          maxLength={4000}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Hỏi về game của bạn…"
-        />
-        <button disabled={busy || !text.trim()} onClick={() => void send()}>
-          {busy ? 'Đang trả lời…' : 'Gửi'}
-        </button>
-      </div>
-    </section>
-    <aside className="card side">
-      <div className="tabs" role="tablist">
-        {TABS.map(([id, label]) => (
-          <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>
-            {label}
-          </button>
-        ))}
-      </div>
-      {tab === 'tien-do' && <ProgressPanel gameId={gameId} canBuild={canEdit} onSummary={setSummary} />}
-      {tab === 'xem-truoc' && <PreviewPanel gameId={gameId} />}
-      {tab === 'job' && <JobsPanel gameId={gameId} />}
-      {tab === 'phien-ban' && <VersionsPanel gameId={gameId} canEdit={canEdit} />}
-    </aside>
+        {tab === 'tien-do' && <ProgressPanel gameId={gameId} canBuild={canEdit} onSummary={setSummary} />}
+        {tab === 'xem-truoc' && <PreviewPanel gameId={gameId} />}
+        {tab === 'job' && <JobsPanel gameId={gameId} />}
+        {tab === 'phien-ban' && <VersionsPanel gameId={gameId} canEdit={canEdit} />}
+      </aside>
     </div>
   );
 }

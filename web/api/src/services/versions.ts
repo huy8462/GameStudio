@@ -175,8 +175,7 @@ export async function markVersion(
 export function filePatch(from: Data, to: Data): JsonPatchOp[] {
   const ops: JsonPatchOp[] = [];
   const esc = (k: string) => k.replace(/~/g, '~0').replace(/\//g, '~1');
-  for (const k of Object.keys(from))
-    if (!(k in to)) ops.push({ op: 'remove', path: `/${esc(k)}` });
+  for (const k of Object.keys(from)) if (!(k in to)) ops.push({ op: 'remove', path: `/${esc(k)}` });
   for (const [k, v] of Object.entries(to)) {
     if (!(k in from)) ops.push({ op: 'add', path: `/${esc(k)}`, value: v });
     else if (canonicalize(from[k] as Json) !== canonicalize(v as Json))

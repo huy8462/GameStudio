@@ -21,7 +21,12 @@ export async function readEvents(
 ): Promise<{ id: number; channel: string; type: string; payload: unknown }[]> {
   if (channels.length === 0) return [];
   return db
-    .select({ id: eventsOutbox.id, channel: eventsOutbox.channel, type: eventsOutbox.type, payload: eventsOutbox.payload })
+    .select({
+      id: eventsOutbox.id,
+      channel: eventsOutbox.channel,
+      type: eventsOutbox.type,
+      payload: eventsOutbox.payload,
+    })
     .from(eventsOutbox)
     .where(and(inArray(eventsOutbox.channel, [...channels]), gt(eventsOutbox.id, afterId)))
     .orderBy(eventsOutbox.id)

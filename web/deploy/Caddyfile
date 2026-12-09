@@ -1,4 +1,5 @@
-# Web Studio W1 (MOD-WEB-31; FR-WEB-46: HTTPS + HSTS, CSP chặn inline script, header bảo mật).
+# Web Studio W1+W2 (MOD-WEB-31; FR-WEB-46: HTTPS + HSTS, CSP chặn inline script, header bảo mật).
+# W2: COOP/COEP cho player đa luồng (ADR-038); /engine/* và /m/* do api phục vụ (CR-14: không forward_auth).
 # Máy chủ poc: Caddy chính đã có TLS; khối này chạy sau nó (reverse_proxy tới :8443) hoặc tự đặt GS_SITE=studio.example.
 {
 	admin off
@@ -8,13 +9,24 @@
 	encode zstd gzip
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
-		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' http://127.0.0.1:47615 http://localhost:47615; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' http://127.0.0.1:47615 http://localhost:47615; frame-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com"
 		X-Content-Type-Options nosniff
 		Referrer-Policy same-origin
 		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Cross-Origin-Opener-Policy same-origin
+		Cross-Origin-Embedder-Policy require-corp
+		Cross-Origin-Resource-Policy same-origin
 		-Server
 	}
 	handle /api/* {
+		reverse_proxy api:8080 {
+			flush_interval -1
+		}
+	}
+	# Player Unity nhúng (iframe cùng gốc): cần wasm-unsafe-eval; frame-ancestors 'self' để trang biên tập nhúng được.
+	@player path /engine/* /m/*
+	handle @player {
+		header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' blob:; worker-src 'self' blob:; frame-ancestors 'self'"
 		reverse_proxy api:8080
 	}
 	handle {

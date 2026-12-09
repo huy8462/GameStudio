@@ -54,7 +54,9 @@ export function adminOpsRoutes(app: FastifyInstance, d: AppDeps, lat: Latency): 
       .where(and(...cond))
       .orderBy(desc(jobs.createdAt))
       .limit(51);
-    const items = rows.slice(0, 50).map((r) => ({ ...toView(r.j), gameName: r.gameName, requestedByName: r.requestedByName }));
+    const items = rows
+      .slice(0, 50)
+      .map((r) => ({ ...toView(r.j), gameName: r.gameName, requestedByName: r.requestedByName }));
     const last = items.at(-1);
     return rows.length > 50 && last ? { items, next: last.createdAt } : { items };
   });
@@ -70,14 +72,22 @@ export function adminOpsRoutes(app: FastifyInstance, d: AppDeps, lat: Latency): 
     const j = await getJob(d.db, (req.params as { id: string }).id);
     if (!j) throw new AppError('ERR-GEN-404');
     const r = await cancelJob(d, j, me(req).id, true);
-    await audit(d, { userId: me(req).id, action: 'job_cancel_admin', objectType: 'job', objectId: j.id, after: { reason: why }, ...ctx(req) });
+    await audit(d, {
+      userId: me(req).id,
+      action: 'job_cancel_admin',
+      objectType: 'job',
+      objectId: j.id,
+      after: { reason: why },
+      ...ctx(req),
+    });
     return reply.code(202).send(r);
   });
   app.post('/api/admin/jobs/:id/retry', { config: { action: 'admin.jobs' } }, async (req, reply) => {
     const why = reason(req);
     const j = await getJob(d.db, (req.params as { id: string }).id);
     if (!j) throw new AppError('ERR-GEN-404');
-    if (j.status !== 'Loi' && j.status !== 'DaHuy') throw new AppError('ERR-GEN-400', { chiTiet: 'chỉ thử lại job Loi/DaHuy' });
+    if (j.status !== 'Loi' && j.status !== 'DaHuy')
+      throw new AppError('ERR-GEN-400', { chiTiet: 'chỉ thử lại job Loi/DaHuy' });
     const g = (await d.db.select().from(games).where(eq(games.id, j.gameId)))[0];
     if (!g || g.status === 'DaXoa') throw new AppError('ERR-GEN-404');
     const out = await createJob(d, me(req), g, j.type, {
@@ -85,7 +95,14 @@ export function adminOpsRoutes(app: FastifyInstance, d: AppDeps, lat: Latency): 
       retryOf: j.id,
       requestedBy: j.requestedBy,
     });
-    await audit(d, { userId: me(req).id, action: 'job_retry_admin', objectType: 'job', objectId: j.id, after: { reason: why, newJobId: out.job.id }, ...ctx(req) });
+    await audit(d, {
+      userId: me(req).id,
+      action: 'job_retry_admin',
+      objectType: 'job',
+      objectId: j.id,
+      after: { reason: why, newJobId: out.job.id },
+      ...ctx(req),
+    });
     return reply.code(202).send({ status: out.job.status, jobId: out.job.id });
   });
 
@@ -100,7 +117,12 @@ export function adminOpsRoutes(app: FastifyInstance, d: AppDeps, lat: Latency): 
     if (q['objectType']) cond.push(eq(auditLog.objectType, q['objectType']));
     if (q['object']) cond.push(eq(auditLog.objectId, q['object']));
     if (q['format'] === 'csv') {
-      const rows = await d.db.select().from(auditLog).where(and(...cond)).orderBy(desc(auditLog.id)).limit(CSV_MAX);
+      const rows = await d.db
+        .select()
+        .from(auditLog)
+        .where(and(...cond))
+        .orderBy(desc(auditLog.id))
+        .limit(CSV_MAX);
       const head = 'id,at,user_id,action,object_type,object_id,before,after,ip,request_id';
       const body = rows.map((r) =>
         [r.id, r.at.toISOString(), r.userId, r.action, r.objectType, r.objectId, r.before, r.after, r.ip, r.requestId]
@@ -113,7 +135,12 @@ export function adminOpsRoutes(app: FastifyInstance, d: AppDeps, lat: Latency): 
         .send('﻿' + [head, ...body].join('\r\n') + '\r\n');
     }
     if (q['before'] && /^\d+$/.test(q['before'])) cond.push(lt(auditLog.id, Number(q['before'])));
-    const rows = await d.db.select().from(auditLog).where(and(...cond)).orderBy(desc(auditLog.id)).limit(101);
+    const rows = await d.db
+      .select()
+      .from(auditLog)
+      .where(and(...cond))
+      .orderBy(desc(auditLog.id))
+      .limit(101);
     const items = rows.slice(0, 100).map((r) => ({ ...r, at: r.at.toISOString() }));
     const last = items.at(-1);
     return rows.length > 100 && last ? { items, next: String(last.id) } : { items };
@@ -154,7 +181,9 @@ export function adminOpsRoutes(app: FastifyInstance, d: AppDeps, lat: Latency): 
   // EP-WEB-35 (FR-WEB-06, 07): mặc định ('*') + theo người; đổi có hiệu lực ngay (đọc thẳng CSDL mỗi lần kiểm).
   app.get('/api/admin/quotas', { config: { action: 'admin.quotas' } }, async () => {
     const rows = await d.db.select().from(quotas);
-    return { items: rows.map((r) => ({ ...r, aiUsdPerDay: Number(r.aiUsdPerDay), updatedAt: r.updatedAt.toISOString() })) };
+    return {
+      items: rows.map((r) => ({ ...r, aiUsdPerDay: Number(r.aiUsdPerDay), updatedAt: r.updatedAt.toISOString() })),
+    };
   });
   app.put('/api/admin/quotas', { config: { action: 'admin.quotas' } }, async (req) => {
     const b = (req.body ?? {}) as { users?: unknown };
@@ -163,22 +192,39 @@ export function adminOpsRoutes(app: FastifyInstance, d: AppDeps, lat: Latency): 
     const num = (v: unknown, lo: number, hi: number, f: string) => {
       if (v === undefined) return undefined;
       const n = Number(v);
-      if (!Number.isFinite(n) || n < lo || n > hi) throw new AppError('ERR-GEN-400', { chiTiet: `${f} ${lo}–${hi}` }, `/${f}`);
+      if (!Number.isFinite(n) || n < lo || n > hi)
+        throw new AppError('ERR-GEN-400', { chiTiet: `${f} ${lo}–${hi}` }, `/${f}`);
       return n;
     };
     for (const raw of b.users as Record<string, unknown>[]) {
       const userId = raw['userId'];
-      if (typeof userId !== 'string' || userId === '') throw new AppError('ERR-GEN-400', { chiTiet: 'userId' }, '/userId');
+      if (typeof userId !== 'string' || userId === '')
+        throw new AppError('ERR-GEN-400', { chiTiet: 'userId' }, '/userId');
       const set = {
-        ...(num(raw['aiUsdPerDay'], 0, 1000, 'aiUsdPerDay') !== undefined ? { aiUsdPerDay: String(raw['aiUsdPerDay']) } : {}),
-        ...(num(raw['concurrentJobs'], 0, 20, 'concurrentJobs') !== undefined ? { concurrentJobs: Number(raw['concurrentJobs']) } : {}),
+        ...(num(raw['aiUsdPerDay'], 0, 1000, 'aiUsdPerDay') !== undefined
+          ? { aiUsdPerDay: String(raw['aiUsdPerDay']) }
+          : {}),
+        ...(num(raw['concurrentJobs'], 0, 20, 'concurrentJobs') !== undefined
+          ? { concurrentJobs: Number(raw['concurrentJobs']) }
+          : {}),
         ...(num(raw['storageGb'], 0, 10_000, 'storageGb') !== undefined ? { storageGb: Number(raw['storageGb']) } : {}),
         ...(num(raw['maxGames'], 0, 1000, 'maxGames') !== undefined ? { maxGames: Number(raw['maxGames']) } : {}),
       };
       const before = (await d.db.select().from(quotas).where(eq(quotas.userId, userId)))[0] ?? null;
       const values = { ...set, updatedBy: me(req).id, updatedAt: new Date(d.now()) };
-      await d.db.insert(quotas).values({ userId, ...values }).onConflictDoUpdate({ target: quotas.userId, set: values });
-      await audit(d, { userId: me(req).id, action: 'quota_change', objectType: 'user', objectId: userId, before, after: set, ...ctx(req) });
+      await d.db
+        .insert(quotas)
+        .values({ userId, ...values })
+        .onConflictDoUpdate({ target: quotas.userId, set: values });
+      await audit(d, {
+        userId: me(req).id,
+        action: 'quota_change',
+        objectType: 'user',
+        objectId: userId,
+        before,
+        after: set,
+        ...ctx(req),
+      });
     }
     return { ok: true };
   });
@@ -194,7 +240,8 @@ export function adminOpsRoutes(app: FastifyInstance, d: AppDeps, lat: Latency): 
   const parseAnn = (body: unknown) => {
     const b = (body ?? {}) as Record<string, unknown>;
     const text = typeof b['text'] === 'string' ? b['text'].trim() : '';
-    if (text.length < 1 || text.length > 200) throw new AppError('ERR-GEN-400', { chiTiet: 'nội dung 1–200 ký tự' }, '/text');
+    if (text.length < 1 || text.length > 200)
+      throw new AppError('ERR-GEN-400', { chiTiet: 'nội dung 1–200 ký tự' }, '/text');
     const level = b['level'] === 'CanhBao' ? 'CanhBao' : b['level'] === 'ThongTin' ? 'ThongTin' : null;
     if (!level) throw new AppError('ERR-GEN-400', { chiTiet: 'level ThongTin|CanhBao' }, '/level');
     const from = new Date(String(b['showFrom'] ?? ''));
@@ -204,13 +251,31 @@ export function adminOpsRoutes(app: FastifyInstance, d: AppDeps, lat: Latency): 
     return { text, level, showFrom: from, showUntil: until } as const;
   };
   app.get('/api/admin/announcements', { config: { action: 'admin.announce' } }, async () => ({
-    items: (await d.db.select().from(announcements).where(isNull(announcements.deletedAt)).orderBy(desc(announcements.showFrom))).map(toAnn),
+    items: (
+      await d.db
+        .select()
+        .from(announcements)
+        .where(isNull(announcements.deletedAt))
+        .orderBy(desc(announcements.showFrom))
+    ).map(toAnn),
   }));
   app.post('/api/admin/announcements', { config: { action: 'admin.announce' } }, async (req, reply) => {
     const a = parseAnn(req.body);
-    const row = (await d.db.insert(announcements).values({ id: d.newId(), ...a, createdBy: me(req).id }).returning())[0];
+    const row = (
+      await d.db
+        .insert(announcements)
+        .values({ id: d.newId(), ...a, createdBy: me(req).id })
+        .returning()
+    )[0];
     if (!row) throw new AppError('ERR-GEN-500', { requestId: req.id });
-    await audit(d, { userId: me(req).id, action: 'announce', objectType: 'announcement', objectId: row.id, after: { text: a.text, level: a.level }, ...ctx(req) });
+    await audit(d, {
+      userId: me(req).id,
+      action: 'announce',
+      objectType: 'announcement',
+      objectId: row.id,
+      after: { text: a.text, level: a.level },
+      ...ctx(req),
+    });
     return reply.code(201).send(toAnn(row));
   });
   app.patch('/api/admin/announcements/:aid', { config: { action: 'admin.announce' } }, async (req) => {
@@ -218,13 +283,29 @@ export function adminOpsRoutes(app: FastifyInstance, d: AppDeps, lat: Latency): 
     const id = (req.params as { aid: string }).aid;
     const r = await d.db.update(announcements).set(a).where(eq(announcements.id, id)).returning();
     if (!r[0]) throw new AppError('ERR-GEN-404');
-    await audit(d, { userId: me(req).id, action: 'announce', objectType: 'announcement', objectId: id, after: { text: a.text, level: a.level }, ...ctx(req) });
+    await audit(d, {
+      userId: me(req).id,
+      action: 'announce',
+      objectType: 'announcement',
+      objectId: id,
+      after: { text: a.text, level: a.level },
+      ...ctx(req),
+    });
     return toAnn(r[0]);
   });
   app.delete('/api/admin/announcements/:aid', { config: { action: 'admin.announce' } }, async (req, reply) => {
     const id = (req.params as { aid: string }).aid;
-    await d.db.update(announcements).set({ deletedAt: new Date(d.now()) }).where(eq(announcements.id, id));
-    await audit(d, { userId: me(req).id, action: 'announce_delete', objectType: 'announcement', objectId: id, ...ctx(req) });
+    await d.db
+      .update(announcements)
+      .set({ deletedAt: new Date(d.now()) })
+      .where(eq(announcements.id, id));
+    await audit(d, {
+      userId: me(req).id,
+      action: 'announce_delete',
+      objectType: 'announcement',
+      objectId: id,
+      ...ctx(req),
+    });
     return reply.code(204).send();
   });
   app.get('/api/announcements', { config: { action: 'authenticated' } }, async () => {

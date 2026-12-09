@@ -7,7 +7,14 @@ import type { ObjectDiff, Page, VersionView } from '@gamestudio/web-shared';
 import { api } from '../api.js';
 import { useEvents } from '../sse.js';
 
-const SRC: Record<string, string> = { chat: 'chat', editor: 'editor', json: 'JSON', restore: 'khôi phục', import: 'nhập', upgrade: 'nâng cấp' };
+const SRC: Record<string, string> = {
+  chat: 'chat',
+  editor: 'editor',
+  json: 'JSON',
+  restore: 'khôi phục',
+  import: 'nhập',
+  upgrade: 'nâng cấp',
+};
 const KIND: Record<string, string> = { add: 'thêm', remove: 'xoá', change: 'đổi' };
 const fmt = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' });
 
@@ -45,7 +52,11 @@ export function VersionsPanel({ gameId, canEdit }: { gameId: string; canEdit: bo
   return (
     <div>
       <div className="row">
-        <button className="ghost" disabled={sel.length !== 2} onClick={() => void compare().catch((e: Error) => setMsg(e.message))}>
+        <button
+          className="ghost"
+          disabled={sel.length !== 2}
+          onClick={() => void compare().catch((e: Error) => setMsg(e.message))}
+        >
           So sánh 2 mốc đã chọn
         </button>
       </div>
@@ -77,7 +88,10 @@ export function VersionsPanel({ gameId, canEdit }: { gameId: string; canEdit: bo
             {v.summary}
             {canEdit && (
               <span className="row">
-                <button className="ghost" onClick={() => void act(() => api('PATCH', `${base}/${v.n}`, { starred: !v.starred }))}>
+                <button
+                  className="ghost"
+                  onClick={() => void act(() => api('PATCH', `${base}/${v.n}`, { starred: !v.starred }))}
+                >
                   {v.starred ? 'Bỏ sao' : 'Gắn sao'}
                 </button>
                 <button

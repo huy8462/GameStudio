@@ -18,7 +18,9 @@ type Data = Record<string, unknown>;
 type View = { id: string; pos: number[]; yaw: number; pitch: number };
 
 function budgetsOf(data: Data | null, tier: string) {
-  const t = ((data?.['budgets.json'] as { tiers?: Record<string, Record<string, number>> } | undefined)?.tiers ?? {})[tier];
+  const t = ((data?.['budgets.json'] as { tiers?: Record<string, Record<string, number>> } | undefined)?.tiers ?? {})[
+    tier
+  ];
   return t ? { drawCalls: t['drawCalls'], tris: t['trisTotal'], memMB: t['memoryMB'], fps: t['fpsTarget'] } : {};
 }
 
@@ -35,7 +37,10 @@ export function PreviewPanel({ gameId }: { gameId: string }) {
   const load = () => api<PreviewInfo>('GET', `${base}/preview`).then(setInfo, (e: Error) => setMsg(e.message));
   useEffect(() => {
     void load();
-    api<{ data: Data }>('GET', `${base}/data`).then((r) => setData(r.data), () => undefined);
+    api<{ data: Data }>('GET', `${base}/data`).then(
+      (r) => setData(r.data),
+      () => undefined,
+    );
   }, [gameId]);
   useEvents(gameId, (e) => {
     if (e.type === 'job.done') void load(); // FR-WEB-16: nạp bản build mới nhất
@@ -83,14 +88,22 @@ export function PreviewPanel({ gameId }: { gameId: string }) {
   return (
     <div className="preview">
       <div className="row wrap">
-        <select aria-label="Chế độ camera" value={s.camera} onChange={(e) => setS((x) => ({ ...x, camera: e.target.value as 'player' | 'qa' }))}>
+        <select
+          aria-label="Chế độ camera"
+          value={s.camera}
+          onChange={(e) => setS((x) => ({ ...x, camera: e.target.value as 'player' | 'qa' }))}
+        >
           <option value="player">Người chơi</option>
           <option value="qa" disabled={views.length === 0}>
             Góc chuẩn QA
           </option>
         </select>
         {s.camera === 'qa' && (
-          <select aria-label="Góc QA" value={s.view ?? ''} onChange={(e) => setS((x) => ({ ...x, view: e.target.value }))}>
+          <select
+            aria-label="Góc QA"
+            value={s.view ?? ''}
+            onChange={(e) => setS((x) => ({ ...x, view: e.target.value }))}
+          >
             <option value="">Chọn góc</option>
             {views.map((v) => (
               <option key={v.id} value={[...v.pos, v.yaw, v.pitch].join(',')}>
@@ -99,7 +112,13 @@ export function PreviewPanel({ gameId }: { gameId: string }) {
             ))}
           </select>
         )}
-        <select aria-label="Zone" value={s.zone ?? ''} onChange={(e) => setS((x) => ({ ...x, ...(e.target.value ? { zone: e.target.value } : { zone: undefined }) }))}>
+        <select
+          aria-label="Zone"
+          value={s.zone ?? ''}
+          onChange={(e) =>
+            setS((x) => ({ ...x, ...(e.target.value ? { zone: e.target.value } : { zone: undefined }) }))
+          }
+        >
           <option value="">Zone xuất phát</option>
           {(world?.zones ?? []).map((z) => (
             <option key={z.id}>{z.id}</option>
@@ -111,7 +130,11 @@ export function PreviewPanel({ gameId }: { gameId: string }) {
             <option key={t.id}>{t.id}</option>
           ))}
         </select>
-        <select aria-label="Giả lập tier" value={s.tier} onChange={(e) => setS((x) => ({ ...x, tier: e.target.value as TierId | 'auto' }))}>
+        <select
+          aria-label="Giả lập tier"
+          value={s.tier}
+          onChange={(e) => setS((x) => ({ ...x, tier: e.target.value as TierId | 'auto' }))}
+        >
           <option value="auto">Tier tự động</option>
           {TIER_IDS.map((t) => (
             <option key={t}>{t}</option>
@@ -143,11 +166,18 @@ export function PreviewPanel({ gameId }: { gameId: string }) {
       {qr && (
         <div className="dialog" role="dialog" aria-label="Mở trên điện thoại">
           {/* SVG do thư viện QR sinh từ URL của chính máy chủ (không có dữ liệu người dùng). */}
-          <img alt="Mã QR mở bản xem trước" src={`data:image/svg+xml;utf8,${encodeURIComponent(qr.svg)}`} width={220} height={220} />
+          <img
+            alt="Mã QR mở bản xem trước"
+            src={`data:image/svg+xml;utf8,${encodeURIComponent(qr.svg)}`}
+            width={220}
+            height={220}
+          />
           <p>
             <a href={qr.url}>{qr.url}</a>
           </p>
-          <p className="muted">Hết hạn {new Date(qr.expiresAt).toLocaleString('vi-VN')}. Số đo trên điện thoại được gửi về Studio.</p>
+          <p className="muted">
+            Hết hạn {new Date(qr.expiresAt).toLocaleString('vi-VN')}. Số đo trên điện thoại được gửi về Studio.
+          </p>
           <button className="ghost" onClick={() => setQr(null)}>
             Đóng
           </button>

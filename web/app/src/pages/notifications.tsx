@@ -66,7 +66,10 @@ export function AnnouncementBar() {
     }
   });
   useEffect(() => {
-    api<{ items: AnnouncementView[] }>('GET', '/api/announcements').then((r) => setItems(r.items), () => undefined);
+    api<{ items: AnnouncementView[] }>('GET', '/api/announcements').then(
+      (r) => setItems(r.items),
+      () => undefined,
+    );
   }, []);
   // Khoá đóng = id + nội dung: sửa nội dung thì hiện lại.
   const keyOf = (a: AnnouncementView) => `${a.id}:${a.text}`;

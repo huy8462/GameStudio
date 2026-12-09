@@ -3,7 +3,16 @@ import { useEffect } from 'react';
 
 export type GsEvent = { type: string; data: Record<string, unknown> };
 
-const TYPES = ['job.created', 'job.started', 'job.progress', 'job.done', 'job.retry', 'data.version', 'status.changed', 'notification'];
+const TYPES = [
+  'job.created',
+  'job.started',
+  'job.progress',
+  'job.done',
+  'job.retry',
+  'data.version',
+  'status.changed',
+  'notification',
+];
 
 export function useEvents(gameId: string | null, on: (e: GsEvent) => void): void {
   useEffect(() => {

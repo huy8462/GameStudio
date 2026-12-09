@@ -153,7 +153,9 @@ export function previewRoutes(app: FastifyInstance, d: AppDeps): void {
     const raw = JSON.stringify(req.body ?? null);
     if (raw.length > 64 * 1024 || typeof req.body !== 'object' || req.body === null)
       throw new AppError('ERR-GEN-400', { chiTiet: 'số đo ≤ 64 KB' });
-    await d.db.insert(perfSamples).values({ id: d.newId(), gameId: c.g, buildId: c.b, sample: req.body, at: new Date(d.now()) });
+    await d.db
+      .insert(perfSamples)
+      .values({ id: d.newId(), gameId: c.g, buildId: c.b, sample: req.body, at: new Date(d.now()) });
     return reply.code(204).send();
   });
 

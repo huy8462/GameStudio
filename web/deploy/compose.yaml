@@ -1,4 +1,4 @@
-# Web Studio W1 (MOD-WEB-31; DDD-08 §10; ADR-032). Chạy: docker compose --env-file .env up -d --build
+# Web Studio W1+W2 (MOD-WEB-31, MOD-WEB-21; DDD-08 §10; ADR-032). Chạy: docker compose --env-file .env up -d --build
 # Bí mật chỉ qua .env (không commit): POSTGRES_PASSWORD, OIDC_CLIENT_SECRET, GEMINI_API_KEY, ELEVENLABS_API_KEY, GS_GATEWAY_TOKEN_API.
 # Claude không chạy trên máy chủ (ADR-035): soạn game qua cầu nối gs-bridge trên máy người dùng.
 name: gamestudio
@@ -31,8 +31,35 @@ services:
       AI_GATEWAY_URL: http://ai-gateway:8081
       GS_GATEWAY_TOKEN_API: ${GS_GATEWAY_TOKEN_API:?đặt trong .env}
       PORT: '8080'
+      GS_OBJECTS_DIR: /srv/gs-objects
+      GS_PREVIEW_SECRET: ${GS_PREVIEW_SECRET:?đặt trong .env, >= 32 ký tự}
+      GS_ENGINE_VERSION: ${GS_ENGINE_VERSION:-0.1.0}
+      GS_OBJECT_CAPACITY_GB: ${GS_OBJECT_CAPACITY_GB:-200}
+    volumes: [objects:/srv/gs-objects]
     depends_on: { db: { condition: service_healthy } }
     networks: [data, app]
+
+  # W2 (MOD-WEB-21, ADR-039): hàng đợi là bảng jobs; worker gọi `engine` qua tiến trình con, không shell.
+  worker:
+    build: { context: ../.., dockerfile: web/deploy/Dockerfile.node }
+    restart: unless-stopped
+    command: ['node', 'web/worker/dist/main.js']
+    stop_grace_period: 30s
+    environment:
+      DATABASE_URL: postgres://gs:${POSTGRES_PASSWORD}@db:5432/gamestudio
+      GS_OBJECTS_DIR: /srv/gs-objects
+      GS_WORK_DIR: /work
+      GS_WORKER_HEAVY: '1'
+      GS_WORKER_LIGHT: '1'
+      # Cho script sao lưu pg-dump.sh chạy trong container này (FR-WEB-44).
+      PGHOST: db
+      PGUSER: gs
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: gamestudio
+      GS_BACKUP_DIR: /srv/gs-backup/db
+    volumes: [objects:/srv/gs-objects, work:/work, '${GS_BACKUP_HOST_DIR:-./backup-data}:/srv/gs-backup']
+    depends_on: { db: { condition: service_healthy } }
+    networks: [data]
 
   ai-gateway:
     build: { context: ../.., dockerfile: web/deploy/Dockerfile.node }
@@ -72,3 +99,5 @@ networks:
 volumes:
   pgdata: {}
   appdist: {}
+  objects: {}
+  work: {}

@@ -38,7 +38,11 @@ async function sumAi(db: Db, fromDay: string): Promise<number> {
   return Number(r[0]?.s ?? 0);
 }
 
-export async function overview(d: AppDeps, apiP95Ms: number | null, capacityBytes: number | null): Promise<AdminOverview> {
+export async function overview(
+  d: AppDeps,
+  apiP95Ms: number | null,
+  capacityBytes: number | null,
+): Promise<AdminOverview> {
   const now = d.now();
   const active = await d.db
     .select({ n: sql<number>`count(*)::int` })
@@ -67,7 +71,8 @@ export async function overview(d: AppDeps, apiP95Ms: number | null, capacityByte
       });
   }
   const env = cnt((x) => x.status === 'Loi' && x.result === 'fail_env');
-  if (env > 0) alerts.push({ kind: 'job_fail_env', severity: 'warn', params: { n: env }, link: '/admin/jobs?status=Loi' });
+  if (env > 0)
+    alerts.push({ kind: 'job_fail_env', severity: 'warn', params: { n: env }, link: '/admin/jobs?status=Loi' });
 
   // Hạn mức AI ≥ 80% hôm nay (chỉ phần máy chủ trả).
   const today = dayVN(now);
@@ -78,7 +83,8 @@ export async function overview(d: AppDeps, apiP95Ms: number | null, capacityByte
     .groupBy(usageRecords.userId);
   if (used.length > 0) {
     const q = await d.db.select().from(quotas);
-    const lim = (u: string) => Number((q.find((x) => x.userId === u) ?? q.find((x) => x.userId === '*'))?.aiUsdPerDay ?? 5);
+    const lim = (u: string) =>
+      Number((q.find((x) => x.userId === u) ?? q.find((x) => x.userId === '*'))?.aiUsdPerDay ?? 5);
     for (const u of used) {
       if (!u.userId) continue;
       const pct = Number(u.s) / lim(u.userId);
@@ -91,7 +97,10 @@ export async function overview(d: AppDeps, apiP95Ms: number | null, capacityByte
         });
     }
   }
-  const hb = await d.db.select().from(opsHeartbeats).where(inArray(opsHeartbeats.key, ['backup.db', 'backup.objects']));
+  const hb = await d.db
+    .select()
+    .from(opsHeartbeats)
+    .where(inArray(opsHeartbeats.key, ['backup.db', 'backup.objects']));
   const lateMs = { 'backup.db': 26 * 3600_000, 'backup.objects': 8 * 86400_000 } as Record<string, number>;
   for (const key of ['backup.db', 'backup.objects']) {
     const h = hb.find((x) => x.key === key);
@@ -104,7 +113,12 @@ export async function overview(d: AppDeps, apiP95Ms: number | null, capacityByte
       });
   }
   if (storagePct !== null && storagePct > 0.8)
-    alerts.push({ kind: 'storage_high', severity: 'warn', params: { pct: Math.round(storagePct * 100) }, link: '/admin/system' });
+    alerts.push({
+      kind: 'storage_high',
+      severity: 'warn',
+      params: { pct: Math.round(storagePct * 100) },
+      link: '/admin/system',
+    });
   alerts.sort((a, b) => RANK[a.severity] - RANK[b.severity]);
 
   return {

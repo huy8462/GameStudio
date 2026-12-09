@@ -90,16 +90,13 @@ export async function estimate(db: Db, type: JobType, zone?: string): Promise<nu
   const rows = await db
     .select({ s: sql<number>`extract(epoch from (${jobs.finishedAt} - ${jobs.startedAt}))` })
     .from(jobs)
-    .where(
-      and(
-        eq(jobs.type, type),
-        eq(jobs.result, 'ok'),
-        ...(zone ? [sql`${jobs.params}->>'zone' = ${zone}`] : []),
-      ),
-    )
+    .where(and(eq(jobs.type, type), eq(jobs.result, 'ok'), ...(zone ? [sql`${jobs.params}->>'zone' = ${zone}`] : [])))
     .orderBy(desc(jobs.finishedAt))
     .limit(20);
-  const v = rows.map((r) => Number(r.s)).filter((x) => Number.isFinite(x) && x >= 0).sort((a, b) => a - b);
+  const v = rows
+    .map((r) => Number(r.s))
+    .filter((x) => Number.isFinite(x) && x >= 0)
+    .sort((a, b) => a - b);
   if (v.length === 0) return DEFAULT_EST[type];
   const m = v.length >> 1;
   return Math.max(1, Math.round(v.length % 2 ? (v[m] ?? 0) : ((v[m - 1] ?? 0) + (v[m] ?? 0)) / 2));
@@ -263,7 +260,12 @@ export async function latestBuild(db: Db, gameId: string): Promise<JobRow | null
         .select()
         .from(jobs)
         .where(
-          and(eq(jobs.gameId, gameId), eq(jobs.type, 'build'), eq(jobs.result, 'ok'), sql`${jobs.outputRef} is not null`),
+          and(
+            eq(jobs.gameId, gameId),
+            eq(jobs.type, 'build'),
+            eq(jobs.result, 'ok'),
+            sql`${jobs.outputRef} is not null`,
+          ),
         )
         .orderBy(desc(jobs.finishedAt))
         .limit(1)

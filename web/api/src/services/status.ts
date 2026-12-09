@@ -43,7 +43,11 @@ async function materialize(d: AppDeps, gameId: string, data: Record<string, unkn
 }
 
 function plan(d: AppDeps, dir: string, tier?: TierId) {
-  const r = planStaleFs({ gameDir: dir, stepsDir: d.config.stepsDir ?? 'engine/build/steps', ...(tier ? { tier } : {}) });
+  const r = planStaleFs({
+    gameDir: dir,
+    stepsDir: d.config.stepsDir ?? 'engine/build/steps',
+    ...(tier ? { tier } : {}),
+  });
   if (!r.ok) throw new Error(`planStale: ${r.error.message}`);
   return r.value;
 }
@@ -83,7 +87,10 @@ async function sources(db: Db, gameId: string) {
         sql`not exists (select 1 from jobs r where r.retry_of = ${jobs.id})`,
       ),
     );
-  const lastJob = await db.select({ t: max(jobs.updatedAt) }).from(jobs).where(eq(jobs.gameId, gameId));
+  const lastJob = await db
+    .select({ t: max(jobs.updatedAt) })
+    .from(jobs)
+    .where(eq(jobs.gameId, gameId));
   // QA mới nhất theo zone: job qa xong (ok → pass, fail_data → fail).
   const qa = await db
     .select({ zone: sql<string>`${jobs.params}->>'zone'`, result: jobs.result, at: jobs.finishedAt })

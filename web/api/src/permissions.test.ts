@@ -76,7 +76,13 @@ describe('ma trận quyền mọi route theo game (FR-WEB-05)', () => {
       for (const [name, p] of Object.entries(who)) {
         const allowed = can(p.role, p.perm, r.action, 'DangLam');
         if (allowed && (r.method === 'DELETE' || r.url.endsWith('/restore') || r.url.endsWith('/duplicate'))) continue;
-        const url = r.url.replace(':id', 'g1').replace(':msgId', 'khong-co').replace(':jobId', 'khong-co').replace(':n', '1').replace(':a', '1').replace(':b', '1');
+        const url = r.url
+          .replace(':id', 'g1')
+          .replace(':msgId', 'khong-co')
+          .replace(':jobId', 'khong-co')
+          .replace(':n', '1')
+          .replace(':a', '1')
+          .replace(':b', '1');
         const res = await t.req(r.method, url, p.cookie, r.method === 'GET' ? undefined : {});
         const blocked =
           res.status === 403 ||

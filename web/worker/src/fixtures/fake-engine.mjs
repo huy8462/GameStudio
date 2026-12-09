@@ -3,24 +3,50 @@ import { mkdirSync, readFileSync, writeFileSync, cpSync } from 'node:fs';
 import { join } from 'node:path';
 
 const [cmd, ...rest] = process.argv.slice(2);
-const arg = (k) => { const i = rest.indexOf(k); return i >= 0 ? rest[i + 1] : undefined; };
-if (cmd === 'doctor') { console.log(JSON.stringify({ ok: true })); process.exit(Number(process.env.FAKE_DOCTOR_EXIT ?? 0)); }
+const arg = (k) => {
+  const i = rest.indexOf(k);
+  return i >= 0 ? rest[i + 1] : undefined;
+};
+if (cmd === 'doctor') {
+  console.log(JSON.stringify({ ok: true }));
+  process.exit(Number(process.env.FAKE_DOCTOR_EXIT ?? 0));
+}
 const game = arg('--game');
 const g = JSON.parse(readFileSync(join(game, 'data/game.json'), 'utf8'));
 const fake = g.fake ?? {};
 process.on('SIGTERM', () => process.exit(143));
-const hasHash = (() => { try { readFileSync(join(game, 'brief/v1/hash.txt')); return true; } catch { return false; } })();
+const hasHash = (() => {
+  try {
+    readFileSync(join(game, 'brief/v1/hash.txt'));
+    return true;
+  } catch {
+    return false;
+  }
+})();
 if (cmd === 'build') {
-  if (!hasHash) { console.error('ERR-INT-06 chưa xác nhận brief'); process.exit(3); }
-  let hits = 0;
-  try { hits = JSON.parse(readFileSync(join(game, 'build/cache/index.json'), 'utf8')).entries.length; } catch {}
+  if (!hasHash) {
+    console.error('ERR-INT-06 chưa xác nhận brief');
+    process.exit(3);
+  }
+  let hits;
+  try {
+    hits = JSON.parse(readFileSync(join(game, 'build/cache/index.json'), 'utf8')).entries.length;
+  } catch {
+    hits = 0;
+  }
   console.error('[terrain.mesh@z1] 50% đang dựng');
   await new Promise((r) => setTimeout(r, fake.sleepMs ?? 0));
   console.error('[terrain.mesh@z1] 100% xong');
   mkdirSync(join(game, 'build/cache'), { recursive: true });
   writeFileSync(join(game, 'build/manifest.json'), JSON.stringify({ zones: ['z1'] }));
   writeFileSync(join(game, 'build/cache/index.json'), JSON.stringify({ entries: [{ step: 'terrain.mesh' }] }));
-  console.log(JSON.stringify({ schema: 'report/1', steps: [{ step: 'terrain.mesh', status: hits ? 'cache' : 'ok' }], args: rest }));
+  console.log(
+    JSON.stringify({
+      schema: 'report/1',
+      steps: [{ step: 'terrain.mesh', status: hits ? 'cache' : 'ok' }],
+      args: rest,
+    }),
+  );
   process.exit(fake.exit ?? 0);
 }
 if (cmd === 'upgrade') {

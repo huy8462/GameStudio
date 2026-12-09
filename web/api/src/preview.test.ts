@@ -15,15 +15,31 @@ beforeAll(async () => {
   chu = await seedUser(t, 'chu@x.vn', 'creator');
   ngoai = await seedUser(t, 'ngoai@x.vn', 'creator');
   await t.d.db.transaction(async (tx) => {
-    await createGame(tx as never, t.d, chu.id, { id: 'g1', name: 'G1', data: { 'game.json': {} }, source: 'import', summary: '' });
+    await createGame(tx as never, t.d, chu.id, {
+      id: 'g1',
+      name: 'G1',
+      data: { 'game.json': {} },
+      source: 'import',
+      summary: '',
+    });
   });
   await t.d.objects.put('private/builds/g1/b1/manifest.json', '{"schema":"manifest/1"}');
   await t.d.objects.put('private/builds/g1/b1/z/core.glb.br', Buffer.from([1, 2, 3]));
   await t.d.objects.put('public/engine/0.1.0/index.html', '<!DOCTYPE html>');
   const now = new Date(t.clock.t);
   await t.d.db.insert(jobs).values({
-    id: 'b1', gameId: 'g1', type: 'build', status: 'Xong', result: 'ok', requestedBy: chu.id, dataVersion: 1,
-    dataHash: 'h', snapshotRef: 's', outputRef: 'private/builds/g1/b1', startedAt: now, finishedAt: now,
+    id: 'b1',
+    gameId: 'g1',
+    type: 'build',
+    status: 'Xong',
+    result: 'ok',
+    requestedBy: chu.id,
+    dataVersion: 1,
+    dataHash: 'h',
+    snapshotRef: 's',
+    outputRef: 'private/builds/g1/b1',
+    startedAt: now,
+    finishedAt: now,
   });
 });
 afterAll(async () => t.close());
@@ -58,7 +74,14 @@ describe('xem trước', () => {
     expect(m.status).toBe(302);
     expect(String(m.headers['location'])).toContain(`perfpost=%2Fapi%2Fpreview%2F${encodeURIComponent(token)}%2Fperf`);
     expect((await t.req('GET', `/api/preview/${token}/manifest.json`)).status).toBe(200);
-    expect((await t.req('POST', `/api/preview/${token}/perf`, undefined, { schema: 'perf-sample/player-1', fps: { avg: 30 } })).status).toBe(204);
+    expect(
+      (
+        await t.req('POST', `/api/preview/${token}/perf`, undefined, {
+          schema: 'perf-sample/player-1',
+          fps: { avg: 30 },
+        })
+      ).status,
+    ).toBe(204);
     expect(await t.d.db.select().from(perfSamples)).toHaveLength(1);
     expect((await t.req('GET', `/api/preview/${token}x/manifest.json`)).status).toBe(410);
     t.clock.t += 25 * 3600_000;

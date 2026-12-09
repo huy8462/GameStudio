@@ -25,7 +25,14 @@ const ALERT: Record<string, string> = {
 };
 
 interface Overview {
-  kpi: { activeUsers7d: number; jobs24h: Record<string, number>; aiUsdToday: number; aiUsd7d: number; storagePct: number | null; apiP95Ms: number | null };
+  kpi: {
+    activeUsers7d: number;
+    jobs24h: Record<string, number>;
+    aiUsdToday: number;
+    aiUsd7d: number;
+    storagePct: number | null;
+    apiP95Ms: number | null;
+  };
   alerts: { kind: string; severity: string; params: Record<string, unknown> }[];
 }
 
@@ -41,14 +48,19 @@ function OverviewTab() {
   return (
     <div>
       <div className="grid kpi">
-        <div className="card">Người dùng hoạt động 7 ngày: <b>{k.activeUsers7d}</b></div>
         <div className="card">
-          Job 24 giờ: <b>{k.jobs24h['ok'] ?? 0}</b> xong · {k.jobs24h['fail'] ?? 0} lỗi · {k.jobs24h['running'] ?? 0} chạy · {k.jobs24h['waiting'] ?? 0} chờ
+          Người dùng hoạt động 7 ngày: <b>{k.activeUsers7d}</b>
+        </div>
+        <div className="card">
+          Job 24 giờ: <b>{k.jobs24h['ok'] ?? 0}</b> xong · {k.jobs24h['fail'] ?? 0} lỗi · {k.jobs24h['running'] ?? 0}{' '}
+          chạy · {k.jobs24h['waiting'] ?? 0} chờ
         </div>
         <div className="card">
           Chi phí AI (máy chủ): hôm nay ${k.aiUsdToday.toFixed(2)} · 7 ngày ${k.aiUsd7d.toFixed(2)}
         </div>
-        <div className="card">Dung lượng: {k.storagePct === null ? 'chưa cấu hình' : `${Math.round(k.storagePct * 100)}%`}</div>
+        <div className="card">
+          Dung lượng: {k.storagePct === null ? 'chưa cấu hình' : `${Math.round(k.storagePct * 100)}%`}
+        </div>
         <div className="card">API P95: {k.apiP95Ms === null ? '—' : `${k.apiP95Ms} ms`}</div>
       </div>
       <h3>Cảnh báo cần xử lý</h3>
@@ -74,7 +86,10 @@ function JobsTab() {
   const [items, setItems] = useState<(JobView & { gameName: string | null; requestedByName: string | null })[]>([]);
   const [status, setStatus] = useState('');
   const [msg, setMsg] = useState('');
-  const load = () => api<{ items: typeof items }>('GET', `/api/admin/jobs${status ? `?status=${status}` : ''}`).then((r) => setItems(r.items));
+  const load = () =>
+    api<{ items: typeof items }>('GET', `/api/admin/jobs${status ? `?status=${status}` : ''}`).then((r) =>
+      setItems(r.items),
+    );
   useEffect(() => void load(), [status]);
   const act = async (id: string, what: 'cancel' | 'retry') => {
     const reason = prompt(what === 'cancel' ? 'Lý do huỷ' : 'Lý do thử lại');
@@ -115,8 +130,11 @@ function JobsTab() {
 
 function GamesTab() {
   const [q, setQ] = useState('');
-  const [items, setItems] = useState<{ id: string; name: string; ownerName: string | null; status: string; bytes: number; updatedAt: string }[]>([]);
-  const load = () => api<{ items: typeof items }>('GET', `/api/admin/games?q=${encodeURIComponent(q)}`).then((r) => setItems(r.items));
+  const [items, setItems] = useState<
+    { id: string; name: string; ownerName: string | null; status: string; bytes: number; updatedAt: string }[]
+  >([]);
+  const load = () =>
+    api<{ items: typeof items }>('GET', `/api/admin/games?q=${encodeURIComponent(q)}`).then((r) => setItems(r.items));
   useEffect(() => void load(), []);
   return (
     <div>
@@ -128,12 +146,20 @@ function GamesTab() {
       </div>
       <table>
         <thead>
-          <tr><th>Game</th><th>Chủ</th><th>Trạng thái</th><th>Dung lượng</th><th>Sửa cuối</th></tr>
+          <tr>
+            <th>Game</th>
+            <th>Chủ</th>
+            <th>Trạng thái</th>
+            <th>Dung lượng</th>
+            <th>Sửa cuối</th>
+          </tr>
         </thead>
         <tbody>
           {items.map((g) => (
             <tr key={g.id}>
-              <td><a href={`#/game/${encodeURIComponent(g.id)}`}>{g.name}</a> <span className="muted">(chỉ đọc)</span></td>
+              <td>
+                <a href={`#/game/${encodeURIComponent(g.id)}`}>{g.name}</a> <span className="muted">(chỉ đọc)</span>
+              </td>
               <td>{g.ownerName}</td>
               <td>{g.status}</td>
               <td>{(g.bytes / 1024 ** 2).toFixed(1)} MB</td>
@@ -147,7 +173,9 @@ function GamesTab() {
 }
 
 function QuotaTab() {
-  const [items, setItems] = useState<{ userId: string; aiUsdPerDay: number; concurrentJobs: number; storageGb: number; maxGames: number }[]>([]);
+  const [items, setItems] = useState<
+    { userId: string; aiUsdPerDay: number; concurrentJobs: number; storageGb: number; maxGames: number }[]
+  >([]);
   const [msg, setMsg] = useState('');
   const load = () => api<{ items: typeof items }>('GET', '/api/admin/quotas').then((r) => setItems(r.items));
   useEffect(() => void load(), []);
@@ -159,13 +187,21 @@ function QuotaTab() {
       setMsg((e as Error).message);
     }
   };
-  const set = (i: number, k: string, v: string) => setItems((o) => o.map((r, j) => (j === i ? { ...r, [k]: Number(v) } : r)));
+  const set = (i: number, k: string, v: string) =>
+    setItems((o) => o.map((r, j) => (j === i ? { ...r, [k]: Number(v) } : r)));
   return (
     <div>
       {msg && <p className="muted">{msg}</p>}
       <table>
         <thead>
-          <tr><th>Người dùng</th><th>AI USD/ngày</th><th>Job đồng thời</th><th>GB</th><th>Số game</th><th /></tr>
+          <tr>
+            <th>Người dùng</th>
+            <th>AI USD/ngày</th>
+            <th>Job đồng thời</th>
+            <th>GB</th>
+            <th>Số game</th>
+            <th />
+          </tr>
         </thead>
         <tbody>
           {items.map((r, i) => (
@@ -173,11 +209,19 @@ function QuotaTab() {
               <td>{r.userId === '*' ? 'Mặc định' : r.userId}</td>
               {(['aiUsdPerDay', 'concurrentJobs', 'storageGb', 'maxGames'] as const).map((k) => (
                 <td key={k}>
-                  <input aria-label={k} type="number" min={0} value={r[k]} onChange={(e) => set(i, k, e.target.value)} />
+                  <input
+                    aria-label={k}
+                    type="number"
+                    min={0}
+                    value={r[k]}
+                    onChange={(e) => set(i, k, e.target.value)}
+                  />
                 </td>
               ))}
               <td>
-                <button className="ghost" onClick={() => void save(r)}>Lưu</button>
+                <button className="ghost" onClick={() => void save(r)}>
+                  Lưu
+                </button>
               </td>
             </tr>
           ))}
@@ -189,7 +233,9 @@ function QuotaTab() {
 
 function AuditTab() {
   const [f, setF] = useState({ from: '', to: '', action: '', object: '' });
-  const [items, setItems] = useState<{ id: number; at: string; userId: string | null; action: string; objectType: string; objectId: string }[]>([]);
+  const [items, setItems] = useState<
+    { id: number; at: string; userId: string | null; action: string; objectType: string; objectId: string }[]
+  >([]);
   const qs = new URLSearchParams(Object.entries(f).filter(([, v]) => v)).toString();
   const load = () => api<{ items: typeof items }>('GET', `/api/admin/audit?${qs}`).then((r) => setItems(r.items));
   useEffect(() => void load(), []);
@@ -198,10 +244,24 @@ function AuditTab() {
       <div className="row wrap">
         <input aria-label="Từ ngày" type="date" value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} />
         <input aria-label="Đến ngày" type="date" value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} />
-        <input aria-label="Hành động" placeholder="Hành động" value={f.action} onChange={(e) => setF({ ...f, action: e.target.value })} />
-        <input aria-label="Đối tượng" placeholder="Id đối tượng" value={f.object} onChange={(e) => setF({ ...f, object: e.target.value })} />
-        <button className="ghost" onClick={() => void load()}>Lọc</button>
-        <a className="btn ghost" href={`/api/admin/audit?${qs}${qs ? '&' : ''}format=csv`}>Xuất CSV</a>
+        <input
+          aria-label="Hành động"
+          placeholder="Hành động"
+          value={f.action}
+          onChange={(e) => setF({ ...f, action: e.target.value })}
+        />
+        <input
+          aria-label="Đối tượng"
+          placeholder="Id đối tượng"
+          value={f.object}
+          onChange={(e) => setF({ ...f, object: e.target.value })}
+        />
+        <button className="ghost" onClick={() => void load()}>
+          Lọc
+        </button>
+        <a className="btn ghost" href={`/api/admin/audit?${qs}${qs ? '&' : ''}format=csv`}>
+          Xuất CSV
+        </a>
       </div>
       <table>
         <tbody>
@@ -210,7 +270,9 @@ function AuditTab() {
               <td>{new Date(r.at).toLocaleString('vi-VN')}</td>
               <td>{r.userId}</td>
               <td>{r.action}</td>
-              <td>{r.objectType}:{r.objectId}</td>
+              <td>
+                {r.objectType}:{r.objectId}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -223,7 +285,8 @@ function AnnounceTab() {
   const [items, setItems] = useState<AnnouncementView[]>([]);
   const [a, setA] = useState({ text: '', level: 'ThongTin', showFrom: '', showUntil: '' });
   const [msg, setMsg] = useState('');
-  const load = () => api<{ items: AnnouncementView[] }>('GET', '/api/admin/announcements').then((r) => setItems(r.items));
+  const load = () =>
+    api<{ items: AnnouncementView[] }>('GET', '/api/admin/announcements').then((r) => setItems(r.items));
   useEffect(() => void load(), []);
   const create = async () => {
     try {
@@ -241,13 +304,29 @@ function AnnounceTab() {
   return (
     <div>
       <div className="row wrap">
-        <input aria-label="Nội dung" maxLength={200} placeholder="Nội dung (≤ 200 ký tự)" value={a.text} onChange={(e) => setA({ ...a, text: e.target.value })} />
+        <input
+          aria-label="Nội dung"
+          maxLength={200}
+          placeholder="Nội dung (≤ 200 ký tự)"
+          value={a.text}
+          onChange={(e) => setA({ ...a, text: e.target.value })}
+        />
         <select aria-label="Mức" value={a.level} onChange={(e) => setA({ ...a, level: e.target.value })}>
           <option value="ThongTin">Thông tin</option>
           <option value="CanhBao">Cảnh báo</option>
         </select>
-        <input aria-label="Hiện từ" type="datetime-local" value={a.showFrom} onChange={(e) => setA({ ...a, showFrom: e.target.value })} />
-        <input aria-label="Hiện đến" type="datetime-local" value={a.showUntil} onChange={(e) => setA({ ...a, showUntil: e.target.value })} />
+        <input
+          aria-label="Hiện từ"
+          type="datetime-local"
+          value={a.showFrom}
+          onChange={(e) => setA({ ...a, showFrom: e.target.value })}
+        />
+        <input
+          aria-label="Hiện đến"
+          type="datetime-local"
+          value={a.showUntil}
+          onChange={(e) => setA({ ...a, showUntil: e.target.value })}
+        />
         <button onClick={() => void create()}>Đăng</button>
       </div>
       {msg && <p className="alert">{msg}</p>}
@@ -274,7 +353,13 @@ export function AdminOps() {
     <div className="card">
       <div className="tabs" role="tablist">
         {TABS.map(([id, label]) => (
-          <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>
+          <button
+            key={id}
+            role="tab"
+            aria-selected={tab === id}
+            className={tab === id ? 'on' : ''}
+            onClick={() => setTab(id)}
+          >
             {label}
           </button>
         ))}
