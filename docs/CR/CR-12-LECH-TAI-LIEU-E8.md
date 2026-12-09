@@ -4,7 +4,7 @@
 |---|---|
 | Mã | CR-12 |
 | Yêu cầu | Huy chọn "Chờ có Web Studio" cho game thứ hai (09/12/2026); làm trọn giai đoạn, duyệt một lần |
-| Trạng thái | **Chờ duyệt** (cùng G-E8) |
+| Trạng thái | **Đã duyệt và đã áp** (Huy duyệt 09/12/2026) |
 | Người soạn | Claude, 09/12/2026 |
 | ADR kèm | Không |
 
@@ -28,3 +28,7 @@ gói nào. Huy chọn để game thứ hai tới khi có Web Studio. E8 còn: đ
 ## 3. Tác động
 
 Không đổi công nghệ, không đổi schema dữ liệu game. Truy vết: chạy lại `ddd-trace.py`, `srs-trace.py` khi áp.
+
+## 4. Đã áp
+
+Huy duyệt 09/12/2026 ("Gộp PR 2 và duyệt CR-12"). Tài liệu đã sửa, mỗi tài liệu có dòng lịch sử "CR-12 (Huy duyệt 09/12/2026)": BRD-00 1.3, SRS-00 1.6, SRS-09 1.5, DDD-02 1.8, DDD-04 1.10, DDD-05 1.7.

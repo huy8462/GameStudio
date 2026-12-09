@@ -8,7 +8,7 @@ autoChecks:
   - { id: c4, desc: "Tài liệu làm game mới", result: dat, evidence: "docs/huong-dan/LAM-GAME-MOI.md (T-0066)" }
 manualChecks:
   - { id: c5, desc: "A56: số đo 4 tier (c1 tam giác ≤ 650k, navOver100 = 0) và khung lúc nơi trú hiện" }
-  - { id: m1, desc: "Duyệt CR-12" }
+  - { id: m1, desc: "Duyệt CR-12", result: dat, evidence: "Huy duyệt 09/12/2026, đã áp" }
 risks:
   - "Khung > 100 ms lúc dựng lại NavMesh chỉ đo được trên máy dev không GPU (4 khung, dài nhất 134 ms; dựng ban đầu cùng máy 4832 khung, 300 ms): số thật chờ A56."
   - "Game thứ hai (BO-01, BO-02, BO-03 phần E8, BO-09) chưa kiểm chứng: dời tới khi có Web Studio (CR-12)."
@@ -18,7 +18,7 @@ status: da_qua
 huyGate: { by: Huy, at: "2026-12-09T23:20", note: "Duyệt G-E8" }
 conditions:
   - "Số A56 4 tier + khung lúc lợp mái nơi trú (c5) gửi sau"
-  - "CR-12 chờ Huy duyệt riêng"
+  - "CR-12 đã duyệt và đã áp 09/12/2026; còn lại số A56 c5"
 ---
 
 # Báo cáo cổng G-E8 (đã qua có điều kiện 09/12/2026)

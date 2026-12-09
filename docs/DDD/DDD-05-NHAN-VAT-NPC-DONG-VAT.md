@@ -3,7 +3,7 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | DDD-05 |
-| Phiên bản | 1.6 |
+| Phiên bản | 1.7 |
 | Ngày | 09/12/2026 |
 | Tài liệu cha | DDD-00 `DDD-00-TONG-QUAN.md` |
 | TSD nguồn | TSD-05 v1.2 (IF-CHR-01…04, SCH-CHR-01…06, ALG-CHR-01…16, TST-CHR-01…10) |
@@ -34,7 +34,7 @@ Thiết kế chi tiết người chơi (controller viên nang, camera), khung x�
 | MOD-CHR-07 | `NpcAi/Graph/{GraphLoader.cs, GraphCompile.cs}`; kiểm tĩnh và gộp `extends` chạy ở build/Web Studio (`engine/shared/behavior/src/{check.ts, extends.ts}`) | Nạp graph đã gộp, biên dịch điều kiện bằng `Shared/Expr` C# |
 | MOD-CHR-08 | `NpcAi/Actions/{Idle, Patrol, Wander, Goto, Follow, React, Graze, Rest, Herd, Flee, AnimalAction}.cs`, `NpcAi/Actions/ActionRegistry.cs` | Thư viện hành động (`ActionImpl`). CR-08: E4 dùng hành vi tối giản trong AnimalSystem (nghỉ, lang thang, chạy trốn, bay/bơi vòng); thư viện hành động ở E6. CR-10 (T-0057, T-0058): `NpcAi/Agents/{Agent,AnimalBrain,NpcBrain}.cs`: lịch trình NPC (idle/wander/goto/patrol/follow) thay máy trạng thái khai báo, quay nhìn bằng thân; đàn theo con đầu, gà tán loạn rồi tụ lại, chim boids, cá ràng buộc mask; hoãn: graph hành vi đầy đủ, đám đông, perch, nhận chủ |
 | MOD-CHR-09 | `NpcAi/Scheduler.cs` | Phân nhóm LOD hành vi, xoay vòng, nhảy cóc. CR-10 (T-0058): LOD hành vi trong `AnimalSystem` (< 30 m mỗi khung, 30–80 m 8 Hz, > 80 m 2 Hz, dt dồn) |
-| MOD-CHR-10 | `NpcAi/Nav/NavService.cs`, `NpcAi/Nav/NavMeshZoneBuilder.cs` | `NavService` bọc Unity AI Navigation (`NavMesh.CalculatePath`, `NavMeshAgent`); dựng `NavMeshData` theo ô bất đồng bộ lúc nạp zone, giữ trong phiên (CR-02, POC-U1). CR-10 (T-0060): sửa dựng NavMesh theo lát (bao tăng dần, lát sau không xoá lát trước) và id họ tác nhân âm (`NavMeshZoneBuilder.NoAgent`) CR-11 (T-0061): lát NavMesh Web 12,8 m (một ô Recast); NavMesh đồ bố trí dựng sau khi nạp xong, nguồn cả zone, chặn nước sâu. Hoãn: chưa cập nhật khi vật `visibleIf` hiện ra. |
+| MOD-CHR-10 | `NpcAi/Nav/NavService.cs`, `NpcAi/Nav/NavMeshZoneBuilder.cs` | `NavService` bọc Unity AI Navigation (`NavMesh.CalculatePath`, `NavMeshAgent`); dựng `NavMeshData` theo ô bất đồng bộ lúc nạp zone, giữ trong phiên (CR-02, POC-U1). CR-10 (T-0060): sửa dựng NavMesh theo lát (bao tăng dần, lát sau không xoá lát trước) và id họ tác nhân âm (`NavMeshZoneBuilder.NoAgent`) CR-11 (T-0061): lát NavMesh Web 12,8 m (một ô Recast); NavMesh đồ bố trí dựng sau khi nạp xong, nguồn cả zone, chặn nước sâu. CR-12 (T-0065): vật `visibleIf` hiện/ẩn → `NavService.ColliderToggled` → `NavMeshZoneBuilder.SetSource` thêm/bớt nguồn collider (`NavZoneSources.FromCollider`), `NavTileQueue.Invalidate` dựng lại ô chạm (lề 4 m) bằng một lần gọi với bao đã dựng. |
 | MOD-CHR-11 | `NpcAi/Perception.cs`, `NpcAi/Personality.cs` | Nhận thức người chơi, tham số tính cách |
 | MOD-CHR-12 | `NpcAi/Herd.cs`, `NpcAi/Poultry.cs` | Đàn thú, gia cầm tán loạn/tụ lại |
 | MOD-CHR-13 | `NpcAi/FlockBirds.cs`, `NpcAi/SpatialHash.cs` | Boids chim 3D, đậu/cất cánh, sprite xa |
@@ -286,6 +286,8 @@ envFor(a): ident(hour) = clock.hour; call(dist) = |player - pos[a]| (bình phư�
 ### PSC-CHR-07 Tìm đường, tránh nhau, kẹt (ALG-CHR-07)
 
 > CR-11 (T-0061): bot và NPC né vật cản cục bộ khi lệch đường.
+>
+> CR-12 (T-0065): nguồn NavMesh đồ bố trí theo trạng thái `visibleIf` lúc nạp (đánh giá trước `PendingLoads = 0`), hết đua với khung đầu (nguyên nhân cặp bot lệch 3 m); vật hiện/ẩn sau đó dựng lại các ô chạm.
 ```
 dựng navmesh (CR-02, POC-U1: dựng một lần cả zone mất 1,8 s chặn luồng chính trên A56):
   lúc nạp zone: với mỗi agentType có trong nav/sources.json: NavMeshBuildSettings {agentRadius, agentHeight, agentSlope: maxSlope, agentClimb: maxClimb, voxelSize: 0.2, tileSize: 64 voxel}
@@ -464,3 +466,4 @@ Pool 8 `AudioSource` 3D (`spatialBlend = 1`, rolloff tuyến tính; tier Thấp 
 | 1.4 | 30/11/2026 | Claude | CR-08 (Huy duyệt 30/11/2026): MOD-CHR-03, 04, 08, DTO-CHR-03, CFG-CHR-06 (khung xương 6 họ, động vật E4; T-0040, T-0046, T-0047) |
 | 1.5 | 02/12/2026 | Claude | CR-10 (Huy duyệt 02/12/2026): MOD-CHR-08, 09, 10, DTO-CHR-02, 03 (T-0057…T-0060) |
 | 1.6 | 09/12/2026 | Claude | CR-11 (Huy duyệt 09/12/2026): MOD-CHR-05, 10, 19, EP-CHR-02, DTO-CHR-03, PSC-CHR-07, 15 (đám đông instancing, lát NavMesh, san_dem; T-0061, T-0063, T-0064) |
+| 1.7 | 09/12/2026 | Claude | CR-12 (Huy duyệt 09/12/2026): MOD-CHR-10, PSC-CHR-07 (NavMesh theo `visibleIf` lúc nạp và khi hiện/ẩn; T-0065) |
