@@ -25,6 +25,9 @@ namespace GameStudio
         /// <summary>T-0065: việc (ô × họ) dựng lại vì nguồn đổi: một lần gọi với bao đã dựng, không chia lát.</summary>
         public readonly HashSet<int> Rebuild = new HashSet<int>();
         public int Rebuilds;
+        /// <summary>T-0065: khung dài nhất (ms) và số khung &gt; 100 ms khi dựng lại sau lần đổi nguồn đầu tiên.</summary>
+        public double RebuildFrameMsMax, RebuildCallMsMax;
+        public int RebuildFramesOver100;
         public bool Attached;
         // Số đo (ms, tính từ lúc zone nạp xong).
         public double StartMs, PlayerTileMs = -1, ZoneMs = -1, JobMsMax, CallMsMax, FrameMsMax;
@@ -146,6 +149,7 @@ namespace GameStudio
                 n.FrameMsMax = System.Math.Max(n.FrameMsMax, ms);
                 if (ms > 33.4) n.FramesOver33++;
                 if (ms > 100) n.FramesOver100++;
+                if (n.Rebuilds > 0) { n.RebuildFrameMsMax = System.Math.Max(n.RebuildFrameMsMax, ms); if (ms > 100) n.RebuildFramesOver100++; }
                 if (playing) { n.FrameMsMaxPlaying = System.Math.Max(n.FrameMsMaxPlaying, ms); if (ms > 100) n.FramesOver100Playing++; }
             }
             var pt = TileOf(n.Doc, player);
@@ -194,6 +198,7 @@ namespace GameStudio
             double t0 = NowMs;
             op = NavMeshBuilder.UpdateNavMeshDataAsync(n.Data[job.Agent], s, scratch, b);
             n.CallMsMax = System.Math.Max(n.CallMsMax, NowMs - t0);
+            if (n.Rebuilds > 0) n.RebuildCallMsMax = System.Math.Max(n.RebuildCallMsMax, NowMs - t0);
         }
 
         NavMeshBuildSettings Settings(AgentSpec a, float voxel)

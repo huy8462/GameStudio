@@ -1,7 +1,7 @@
 // T-0055 (FR-RTM-18, 22; MOD-RTM-10; SCR-RTM-02…05). Cầu giao diện: HUD, menu, cài đặt, credit vẽ bằng HTML trên trang
 // (WebGLTemplates/GameStudio/gs-hud.js) thay UI Toolkit (CR-10: chữ tiếng Việt, cỡ ≥ 16 px CSS, không tốn draw call).
 // Player gửi {t:'hud', action, quests, items} khi đổi (nhãn điểm tương tác hiện tại, GameState.Version) và {t:'info', text}
-// khi show_info; trang gửi lại UiCommand: interact | volume:<0..1> | sens:<0,5..2>.
+// khi show_info; trang gửi lại UiCommand: interact | volume:<0..1> | sens:<0,5..2> (T-0065: mode=test thêm setflag, navprobe: QaProbe).
 using System.Globalization;
 using System.Text;
 using UnityEngine;
@@ -14,12 +14,14 @@ namespace GameStudio
         public override int Order => GameStudio.Order.UiAudio - 1;
 
         EngineContext ctx;
+        static EngineContext cur; // T-0065: lệnh kiểm QaProbe (mode=test)
         string lastAction = "\0";
         int lastVersion = -1;
 
         public override void Init(EngineContext c)
         {
             ctx = c;
+            cur = c;
             InteractionSystem.OnInfo += text => GsBridge.Ui("{\"t\":\"info\",\"text\":" + Q(text) + "}");
         }
 
@@ -28,6 +30,7 @@ namespace GameStudio
             if (string.IsNullOrEmpty(cmd)) return;
             int i = cmd.IndexOf(':');
             string k = i < 0 ? cmd : cmd.Substring(0, i);
+            if (QaProbe.Try(cur, k, i < 0 ? "" : cmd.Substring(i + 1))) return;
             float v = i < 0 ? 0f : float.TryParse(cmd.Substring(i + 1), NumberStyles.Float, CultureInfo.InvariantCulture, out var f) ? f : 0f;
             switch (k)
             {

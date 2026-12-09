@@ -102,7 +102,7 @@ namespace GameStudio
             var n = Service.Builder.Active;
             if (n == null || ctx.Perf == null) return;
             // Ghi khi có mốc mới (ô người chơi xong, zone xong), không tạo chuỗi mỗi khung.
-            string key = n.Id + n.Jobs / 8 + (n.PlayerTileMs >= 0) + (n.ZoneMs >= 0);
+            string key = n.Id + n.Jobs / 8 + (n.PlayerTileMs >= 0) + (n.ZoneMs >= 0) + n.Rebuilds;
             if (key == reported) return;
             reported = key;
             ctx.Perf.Extra["navmesh"] = Json(n);
@@ -159,7 +159,8 @@ namespace GameStudio
             ",\"navmeshTileMsMax\":" + F(n.JobMsMax) + ",\"callMsMax\":" + F(n.CallMsMax) +
             ",\"frameMsMaxWhileBuilding\":" + F(n.FrameMsMax) +
             ",\"framesOver33\":" + n.FramesOver33 + ",\"framesOver100\":" + n.FramesOver100 +
-            ",\"frameMsMaxPlaying\":" + F(n.FrameMsMaxPlaying) + ",\"framesOver100Playing\":" + n.FramesOver100Playing + "}";
+            ",\"frameMsMaxPlaying\":" + F(n.FrameMsMaxPlaying) + ",\"framesOver100Playing\":" + n.FramesOver100Playing +
+            ",\"rebuilds\":" + n.Rebuilds + ",\"rebuildFrameMsMax\":" + F(n.RebuildFrameMsMax) + ",\"rebuildFramesOver100\":" + n.RebuildFramesOver100 + "}"; // T-0065
     }
 
     /// <summary>Đẩy việc dựng NavMesh mỗi khung, độc lập với trạng thái Engine.</summary>

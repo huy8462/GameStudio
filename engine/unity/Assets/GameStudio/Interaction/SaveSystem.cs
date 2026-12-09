@@ -113,6 +113,7 @@ namespace GameStudio
                 if (i >= 0 && q >= 0) s.QuestV[i] = (byte)q;
             }
             foreach (var kv in Obj(o, "items")) { int i = s.Items.IndexOf(kv.Key); if (i >= 0 && kv.Value is double d) s.ItemV[i] = (int)d; }
+            s.Touch(); // T-0065: trước đây không tăng Version → vật visibleIf (nơi trú) không hiện sau khi nạp bản lưu
             var done = MiniJson.Arr(o.TryGetValue("done", out var dv) ? dv : null);
             if (done != null && InteractionSystem.Instance != null)
                 foreach (var pt in InteractionSystem.Instance.Points) if (done.Contains(pt.Id)) pt.Done = true;
