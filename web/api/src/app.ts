@@ -9,6 +9,8 @@ import type { AppDeps } from './deps.js';
 import { guards } from './http/guards.js';
 import './http/types.js';
 import { adminRoutes } from './routes/admin.js';
+import { adminOpsRoutes } from './routes/admin-ops.js';
+import { Latency } from './services/metrics.js';
 import { authRoutes } from './routes/auth.js';
 import { gameRoutes } from './routes/games.js';
 import { jobRoutes } from './routes/jobs.js';
@@ -35,6 +37,10 @@ export async function buildApp(d: AppDeps, opts: { logger?: boolean } = {}): Pro
     reply.header('cache-control', 'no-store');
   });
   app.addHook('preHandler', guards(d));
+  const lat = new Latency();
+  app.addHook('onResponse', async (req, reply) => {
+    if (req.url.startsWith('/api/') && !req.url.includes('/events')) lat.record(d.now(), reply.elapsedTime);
+  });
 
   app.setErrorHandler((e, req, reply) => {
     const send = (code: AppError['code'], http: number, params: Record<string, unknown> = {}, field?: string) => {
@@ -67,6 +73,7 @@ export async function buildApp(d: AppDeps, opts: { logger?: boolean } = {}): Pro
   app.get('/api/health', { config: { action: 'public' } }, async () => ({ ok: true }));
   authRoutes(app, d);
   adminRoutes(app, d);
+  adminOpsRoutes(app, d, lat);
   gameRoutes(app, d);
   jobRoutes(app, d);
   versionRoutes(app, d);

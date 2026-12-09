@@ -21,6 +21,8 @@ export interface ApiConfig {
   stepsDir?: string;
   /** Khoá ký token xem trước điện thoại + perf (≥ 32 byte; PSC-WEB-14). */
   previewSecret?: string;
+  /** Dung lượng kho đối tượng (byte) để tính storagePct (GS_OBJECT_CAPACITY_GB). */
+  objectCapacityBytes?: number;
   /** Phiên bản engine hiện hành (cờ Cần nâng cấp, FR-WEB-68). */
   engineVersion?: string;
 }

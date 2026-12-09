@@ -50,6 +50,7 @@ const d: AppDeps = {
     stepsDir: env('GS_STEPS_DIR') ?? 'engine/build/steps',
     ...(env('GS_PREVIEW_SECRET') ? { previewSecret: need('GS_PREVIEW_SECRET') } : {}),
     engineVersion: env('GS_ENGINE_VERSION') ?? '0.1.0',
+    ...(env('GS_OBJECT_CAPACITY_GB') ? { objectCapacityBytes: Number(env('GS_OBJECT_CAPACITY_GB')) * 1024 ** 3 } : {}),
   },
   objects: new ObjectStore(resolve(env('GS_OBJECTS_DIR') ?? '/srv/gs-objects')),
   oidc: clientId && clientSecret ? await googleOidc(clientId, clientSecret) : null,
