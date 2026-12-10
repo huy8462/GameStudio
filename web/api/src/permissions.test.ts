@@ -24,9 +24,11 @@ beforeAll(async () => {
   const { gameRoutes } = await import('./routes/games.js');
   const { jobRoutes } = await import('./routes/jobs.js');
   const { versionRoutes } = await import('./routes/versions.js');
+  const { editorRoutes } = await import('./routes/editor.js');
   gameRoutes(f, t.d);
   jobRoutes(f, t.d);
   versionRoutes(f, t.d);
+  editorRoutes(f, t.d);
   await f.ready();
   await f.close();
 
@@ -80,9 +82,14 @@ describe('ma trận quyền mọi route theo game (FR-WEB-05)', () => {
           .replace(':id', 'g1')
           .replace(':msgId', 'khong-co')
           .replace(':jobId', 'khong-co')
+          .replace(':aid', 'khong-co')
           .replace(':n', '1')
           .replace(':a', '1')
-          .replace(':b', '1');
+          .replace(':b', '1')
+          .replace(':pid', 'khong-co')
+          .replace(':rid', 'khong-co')
+          .replace(':ver', '1')
+          .replace('/:i', '/0');
         const res = await t.req(r.method, url, p.cookie, r.method === 'GET' ? undefined : {});
         const blocked =
           res.status === 403 ||
@@ -120,6 +127,9 @@ describe('ma trận quyền mọi route theo game (FR-WEB-05)', () => {
 
   it('sửa dữ liệu: baseVersion cũ → 409 ERR-WEB-07; sai schema → 422 ERR-WEB-08; đúng → v2', async () => {
     const c = who['sua']?.cookie;
+    // Ma trận quyền ở trên để lại khoá sửa của người khác (W3, FR-WEB-24): chủ game giải phóng bằng cướp khoá rồi trả.
+    await t.req('POST', '/api/games/g1/lock/takeover', who['chu']?.cookie, {});
+    await t.req('DELETE', '/api/games/g1/lock', who['chu']?.cookie);
     const stale = await t.req('PATCH', '/api/games/g1/data', c, {
       baseVersion: 0,
       patch: [{ op: 'add', path: '/x.json', value: {} }],

@@ -27,6 +27,7 @@
     "@gamestudio/intake": "workspace:*",
     "@gamestudio/schema": "workspace:*",
     "@gamestudio/status": "workspace:*",
+    "@gamestudio/step-dialogue-check": "workspace:*",
     "@gamestudio/web-shared": "workspace:*",
     "@gamestudio/web-worker": "workspace:*",
     "drizzle-orm": "0.45.4",

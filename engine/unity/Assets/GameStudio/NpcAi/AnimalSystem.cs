@@ -12,7 +12,7 @@ using UnityEngine;
 
 namespace GameStudio
 {
-    public sealed class AnimalSystem : SystemBase, AnimalBrain.IWorld
+    public sealed partial class AnimalSystem : SystemBase, AnimalBrain.IWorld
     {
         public override string Id => "animals";
         public override int Order => GameStudio.Order.Characters;
@@ -67,28 +67,10 @@ namespace GameStudio
         async Task Spawn(string zone, Transform root, Dictionary<string, object> o, bool npc)
         {
             if (o == null) return;
-            var sp = MiniJson.Obj(o.TryGetValue("speed", out var spv) ? spv : null);
-            var bs = MiniJson.Obj(o.TryGetValue("baseSpeed", out var bsv) ? bsv : null);
             var spawn = MiniJson.Obj(o.TryGetValue("spawn", out var sv) ? sv : null);
-            var around = MiniJson.Arr(npc ? (o.TryGetValue("home", out var hv) ? hv : null) : spawn != null && spawn.TryGetValue("around", out var ar) ? ar : null);
-            var k = new AgentKind
-            {
-                Id = MiniJson.Str(o, "id"), Family = MiniJson.Str(o, "family") ?? "nguoi",
-                Walk = (float)MiniJson.Num(sp, "walk", 1), Run = (float)MiniJson.Num(sp, "run", 3),
-                BaseWalk = (float)MiniJson.Num(bs, "walk", 1), BaseRun = (float)MiniJson.Num(bs, "run", 3),
-                Scale = (float)MiniJson.Num(o, "scale", 1), Flee = (float)MiniJson.Num(o, "fleeRadius", 0),
-                Home = around != null && around.Count >= 2 ? new Vector2(System.Convert.ToSingle(around[0]), System.Convert.ToSingle(around[1])) : Vector2.zero,
-                Radius = (float)MiniJson.Num(spawn, "radiusM", 15), MinDepth = (float)MiniJson.Num(o, "minDepth", 0.4),
-                Temperament = MiniJson.Str(o, "temperament") ?? "tho_o", Herd = o.TryGetValue("herd", out var hb) && hb is bool hbb && hbb,
-            };
-            if (k.Temperament == "san_dem") k.Night = NightChase.Read(MiniJson.Obj(o.TryGetValue("nightChase", out var ncv) ? ncv : null)) ?? new NightChase();
-            k.Rest = RestClips(k.Family);
-            var snd = MiniJson.Obj(o.TryGetValue("sounds", out var sdv) ? sdv : null);
-            if (snd != null && snd.Count > 0)
-            {
-                k.Sounds = new Dictionary<string, string[]>();
-                foreach (var kv in snd) { var l = MiniJson.Arr(kv.Value); if (l != null) k.Sounds[kv.Key] = l.ConvertAll(x => x as string).FindAll(x => x != null).ToArray(); }
-            }
+            var k = new AgentKind();
+            FillKind(k, o, npc);
+            if (k.Id != null) sources[k.Id] = o; // T-0088: nguồn đóng gói để áp nóng dữ liệu biên tập (AnimalSystem.Live.cs)
             int count = npc ? 1 : (int)MiniJson.Num(spawn, "count", 0);
             var import = new GltfImport(null, null, new PropMaterials(ctx.TreeBarkMaterial, ctx.TreeLeafMaterial));
             if (!await import.Load(ctx.Zones.Url($"zones/{zone}/animals/{MiniJson.Str(o, "model")}"), new ImportSettings { AnimationMethod = AnimationMethod.Legacy }))

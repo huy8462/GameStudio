@@ -26,6 +26,20 @@ namespace GameStudio
         public static string Str(Dictionary<string, object> o, string key) => o != null && o.TryGetValue(key, out var v) ? v as string : null;
         public static double Num(Dictionary<string, object> o, string key, double fallback = 0) =>
             o != null && o.TryGetValue(key, out var v) && v is double d ? d : fallback;
+        /// <summary>T-0088: chuỗi JSON có ngoặc kép, thoát \ " và ký tự điều khiển (sự kiện gửi trang).</summary>
+        public static string Quote(string s)
+        {
+            if (s == null) return "null";
+            var b = new System.Text.StringBuilder(s.Length + 2).Append('"');
+            foreach (char c in s)
+            {
+                if (c == '"' || c == '\\') b.Append('\\').Append(c);
+                else if (c < ' ') b.Append("\\u").Append(((int)c).ToString("x4"));
+                else b.Append(c);
+            }
+            return b.Append('"').ToString();
+        }
+
         public static bool Has(Dictionary<string, object> o, string key) => o != null && o.ContainsKey(key) && o[key] != null;
 
         static FormatException Err(string s, int i, string msg) => new FormatException($"JSON lỗi ở vị trí {i}: {msg}");

@@ -52,10 +52,14 @@ namespace GameStudio
             var rt = ctx.Manifest?.Runtime;
             var arr = MiniJson.Arr(rt != null && rt.TryGetValue("dialogues", out var v) ? v : null);
             if (arr == null) return;
-            foreach (var it in arr)
+            foreach (var it in arr) LoadTree(MiniJson.Obj(it));
+        }
+
+        /// <summary>T-0088 (FR-WEB-17, IF-RTM-04): đọc (hoặc thay khi áp nóng) một cây thoại từ đối tượng JSON.</summary>
+        public bool LoadTree(Dictionary<string, object> o)
+        {
             {
-                var o = MiniJson.Obj(it);
-                if (o == null) continue;
+                if (o == null || ctx.State == null || MiniJson.Str(o, "id") == null) return false;
                 var t = new Tree { Id = MiniJson.Str(o, "id"), Npc = MiniJson.Str(o, "npc") };
                 foreach (var s in MiniJson.Arr(o.TryGetValue("start", out var sv) ? sv : null) ?? new List<object>())
                 {
@@ -84,6 +88,7 @@ namespace GameStudio
                     t.Barks.Add((MiniJson.Str(bo, "text"), Cond(bo, t.Id)));
                 }
                 Trees[t.Id] = t;
+                return true;
             }
         }
 

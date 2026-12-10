@@ -97,7 +97,7 @@ describe('tiếp nhận qua cầu nối', () => {
     expect((await t.req('POST', '/api/intake', viewer.cookie, { text: DESC })).status).toBe(403);
   });
 
-  it('chat hỏi đáp về game qua cầu nối; yêu cầu sửa được ghi nhận (W3)', async () => {
+  it('chat hỏi đáp về game qua cầu nối (FR-WEB-13: không tạo đề xuất); yêu cầu sửa không có thao tác → chỉ trả lời', async () => {
     const u = await seedUser(t, 'c@x.vn', 'creator');
     const { createGame } = await import('./services/games.js');
     await t.d.db.transaction(async (tx) => {
@@ -110,7 +110,7 @@ describe('tiếp nhận qua cầu nối', () => {
       });
     });
     const r = (await t.req('POST', '/api/games/g1/chat', u.cookie, { text: 'Game có mấy NPC?' })).json() as ChatReply;
-    expect(r.pending).toMatchObject({ task: 'chat_qa', n: 1 });
+    expect(r.pending).toMatchObject({ task: 'propose', n: 1 });
     expect(JSON.stringify(r.pending?.messages)).toContain('npcs');
     const a = (
       await t.req('POST', `/api/games/g1/chat/${r.relayId}/relay`, u.cookie, {
@@ -137,7 +137,8 @@ describe('tiếp nhận qua cầu nối', () => {
         data: { kind: 'change', text: 'Thêm chó.' },
       })
     ).json() as ChatReply;
-    expect(a2.reply?.body).toContain('W3');
+    expect(a2.reply?.body).toBe('Thêm chó.');
+    expect(a2.proposal).toBeUndefined();
     const page = (await t.req('GET', '/api/games/g1/chat?limit=2', u.cookie)).json() as {
       items: unknown[];
       next?: string;

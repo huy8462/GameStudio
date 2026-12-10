@@ -77,8 +77,39 @@ namespace GameStudio
         public void Pause() => Engine?.Pause();
         public void Resume() => Engine?.Resume();
 
-        /// <summary>IF-RTM-04. Khung chưa áp nóng dữ liệu (phiếu xem trước).</summary>
-        public void ApplyRuntimeData(string jsonPatch) => Debug.LogWarning("GS ApplyRuntimeData chưa hỗ trợ ở khung T-0022");
+        /// <summary>IF-RTM-04 (T-0088): áp nóng {"files":{…}} khi xem trước (RuntimeDataApplier); bản chơi bỏ qua.</summary>
+        public void ApplyRuntimeData(string json) { if (previewMode && Engine != null) RuntimeDataApplier.Apply(json, Engine.Ctx.Clock.Time); }
+
+        // T-0088 (MOD-RTM-16 phần W3): lệnh chế độ biên tập từ Web Studio; EditModeSystem chỉ có khi Boot mode=preview.
+        static EditModeSystem Edit => EditModeSystem.Instance;
+        public void EditMode(string json) => Edit?.SetActive(MiniJson.Obj(SafeParse(json)) is var o && o != null && o.TryGetValue("on", out var v) && v is bool b && b);
+        public void SetCamera(string mode) => Edit?.SetCamera(mode);
+        public void SetTool(string json)
+        {
+            var o = MiniJson.Obj(SafeParse(json));
+            Edit?.SetTool(MiniJson.Str(o, "tool"), !(o != null && o.TryGetValue("groundSnap", out var g) && g is bool gb && !gb), (float)MiniJson.Num(o, "grid", 0));
+        }
+        public void Highlight(string id) => Edit?.Highlight(id);
+        public void PickGround(string json)
+        {
+            var o = MiniJson.Obj(SafeParse(json));
+            Edit?.PickGround((float)MiniJson.Num(o, "x"), (float)MiniJson.Num(o, "y"), (int)MiniJson.Num(o, "req", -1));
+        }
+        public void ShowProxy(string json)
+        {
+            var o = MiniJson.Obj(SafeParse(json));
+            var p = MiniJson.Arr(o != null && o.TryGetValue("position", out var pv) ? pv : null);
+            if (p == null || p.Count < 3) return;
+            Edit?.ShowProxy(MiniJson.Str(o, "id"), new Vector3(System.Convert.ToSingle(p[0]), System.Convert.ToSingle(p[1]), System.Convert.ToSingle(p[2])));
+        }
+        public void ResetSeed(string id) { if (Edit != null && Engine != null) AnimalSystem.Instance?.ResetSeeds(id, Engine.Ctx.Clock.Time); }
+        public void SetHour(string h) { if (Edit != null && float.TryParse(h, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v)) TimeOfDaySystem.SetHour(v); }
+
+        static object SafeParse(string json)
+        {
+            try { return MiniJson.Parse(json ?? ""); }
+            catch (System.Exception) { return null; }
+        }
 
         public void Attach(Engine engine)
         {

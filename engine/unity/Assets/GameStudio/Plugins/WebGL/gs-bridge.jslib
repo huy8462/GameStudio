@@ -31,6 +31,10 @@ mergeInto(LibraryManager.library, {
   GsStats: function (ptr) {
     window.dispatchEvent(new CustomEvent('gs:stats', { detail: JSON.parse(UTF8ToString(ptr)) }));
   },
+  // T-0088 (MOD-RTM-16 phần W3): sự kiện chế độ biên tập (pick, gizmo, point, ground, applied) cho Web Studio.
+  GsEditor: function (kindPtr, ptr) {
+    window.dispatchEvent(new CustomEvent('gs:' + UTF8ToString(kindPtr), { detail: JSON.parse(UTF8ToString(ptr)) }));
+  },
   GsPerfReport: function (ptr) {
     var json = UTF8ToString(ptr);
     console.log('GS_PERF ' + json);

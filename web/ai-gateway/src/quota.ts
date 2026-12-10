@@ -1,7 +1,11 @@
 // Hạn mức chi phí AI/ngày ở cổng AI (FR-WEB-06, 07; AC-08-07; PSC-WEB-05; CR-14 §3): chỉ tính usage_records
 // self_paid=false (Gemini, ElevenLabs). ≥ 80%: báo người dùng một lần/ngày; ≥ 100%: chặn 429 ERR-WEB-05, kiểm toán
 // quota_block, thông báo người dùng và mọi quản trị. Cổng không giữ phiên người dùng: userId do api/worker gửi kèm.
-import type { Sql } from './server.js';
+
+/** Truy vấn tham số hoá (pg hoặc PGlite); khai ở đây để server.ts và quota.ts không phụ thuộc vòng (T-0088 sửa depcruise). */
+export interface Sql {
+  query<T = Record<string, unknown>>(text: string, params?: unknown[]): Promise<{ rows: T[] }>;
+}
 
 export const vnDay = (ms: number): string => new Date(ms + 7 * 3600_000).toISOString().slice(0, 10);
 

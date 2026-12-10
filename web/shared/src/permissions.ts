@@ -27,6 +27,7 @@ export const GAME_ACTIONS = [
   'game.archive',
   'game.delete',
   'game.export',
+  'lock.takeover',
 ] as const;
 export type GameAction = (typeof GAME_ACTIONS)[number];
 

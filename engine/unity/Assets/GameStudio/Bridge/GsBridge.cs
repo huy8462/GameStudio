@@ -16,6 +16,7 @@ namespace GameStudio
         [DllImport("__Internal")] static extern void GsUi(string json);
         [DllImport("__Internal")] static extern void GsBotReport(string json);
         [DllImport("__Internal")] static extern void GsStats(string json);
+        [DllImport("__Internal")] static extern void GsEditor(string kind, string json);
 #else
         static double GsNowMs() => Time.realtimeSinceStartupAsDouble * 1000.0;
         static string GsQuery() => "";
@@ -26,6 +27,7 @@ namespace GameStudio
         static void GsUi(string json) { LastUi = json; }
         static void GsBotReport(string json) => Debug.Log("GS_BOT " + json);
         static void GsStats(string json) { LastStats = json; }
+        static void GsEditor(string kind, string json) { LastEditorKind = kind; LastEditor = json; }
 #endif
 
         /// <summary>Mili giây kể từ lúc trang bắt đầu điều hướng.</summary>
@@ -43,6 +45,9 @@ namespace GameStudio
         /// <summary>T-0079: số đo sống cho khung xem trước (gs:stats); ngoài Web giữ bản cuối để test.</summary>
         public static void Stats(string json) => GsStats(json);
         public static string LastStats;
+        /// <summary>T-0088 (MOD-RTM-16 phần W3): sự kiện chế độ biên tập gs:&lt;kind&gt; (pick, gizmo, point, ground, applied).</summary>
+        public static void Editor(string kind, string json) => GsEditor(kind, json);
+        public static string LastEditorKind, LastEditor;
 
         public static bool QueryHas(string flag)
         {

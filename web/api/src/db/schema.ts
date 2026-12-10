@@ -188,6 +188,8 @@ export const relayCalls = pgTable(
     ownerId: text('owner_id').notNull(),
     request: jsonb('request').notNull(),
     response: jsonb('response'),
+    /** W3 (T-0083): ngữ cảnh phía máy chủ không gửi cho mô hình (vd baseVersion của đề xuất). */
+    meta: jsonb('meta'),
     createdAt: ts('created_at').notNull().defaultNow(),
     answeredAt: ts('answered_at'),
   },
@@ -287,3 +289,4 @@ export const auditLog = pgTable(
 );
 
 export * from './schema-w2.js';
+export * from './schema-w3.js';

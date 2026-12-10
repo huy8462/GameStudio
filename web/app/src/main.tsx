@@ -1,6 +1,6 @@
 // Điểm vào SPA (MOD-WEB-20). Bộ định tuyến hash tối giản (giữ ở W2, CR-14: TanStack Router khi có editor W3).
 // W2: chuông thông báo (FR-WEB-50), băng thông báo hệ thống (FR-WEB-58), Tài khoản của tôi (SCR-WEB-03).
-import { StrictMode, useEffect, useState } from 'react';
+import { lazy, StrictMode, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import type { Me } from '@gamestudio/web-shared';
@@ -11,10 +11,12 @@ import { AdminPage } from './pages/admin.js';
 import { AnnouncementBar, NotificationBell } from './pages/notifications.js';
 import { BridgePanel } from './pages/bridge-panel.js';
 import { CreatePage } from './pages/create.js';
-import { GamePage } from './pages/game.js';
 import { LibraryPage } from './pages/library.js';
 import { LoginPage } from './pages/login.js';
 import './styles.css';
+
+// W3: không gian làm việc (editor + bộ kiểm schema) tải riêng để trang thư viện nhẹ.
+const GamePage = lazy(() => import('./pages/game.js').then((m) => ({ default: m.GamePage })));
 
 function useHash(): string {
   const [h, setH] = useState(location.hash || '#/');
@@ -66,7 +68,11 @@ function App() {
       <main>
         {page === '' && <LibraryPage me={me} />}
         {page === 'tao' && <CreatePage sessionId={arg || undefined} />}
-        {page === 'game' && <GamePage gameId={decodeURIComponent(arg)} tab={sub} />}
+        {page === 'game' && (
+          <Suspense fallback={<p className="muted">Đang tải…</p>}>
+            <GamePage gameId={decodeURIComponent(arg)} tab={sub} />
+          </Suspense>
+        )}
         {page === 'tai-khoan' && <AccountPage />}
         {page === 'cau-noi' && <BridgePanel />}
         {page === 'quan-tri' && me.role === 'admin' && <AdminPage meId={me.id} />}
