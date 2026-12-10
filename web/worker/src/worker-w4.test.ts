@@ -10,6 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkImport, readSource } from '@gamestudio/cli/lib';
 import { ObjectStore } from '@gamestudio/web-shared/node';
 
+import { registryDirs } from './game-assets.js';
 import type { SqlClient } from './queue.js';
 import { Worker } from './worker.js';
 
@@ -134,6 +135,45 @@ describe('job export', () => {
     const { report } = checkImport(src.files, { engineVersion: '0.1.0', existingIds: [] });
     expect(report.problems).toEqual([]);
     expect(report).toMatchObject({ result: 'ok', gameId: 'g1', hasBrief: true });
+    expect(report.assets.missingProvenance).toEqual([]);
+  });
+
+  it('game nhập từ engine: build có registry + asset đúng thư mục; export giữ bố cục engine (T-0097)', async () => {
+    const reg = {
+      schema: 'asset-registry/1',
+      assets: [
+        { id: 'khoi', version: 2, kind: 'model', license: 'own', files: { lod0: 'models/khoi/v2/lod0.glb' } },
+        { id: 'xau', version: 1, files: { lod0: '../../thoat/v1/x.glb' } },
+      ],
+    };
+    expect([...registryDirs(reg)]).toEqual([['khoi@2', ['models/khoi/v2']]]);
+    await objects.put('private/assets/g1/_meta/registry.json', JSON.stringify(reg));
+    await objects.put('private/assets/g1/_meta/provenance/khoi@2.json', '{"type":"generator"}');
+    await objects.put('private/assets/g1/khoi/2/lod0.glb', Buffer.from([9]));
+    await db.query(
+      `INSERT INTO assets (game_id, asset_id, version, name, kind, status, source, object_key)
+       VALUES ('g1', 'khoi', 2, 'khoi', 'model', 'DaDuyet', '{"origin":"generator","license":"own"}', 'private/assets/g1/khoi/2')`,
+    );
+    const need = ['registry.json', 'provenance/khoi@2.json', 'models/khoi/v2/lod0.glb'];
+    await addJob('b-eng', 'build', { 'game.json': { id: 'g1', fake: { needAssets: need } } }, { zone: 'z1' });
+    await w.drain();
+    expect(await job('b-eng')).toMatchObject({ status: 'Xong', result: 'ok' });
+
+    const tpl = Object.fromEntries(
+      ['game.json', 'world.json', 'budgets.json', 'palette.json'].map((f) => [
+        f,
+        JSON.parse(readFileSync(join(TEMPLATE, f), 'utf8')),
+      ]),
+    );
+    await addJob('e2', 'export', { ...tpl, 'game.json': { ...(tpl['game.json'] as object), id: 'g1' } });
+    await w.drain();
+    const dir = mkdtempSync(join(tmpdir(), 'gs-exp2-'));
+    writeFileSync(join(dir, 'g.zip'), (await objects.get('private/exports/g1/e2.zip')) as Buffer);
+    const src = readSource(join(dir, 'g.zip'));
+    if (!src.ok) throw new Error(src.problem.message);
+    const keys = [...src.files.keys()];
+    for (const k of need) expect(keys).toContain(`assets/${k}`);
+    const { report } = checkImport(src.files, { engineVersion: '0.1.0', existingIds: [] });
     expect(report.assets.missingProvenance).toEqual([]);
   });
 });

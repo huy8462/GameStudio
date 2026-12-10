@@ -239,6 +239,9 @@ describe('nhập gói', () => {
       'khoi@2:DaDuyet:model',
     ]);
     expect(await t.d.objects.size(`private/assets/goi-engine/khoi/2/lod1.glb`)).toBe(1);
+    // T-0097: registry + provenance giữ lại cho worker dựng assets/ khi build.
+    expect(await t.d.objects.size('private/assets/goi-engine/_meta/registry.json')).toBeGreaterThan(0);
+    expect(await t.d.objects.size('private/assets/goi-engine/_meta/provenance/khoi@2.json')).toBeGreaterThan(0);
   });
 
   it('tệp tải lên sai: phần rỗng → ERR-WEB-12; zip hỏng → result chan', async () => {
