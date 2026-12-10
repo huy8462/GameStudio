@@ -103,6 +103,37 @@ describe('ai-gateway', () => {
     expect(bad.body).not.toContain('tài khoản');
   });
 
+  it('AC-08-07: vượt hạn mức AI/ngày → 429 ERR-WEB-05, kiểm toán quota_block, thông báo người dùng + quản trị', async () => {
+    await pg.query(`insert into users (id, email, role) values ('ad1', 'ad@x', 'admin')`);
+    await pg.query(`insert into quotas (user_id, ai_usd_per_day) values ('u9', '0.09')`);
+    const app = await gw();
+    const call = () =>
+      app.inject({
+        method: 'POST',
+        url: '/internal/image',
+        headers: H,
+        payload: { task: 'image', userId: 'u9', prompt: 'x' },
+      });
+    for (let i = 0; i < 3; i++) {
+      expect((await call()).statusCode).toBe(200);
+      t += 60_000;
+    }
+    const warn = await pg.query<{ kind: string }>(`select kind from notifications where user_id = 'u9'`);
+    expect(warn.rows.map((x) => x.kind)).toEqual(['quota_warn']);
+    const blocked = await call();
+    expect(blocked.statusCode).toBe(429);
+    expect(blocked.json().error.code).toBe('ERR-WEB-05');
+    t += 60_000;
+    expect((await call()).statusCode).toBe(429);
+    const a = await pg.query(`select 1 from audit_log where action = 'quota_block' and object_id = 'u9'`);
+    expect(a.rows).toHaveLength(1);
+    const n = await pg.query<{ user_id: string }>(
+      `select user_id from notifications where kind = 'quota_block' order by user_id`,
+    );
+    expect(n.rows.map((x) => x.user_id)).toEqual(['ad1', 'u9']);
+    expect((await pg.query(`select 1 from usage_records where user_id = 'u9'`)).rows).toHaveLength(3);
+  });
+
   it('thiếu khoá → 503; không có route Claude/hội thoại', async () => {
     const app = await gw({} as never);
     expect(

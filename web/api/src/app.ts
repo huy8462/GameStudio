@@ -9,8 +9,13 @@ import type { AppDeps } from './deps.js';
 import { guards } from './http/guards.js';
 import './http/types.js';
 import { adminRoutes } from './routes/admin.js';
+import { adminOpsRoutes } from './routes/admin-ops.js';
+import { Latency } from './services/metrics.js';
 import { authRoutes } from './routes/auth.js';
 import { gameRoutes } from './routes/games.js';
+import { previewRoutes } from './routes/preview.js';
+import { jobRoutes } from './routes/jobs.js';
+import { versionRoutes } from './routes/versions.js';
 
 export async function buildApp(d: AppDeps, opts: { logger?: boolean } = {}): Promise<FastifyInstance> {
   const app = Fastify({
@@ -31,8 +36,15 @@ export async function buildApp(d: AppDeps, opts: { logger?: boolean } = {}): Pro
     reply.header('x-content-type-options', 'nosniff');
     reply.header('referrer-policy', 'same-origin');
     reply.header('cache-control', 'no-store');
+    // ADR-038: player Unity đa luồng cần cô lập nguồn gốc ở mọi trang cùng nguồn (Studio, khung xem trước, /m/).
+    reply.header('cross-origin-opener-policy', 'same-origin');
+    reply.header('cross-origin-embedder-policy', 'require-corp');
   });
   app.addHook('preHandler', guards(d));
+  const lat = new Latency();
+  app.addHook('onResponse', async (req, reply) => {
+    if (req.url.startsWith('/api/') && !req.url.includes('/events')) lat.record(d.now(), reply.elapsedTime);
+  });
 
   app.setErrorHandler((e, req, reply) => {
     const send = (code: AppError['code'], http: number, params: Record<string, unknown> = {}, field?: string) => {
@@ -65,6 +77,10 @@ export async function buildApp(d: AppDeps, opts: { logger?: boolean } = {}): Pro
   app.get('/api/health', { config: { action: 'public' } }, async () => ({ ok: true }));
   authRoutes(app, d);
   adminRoutes(app, d);
+  adminOpsRoutes(app, d, lat);
   gameRoutes(app, d);
+  jobRoutes(app, d);
+  versionRoutes(app, d);
+  previewRoutes(app, d);
   return app;
 }

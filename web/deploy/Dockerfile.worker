@@ -1,0 +1,31 @@
+# Ảnh worker W2 (MOD-WEB-21; FR-WEB-45: Blender và add-on đúng phiên bản cố định; engine doctor --role worker phải đạt).
+# Phiên bản lấy theo tools/versions.json (Blender 5.2.4 ADR-034, KTX 4.4.2, ffmpeg 9.0, uv 0.13.6, Node 24, Python 3.12).
+# Chưa dựng thử trong môi trường cloud (Docker Hub 429): dựng lần đầu trên máy chủ poc, đọc `engine doctor --role worker --json`.
+FROM node:24-bookworm-slim AS build
+WORKDIR /repo
+RUN corepack enable && corepack prepare pnpm@12.16.1 --activate
+COPY . .
+RUN pnpm install --frozen-lockfile && pnpm --filter @gamestudio/web-worker... --filter "@gamestudio/step-*" -r build
+
+FROM node:24-bookworm-slim
+ARG BLENDER=5.2.4
+ARG KTX=4.4.2
+ARG UV=0.13.6
+WORKDIR /repo
+ENV NODE_ENV=production UV_PYTHON_INSTALL_DIR=/opt/uv-python PATH=/opt/blender:$PATH
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl xz-utils postgresql-client \
+    libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libgl1 libegl1 libsm6 \
+ && curl -LsSf "https://astral.sh/uv/$UV/install.sh" | env UV_INSTALL_DIR=/usr/local/bin sh \
+ && curl -LsSf "https://download.blender.org/release/Blender${BLENDER%.*}/blender-$BLENDER-linux-x64.tar.xz" | tar -xJ -C /opt \
+ && mv /opt/blender-$BLENDER-linux-x64 /opt/blender \
+ && curl -LsSfo /tmp/ktx.deb "https://github.com/KhronosGroup/KTX-Software/releases/download/v$KTX/KTX-Software-$KTX-Linux-x86_64.deb" \
+ && apt-get install -y /tmp/ktx.deb && rm /tmp/ktx.deb \
+ && curl -LsSf "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n9.0-latest-linux64-gpl-9.0.tar.xz" \
+    | tar -xJ --strip-components=2 -C /usr/local/bin --wildcards '*/bin/ffmpeg' '*/bin/ffprobe' \
+ && rm -rf /var/lib/apt/lists/*
+COPY --from=build /repo /repo
+# Python 3.12 + numpy/numba theo uv.lock; add-on Blender (sapling, ant_landscape) cài theo sha256 ở tools/versions.json.
+RUN uv sync --frozen && chown -R node:node /repo
+USER node
+RUN for a in sapling_tree_gen antlandscape; do blender -b --factory-startup --command extension install --sync "$a" || exit 1; done
+CMD ["node", "web/worker/dist/main.js"]

@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import type { AiConfigView, InviteView, SysRole, UserView } from '@gamestudio/web-shared';
 
 import { api } from '../api.js';
+import { AdminOps } from './admin-ops.js';
 
 const ROLE: Record<SysRole, string> = { admin: 'Quản trị', creator: 'Người tạo game', viewer: 'Người xem' };
 
@@ -44,6 +45,7 @@ export function AdminPage({ meId }: { meId: string }) {
 
   return (
     <section>
+      <AdminOps />
       {msg && <p className="alert">{msg}</p>}
       <div className="card">
         <h2>Mời người dùng</h2>

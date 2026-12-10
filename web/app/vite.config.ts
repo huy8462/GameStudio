@@ -1,10 +1,15 @@
-// Vite (ADR-027, MOD-WEB-20). Dev: proxy /api tới web/api cổng 8080. Build không nhúng biến môi trường nào (FR-WEB-46).
+// Vite (ADR-027, MOD-WEB-20). Dev: proxy /api, /engine, /m tới web/api cổng 8080; gửi COOP/COEP như máy chủ thật để khung
+// xem trước chạy được player Unity đa luồng (ADR-038). Build không nhúng biến môi trường nào (FR-WEB-46).
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+
+const api = 'http://localhost:8080';
+const coi = { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' };
 
 export default defineConfig({
   plugins: [react()],
   envPrefix: 'GS_PUBLIC_',
-  server: { port: 5173, proxy: { '/api': 'http://localhost:8080' } },
+  server: { port: 5173, headers: coi, proxy: { '/api': api, '/engine': api, '/m/': api } },
+  preview: { headers: coi },
   build: { sourcemap: false, target: 'es2023' },
 });

@@ -485,15 +485,24 @@ importers:
       '@fastify/cookie':
         specifier: 11.1.5
         version: 11.1.5
+      '@gamestudio/cli':
+        specifier: workspace:*
+        version: link:../../engine/cli
       '@gamestudio/intake':
         specifier: workspace:*
         version: link:../../engine/intake
       '@gamestudio/schema':
         specifier: workspace:*
         version: link:../../engine/schema
+      '@gamestudio/status':
+        specifier: workspace:*
+        version: link:../../engine/status
       '@gamestudio/web-shared':
         specifier: workspace:*
         version: link:../shared
+      '@gamestudio/web-worker':
+        specifier: workspace:*
+        version: link:../worker
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(@electric-sql/pglite@0.6.1)(@types/pg@8.23.1)(pg@8.23.1)
@@ -522,6 +531,9 @@ importers:
       '@gamestudio/web-shared':
         specifier: workspace:*
         version: link:../shared
+      qrcode-generator:
+        specifier: 2.0.4
+        version: 2.0.4
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -552,6 +564,28 @@ importers:
         version: link:../shared
 
   web/shared: {}
+
+  web/worker:
+    dependencies:
+      '@gamestudio/cli':
+        specifier: workspace:*
+        version: link:../../engine/cli
+      '@gamestudio/web-shared':
+        specifier: workspace:*
+        version: link:../shared
+      pg:
+        specifier: 8.23.1
+        version: 8.23.1
+      ulid:
+        specifier: 3.0.2
+        version: 3.0.2
+    devDependencies:
+      '@electric-sql/pglite':
+        specifier: 0.6.1
+        version: 0.6.1
+      '@types/pg':
+        specifier: 8.23.1
+        version: 8.23.1
 
 packages:
 
@@ -2637,6 +2671,9 @@ packages:
   qified@0.10.1:
     resolution: {integrity: sha512-+Owyggi9IxT1ePKGafcI87ubSmxol6smwJ+RAHDQlx9+9cPwFWDiKFFCPuWhr9ignlGpZ9vDQLw67N4dcTVFEA==}
     engines: {node: '>=20'}
+
+  qrcode-generator@2.0.4:
+    resolution: {integrity: sha512-mZSiP6RnbHl4xL2Ap5HfkjLnmxfKcPWpWe/c+5XxCuetEenqmNFf1FH/ftXPCtFG5/TDobjsjz6sSNL0Sr8Z9g==}
 
   quick-format-unescaped@4.0.4:
     resolution: {integrity: sha512-tYC1Q1hgyRuHgloV/YXs2w15unPVh8qfu/qCTfhTYamaw7fyhumKa2yGpdSo87vY32rIclj+4fWYQXUMs9EHvg==}
@@ -4819,6 +4856,8 @@ snapshots:
   qified@0.10.1:
     dependencies:
       hookified: 2.2.0
+
+  qrcode-generator@2.0.4: {}
 
   quick-format-unescaped@4.0.4: {}
 

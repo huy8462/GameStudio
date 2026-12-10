@@ -1,11 +1,14 @@
-// Điểm vào SPA (MOD-WEB-20). Bộ định tuyến hash tối giản ở W1 (TanStack Router từ W2, CR-13 mục 4).
+// Điểm vào SPA (MOD-WEB-20). Bộ định tuyến hash tối giản (giữ ở W2, CR-14: TanStack Router khi có editor W3).
+// W2: chuông thông báo (FR-WEB-50), băng thông báo hệ thống (FR-WEB-58), Tài khoản của tôi (SCR-WEB-03).
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import type { Me } from '@gamestudio/web-shared';
 
 import { api } from './api.js';
+import { AccountPage } from './pages/account.js';
 import { AdminPage } from './pages/admin.js';
+import { AnnouncementBar, NotificationBell } from './pages/notifications.js';
 import { BridgePanel } from './pages/bridge-panel.js';
 import { CreatePage } from './pages/create.js';
 import { GamePage } from './pages/game.js';
@@ -34,7 +37,7 @@ function App() {
   if (hash.startsWith('#/login') || me === null) return <LoginPage />;
   if (me === undefined) return <p className="muted pad">Đang tải…</p>;
 
-  const [, page = '', arg = ''] = hash.split('/');
+  const [, page = '', arg = '', sub = ''] = hash.split('/');
   const logout = async () => {
     await api('POST', '/api/auth/logout').catch(() => undefined);
     location.hash = '#/login';
@@ -51,15 +54,20 @@ function App() {
           <a href="#/cau-noi">Cầu nối Claude Code</a>
           {me.role === 'admin' && <a href="#/quan-tri">Quản trị</a>}
         </nav>
-        <span className="muted">{me.name || me.email}</span>
+        <NotificationBell />
+        <a href="#/tai-khoan" className="muted">
+          {me.name || me.email}
+        </a>
         <button className="ghost" onClick={() => void logout()}>
           Đăng xuất
         </button>
       </header>
+      <AnnouncementBar />
       <main>
         {page === '' && <LibraryPage me={me} />}
         {page === 'tao' && <CreatePage sessionId={arg || undefined} />}
-        {page === 'game' && <GamePage gameId={decodeURIComponent(arg)} />}
+        {page === 'game' && <GamePage gameId={decodeURIComponent(arg)} tab={sub} />}
+        {page === 'tai-khoan' && <AccountPage />}
         {page === 'cau-noi' && <BridgePanel />}
         {page === 'quan-tri' && me.role === 'admin' && <AdminPage meId={me.id} />}
       </main>

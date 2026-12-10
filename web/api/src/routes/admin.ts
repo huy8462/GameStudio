@@ -1,11 +1,10 @@
 // Quản trị W1 (MOD-WEB-16): EP-WEB-33 lời mời, EP-WEB-34 khoá/đổi vai trò, EP-WEB-36 sử dụng, EP-WEB-37 cấu hình AI,
-// EP-WEB-47 kiểm toán (đọc). FR-WEB-01, 03, 42, 43, 49.
+// FR-WEB-01, 03, 42, 43, 49. Kiểm toán, tổng quan, job, game, hạn mức, thông báo hệ thống: admin-ops.ts (W2).
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import { and, desc, gte, lt, lte } from 'drizzle-orm';
 
 import { AppError, type AiConfigView, type SysRole } from '@gamestudio/web-shared';
 
-import { aiConfig, auditLog } from '../db/schema.js';
+import { aiConfig } from '../db/schema.js';
 import type { AppDeps } from '../deps.js';
 import type { SessionUser } from '../http/types.js';
 import { cancelInvite, invite, listInvites, listUsers, patchUser } from '../services/users.js';
@@ -123,22 +122,5 @@ export function adminRoutes(app: FastifyInstance, d: AppDeps): void {
       ...ctx(req),
     });
     return { ok: true };
-  });
-
-  app.get('/api/admin/audit', { config: { action: 'admin.audit' } }, async (req) => {
-    const q = req.query as { from?: string; to?: string; before?: string };
-    const cond = [];
-    if (q.from && DAY.test(q.from)) cond.push(gte(auditLog.at, new Date(`${q.from}T00:00:00+07:00`)));
-    if (q.to && DAY.test(q.to)) cond.push(lte(auditLog.at, new Date(`${q.to}T23:59:59+07:00`)));
-    if (q.before && /^\d+$/.test(q.before)) cond.push(lt(auditLog.id, Number(q.before)));
-    const rows = await d.db
-      .select()
-      .from(auditLog)
-      .where(and(...cond))
-      .orderBy(desc(auditLog.id))
-      .limit(101);
-    const items = rows.slice(0, 100).map((r) => ({ ...r, at: r.at.toISOString() }));
-    const last = items.at(-1);
-    return rows.length > 100 && last ? { items, next: String(last.id) } : { items };
   });
 }

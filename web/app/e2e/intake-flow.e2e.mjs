@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 
 import { chromium } from '@playwright/test';
 
-import { createBridgeServer, findClaude, Pairing, spawnRunner } from '../../bridge/dist/index.js';
+import { createBridgeServer, findClaude, Pairing } from '../../bridge/dist/index.js';
 
 const FX = JSON.parse(readFileSync(new URL('./fixtures.json', import.meta.url), 'utf8'));
 const ORIGIN = process.env.E2E_ORIGIN ?? 'http://localhost:4173';

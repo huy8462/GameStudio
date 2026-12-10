@@ -1,4 +1,4 @@
-// Lược đồ CSDL phần W1 (MOD-WEB-18; DDD-08 §4.2 TBL-WEB-01…05, 07, 09, 10, 12, 19, 21, 23, 24, 26; CR-13 relay_calls).
+// Lược đồ CSDL phần W1, bảng W2 ở schema-w2.ts (MOD-WEB-18; DDD-08 §4.2 TBL-WEB-01…05, 07, 09, 10, 12, 19, 21, 23, 24, 26; CR-13 relay_calls).
 // Lệch có chủ đích (CR-13 mục 4): email lưu chữ thường + unique thay citext; tsv dùng 'simple' không unaccent (PGlite
 // trong test không có extension); usage_records thêm service 'claude-code' (tự báo từ cầu nối, chi phí của người dùng).
 import { sql } from 'drizzle-orm';
@@ -82,6 +82,8 @@ export const sessions = pgTable(
 
 export const quotas = pgTable('quotas', {
   userId: text('user_id').primaryKey(),
+  /** W2 (CR-13 §3, CR-14): hạn mức USD/ngày chỉ cho dịch vụ ai-gateway (Gemini, ElevenLabs); Claude tự trả. */
+  aiUsdPerDay: numeric('ai_usd_per_day').notNull().default('5'),
   concurrentJobs: integer('concurrent_jobs').notNull().default(2),
   storageGb: integer('storage_gb').notNull().default(20),
   maxGames: integer('max_games').notNull().default(20),
@@ -148,7 +150,16 @@ export const gameVersions = pgTable(
     source: text('source', { enum: ['chat', 'editor', 'json', 'restore', 'import', 'upgrade'] }).notNull(),
     summary: text('summary').notNull().default(''),
     dataHash: text('data_hash').notNull(),
-    data: jsonb('data').notNull(),
+    /** W2 (PSC-WEB-07, CR-14): chỉ có khi kind='full' (mỗi 20 mốc hoặc patch dồn > 256 KB); kind='patch' giữ ops. */
+    data: jsonb('data'),
+    kind: text('kind', { enum: ['full', 'patch'] })
+      .notNull()
+      .default('full'),
+    patch: jsonb('patch'),
+    patchBytes: integer('patch_bytes').notNull().default(0),
+    prevN: integer('prev_n'),
+    name: text('name'),
+    starred: boolean('starred').notNull().default(false),
   },
   (t) => [primaryKey({ columns: [t.gameId, t.n] })],
 );
@@ -274,3 +285,5 @@ export const auditLog = pgTable(
   },
   (t) => [index('audit_at').on(t.at), index('audit_object').on(t.objectType, t.objectId)],
 );
+
+export * from './schema-w2.js';

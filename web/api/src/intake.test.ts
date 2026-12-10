@@ -46,7 +46,7 @@ describe('tiếp nhận qua cầu nối', () => {
 
     const c = await t.req('POST', `/api/intake/${sid}/confirm`, u.cookie, {});
     expect(c.status).toBe(201);
-    expect(c.json()).toEqual({ gameId: 'lang-chai-hoang-hon', version: 1 });
+    expect(c.json()).toMatchObject({ gameId: 'lang-chai-hoang-hon', version: 1, fastJobId: expect.any(String) });
     const lib = (await t.req('GET', '/api/games', u.cookie)).json() as { items: { id: string; myPerm: string }[] };
     expect(lib.items).toMatchObject([{ id: 'lang-chai-hoang-hon', myPerm: 'chu' }]);
     const data = (await t.req('GET', '/api/games/lang-chai-hoang-hon/data', u.cookie)).json() as {

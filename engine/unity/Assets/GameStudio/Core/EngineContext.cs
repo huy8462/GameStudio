@@ -58,6 +58,8 @@ namespace GameStudio
         public long seed;
         public string tier;   // "auto" | "thap" | "vua" | "cao" | "toi_da"
         public bool liveRuntimeData;
+        /// <summary>T-0079 (FR-WEB-18): zone xuất phát khi xem trước (rỗng = startZone của manifest).</summary>
+        public string zone;
 
         public Mode ParsedMode => mode == "preview" ? Mode.Preview : mode == "test" ? Mode.Test : Mode.Play;
     }

@@ -22,7 +22,11 @@ beforeAll(async () => {
       for (const m of [r.method].flat()) if (m !== 'HEAD') routes.push({ method: m, url: r.url, action: a as Action });
   });
   const { gameRoutes } = await import('./routes/games.js');
+  const { jobRoutes } = await import('./routes/jobs.js');
+  const { versionRoutes } = await import('./routes/versions.js');
   gameRoutes(f, t.d);
+  jobRoutes(f, t.d);
+  versionRoutes(f, t.d);
   await f.ready();
   await f.close();
 
@@ -62,7 +66,7 @@ afterAll(async () => t.close());
 
 describe('ma trận quyền mọi route theo game (FR-WEB-05)', () => {
   it('có đủ route để kiểm', () => {
-    expect(routes.length).toBeGreaterThanOrEqual(10);
+    expect(routes.length).toBeGreaterThanOrEqual(20);
   });
 
   it('mỗi (vai, route): thiếu quyền → 403/404; đủ quyền → không 403/404 vì quyền', async () => {
@@ -72,7 +76,13 @@ describe('ma trận quyền mọi route theo game (FR-WEB-05)', () => {
       for (const [name, p] of Object.entries(who)) {
         const allowed = can(p.role, p.perm, r.action, 'DangLam');
         if (allowed && (r.method === 'DELETE' || r.url.endsWith('/restore') || r.url.endsWith('/duplicate'))) continue;
-        const url = r.url.replace(':id', 'g1').replace(':msgId', 'khong-co');
+        const url = r.url
+          .replace(':id', 'g1')
+          .replace(':msgId', 'khong-co')
+          .replace(':jobId', 'khong-co')
+          .replace(':n', '1')
+          .replace(':a', '1')
+          .replace(':b', '1');
         const res = await t.req(r.method, url, p.cookie, r.method === 'GET' ? undefined : {});
         const blocked =
           res.status === 403 ||

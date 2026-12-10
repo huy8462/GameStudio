@@ -26,6 +26,9 @@ export interface GameSummary {
   myPerm: GamePerm | null;
   currentVersion: number;
   updatedAt: string;
+  /** W2 FR-WEB-60: giai đoạn tiến độ từ đệm (null = chưa tính) và số việc còn treo. */
+  stage?: string | null;
+  pending?: number;
 }
 
 export type ChatKind = 'user' | 'ai' | 'proposal' | 'job' | 'system';

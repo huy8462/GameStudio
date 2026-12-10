@@ -3,7 +3,7 @@
 <head>
   <!-- T-0022 (IF-RTM-01, SEQ-RTM-01, EP-RTM-01, ERR-RTM-01; CMP-GEN-33): trang nạp player Unity Web.
        Tham số: ?manifest=<url> (mặc định data/manifest.json), ?mode=play|preview|test, ?seed=, ?tier=, ?dpr= (trần DPR, mặc định 1,5),
-       ?turntable=<glb> (T-0044, chụp asset), ?tod=<mốc>, ?todbtn=1 (T-0051, nút đổi giờ), ?perf=1 (tự bấm Chơi, đo 20 s, nút Sao chép JSON + Xem/Ẩn ở góc; JSON mặc định thu gọn; nội dung là bản rút gọn perf-gon/1, nút Đủ hoặc ?perffull=1 cho bản đủ), ?autoplay=1 (tự bấm Chơi), ?dev=1. -->
+       ?turntable=<glb> (T-0044, chụp asset), ?tod=<mốc>, ?todbtn=1 (T-0051, nút đổi giờ), ?zone= (T-0079, zone xuất phát khi mode=preview), ?perfpost=/api/preview/<token>/perf (T-0079, gửi số đo về Web Studio), ?perf=1 (tự bấm Chơi, đo 20 s, nút Sao chép JSON + Xem/Ẩn ở góc; JSON mặc định thu gọn; nội dung là bản rút gọn perf-gon/1, nút Đủ hoặc ?perffull=1 cho bản đủ), ?autoplay=1 (tự bấm Chơi), ?dev=1. -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>{{{ PRODUCT_NAME }}}</title>
@@ -90,6 +90,10 @@
         ta.value = e.detail;
         if (/"view-ready\/1"/.test(e.detail)) return; // chụp ảnh QA (?view=): không hiện gì
         fullText = e.detail;
+        // T-0079 (FR-WEB-19, API-WEB-60): xem trước trên điện thoại gửi số đo về Web Studio (token trong đường dẫn, cùng nguồn).
+        var pp = q.get('perfpost');
+        if (pp && /^\/api\/preview\/[A-Za-z0-9._-]+\/perf$/.test(pp))
+          fetch(pp, { method: 'POST', headers: { 'content-type': 'application/json' }, body: e.detail }).catch(function () {});
         try { var r = JSON.parse(e.detail); briefText = r.schema === 'perf-sample/player-1' ? brief(r) : e.detail; } catch (x) { briefText = e.detail; }
         ta.value = full ? fullText : briefText;
         panel.style.display = 'flex';
@@ -145,7 +149,8 @@
               mode: q.get('mode') || (q.get('test') === '1' ? 'test' : 'play'),
               seed: Number.isFinite(seed) ? Math.trunc(seed) : 0,
               tier: q.get('tier') || 'auto',
-              liveRuntimeData: false
+              liveRuntimeData: false,
+              zone: q.get('zone') || ''
             }));
           })
           .catch(function (e) { fail('Lỗi: ' + e); console.error(e); });
