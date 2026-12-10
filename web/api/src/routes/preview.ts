@@ -145,7 +145,8 @@ export function previewRoutes(app: FastifyInstance, d: AppDeps): void {
     });
     return reply.redirect(`/engine/${engineVer()}/index.html?${q.toString()}`, 302);
   });
-  app.get('/api/preview/:token/*', { config: { action: 'public' } }, async (req, reply) => {
+  // T-0098: player tải ~300 tệp mỗi lần mở → nhóm 'read' như /play, /engine (nhóm mặc định 30/phút → 429).
+  app.get('/api/preview/:token/*', { config: { action: 'public', rate: 'read' } }, async (req, reply) => {
     const c = claims(req);
     return sendObject(d, reply, `private/builds/${c.g}/${c.b}`, (req.params as { '*': string })['*']);
   });
