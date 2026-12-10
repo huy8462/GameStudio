@@ -11,6 +11,7 @@ import { ulid } from 'ulid';
 import type { JobSnapshot } from '@gamestudio/web-shared';
 import { writeZip, type ObjectStore, type ZipInput } from '@gamestudio/web-shared/node';
 
+import { assetMetaKey, registryDirs } from './game-assets.js';
 import type { JobRow, SqlClient } from './queue.js';
 import { runEngine } from './run-engine.js';
 
@@ -159,11 +160,32 @@ export async function runExport(w: WorkerDeps, j: JobRow, snap: JobSnapshot, eng
              AND u.asset_id = a.asset_id AND u.version = a.version)) AND a.status IN ('DaDuyet', 'ChoDuyet')`,
     [j.game_id],
   );
+  // T-0097: game nhập từ engine giữ bố cục engine (registry.json, provenance/, <loại>/<id>/v<n>/) để gói build lại được.
+  const meta = assetMetaKey(j.game_id);
+  const reg = await w.objects.get(`${meta}/registry.json`);
+  let dirs = new Map<string, string[]>();
+  if (reg) {
+    add('assets/registry.json', reg);
+    for (const f of await w.objects.files(`${meta}/provenance`)) {
+      const b = await w.objects.get(`${meta}/provenance/${f}`);
+      if (b) add(`assets/provenance/${f}`, b);
+    }
+    try {
+      dirs = registryDirs(JSON.parse(reg.toString('utf8')));
+    } catch {
+      /* registry hỏng: xuất theo bố cục SRS-04 §6.1 */
+    }
+  }
   for (const a of rows.rows) {
     if (!a.object_key) continue;
+    const engineDir = dirs.get(`${a.asset_id}@${a.version}`)?.[0];
     for (const rel of await w.objects.files(a.object_key)) {
       const body = await w.objects.get(`${a.object_key}/${rel}`);
       if (!body) continue;
+      if (engineDir) {
+        add(`assets/${engineDir}/${rel}`, body);
+        continue;
+      }
       const path = `assets/${a.asset_id}/${a.version}/${rel}`;
       add(path, body);
       const origin = String(a.source['origin'] ?? '');

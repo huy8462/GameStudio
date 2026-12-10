@@ -50,6 +50,14 @@ export async function storeAssets(
   missing: Set<string>,
 ): Promise<number> {
   const registry = registryOf(files);
+  // T-0097: giữ registry.json + provenance/<id>@<n>.json của engine để worker dựng lại assets/ khi build (engine đọc
+  // registry ở bước placement, animals). Khoá _meta không trùng assetId ([a-z0-9-]).
+  const reg = files.get('assets/registry.json');
+  if (reg) await d.objects.put(`private/assets/${gameId}/_meta/registry.json`, reg.read());
+  for (const [k, f] of files) {
+    const m = /^assets\/provenance\/([a-z0-9][a-z0-9-]*@[1-9]\d*\.json)$/.exec(k);
+    if (m) await d.objects.put(`private/assets/${gameId}/_meta/provenance/${m[1] as string}`, f.read());
+  }
   let n = 0;
   for (const [k, f] of files) {
     if (!k.startsWith('assets/') || isAssetMeta(k)) continue;
@@ -64,7 +72,7 @@ export async function storeAssets(
       .map((x) => x.replace(/[^A-Za-z0-9._-]/g, '_').replace(/^\.+$/, '_'))
       .join('/');
     await d.objects.put(`${objectKey}/${name}`, body);
-    const reg = registry.get(`${assetId}@${version}`) ?? {};
+    const entry = registry.get(`${assetId}@${version}`) ?? {};
     let source: Record<string, unknown> = {};
     const provKey = provenanceKeyOf(k, files);
     const prov = provKey ? files.get(provKey) : undefined;
@@ -74,8 +82,8 @@ export async function storeAssets(
       } catch {
         missing.add(k);
       }
-    const license = source['license'] ?? reg['license'];
-    const origin = source['origin'] ?? source['type'] ?? reg['source'] ?? '';
+    const license = source['license'] ?? entry['license'];
+    const origin = source['origin'] ?? source['type'] ?? entry['source'] ?? '';
     const ok = !missing.has(k) && typeof license === 'string' && license !== '';
     await d.db
       .insert(assets)
@@ -83,8 +91,8 @@ export async function storeAssets(
         gameId,
         assetId,
         version,
-        name: typeof reg['name'] === 'string' ? reg['name'] : assetId,
-        kind: String(source['kind'] ?? reg['kind'] ?? rel.split('.').at(-1) ?? 'file'),
+        name: typeof entry['name'] === 'string' ? entry['name'] : assetId,
+        kind: String(source['kind'] ?? entry['kind'] ?? rel.split('.').at(-1) ?? 'file'),
         status: ok ? 'DaDuyet' : 'ChoDuyet',
         source: { origin, license: license ?? '', author: source['author'], url: source['url'] },
         objectKey,

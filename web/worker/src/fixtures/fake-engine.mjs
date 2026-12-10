@@ -1,5 +1,5 @@
 // Engine giả cho test worker (T-0075): hành vi theo data/game.json trường "fake" ({exit, sleepMs}).
-import { mkdirSync, readFileSync, readdirSync, writeFileSync, cpSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, cpSync } from 'node:fs';
 import { join } from 'node:path';
 
 const [cmd, ...rest] = process.argv.slice(2);
@@ -28,6 +28,12 @@ if (cmd === 'build') {
     console.error('ERR-INT-06 chưa xác nhận brief');
     process.exit(3);
   }
+  // Như placement/animals thật: thiếu assets/registry.json hoặc tệp asset → thoát 4 (T-0097).
+  for (const f of fake.needAssets ?? [])
+    if (!existsSync(join(game, 'assets', f))) {
+      console.error(`asset ${f} không có trong registry`);
+      process.exit(4);
+    }
   // Như engine thật: bỏ bake mà chưa có bake cũ → packager thiếu đầu vào, thoát 4 (T-0096). Worker chỉ giữ cờ khi có bake.
   if (rest.includes('--skip-bake')) {
     console.error("bước phụ thuộc 'lighting.bake@z1' chưa build");

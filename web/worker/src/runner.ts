@@ -12,6 +12,7 @@ import type { ObjectStore } from '@gamestudio/web-shared/node';
 import { ENGINE_VERSION, hasCachedStep, packagerOutDir } from '@gamestudio/cli/lib';
 
 import { commandFor, outcomeOf, UnsupportedJob } from './commands.js';
+import { restoreAssets } from './game-assets.js';
 import { afterPublish, restorePrevious, runExport } from './publish.js';
 import { finish, heartbeatJob, setProgress, setStorage, type JobRow, type SqlClient } from './queue.js';
 import { runEngine } from './run-engine.js';
@@ -119,6 +120,7 @@ export async function runJob(w: WorkerDeps, j: JobRow): Promise<string> {
     const snap = (await w.objects.getSnapshot(j.snapshot_ref)) as JobSnapshot;
     mkdirSync(gameDir, { recursive: true });
     writeGame(gameDir, snap);
+    await restoreAssets(w.objects, j.game_id, join(gameDir, 'assets')); // T-0097: registry + asset cho engine
     await w.objects.getDir(`private/cache/${j.game_id}/build`, join(gameDir, 'build'));
     if (j.type === 'publish') await restorePrevious(w, j, gameDir);
     // T-0096 (CR-17): bỏ bake chỉ khi đã có bake cũ trong cache; build đầu (vd đường nhanh sau intake) mà bỏ bake thì
