@@ -34,3 +34,5 @@ engine/unity/ProjectSettings/
 engine/unity/Assets/WebGLTemplates/
 engine/unity/Assets/**/*.asmdef
 engine/unity/Assets/**/*.jslib
+# Migration do drizzle-kit sinh (T-0069).
+web/api/drizzle/

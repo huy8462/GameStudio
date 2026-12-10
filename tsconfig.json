@@ -6,5 +6,5 @@
     "types": ["node"]
   },
   "include": ["engine/**/*.ts", "web/**/*.ts", "web/**/*.tsx", "tools/**/*.ts", "*.config.ts"],
-  "exclude": ["**/node_modules", "**/dist", "games/*/build", "prototypes/*/build"]
+  "exclude": ["**/node_modules", "**/dist", "web/app/**", "games/*/build", "prototypes/*/build"]
 }

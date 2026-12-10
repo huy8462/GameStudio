@@ -1,0 +1,208 @@
+/* TOK-GEN-01 (tối mặc định), UXR-GEN-09 focus nhìn thấy. */
+:root {
+  --gs-bg: #0f1115;
+  --gs-surface: #171a21;
+  --gs-surface-2: #1f232c;
+  --gs-border: #2a2f3a;
+  --gs-text: #e6e8ee;
+  --gs-text-muted: #a0a7b4;
+  --gs-accent: #4c8dff;
+  --gs-accent-fg: #0b1220;
+  --gs-focus: #8ab4ff;
+  --gs-success: #3fb950;
+  --gs-warn: #d29922;
+  --gs-danger: #f85149;
+  color-scheme: dark;
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  background: var(--gs-bg);
+  color: var(--gs-text);
+}
+body {
+  margin: 0;
+}
+a {
+  color: var(--gs-accent);
+}
+:focus-visible {
+  outline: 2px solid var(--gs-focus);
+  outline-offset: 2px;
+}
+.shell .top {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--gs-border);
+  background: var(--gs-surface);
+}
+.top nav {
+  display: flex;
+  gap: 12px;
+  flex: 1;
+}
+.brand {
+  font-weight: 700;
+  color: var(--gs-text);
+  text-decoration: none;
+}
+main {
+  padding: 16px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.card {
+  background: var(--gs-surface);
+  border: 1px solid var(--gs-border);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.narrow {
+  max-width: 420px;
+}
+.center {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.between {
+  justify-content: space-between;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+.cols {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 800px) {
+  .cols {
+    grid-template-columns: 1fr;
+  }
+}
+button,
+.btn {
+  background: var(--gs-accent);
+  color: var(--gs-accent-fg);
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 14px;
+  min-height: 36px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+button.ghost {
+  background: transparent;
+  color: var(--gs-text);
+  border: 1px solid var(--gs-border);
+}
+button.danger {
+  color: var(--gs-danger);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+input,
+textarea,
+select {
+  background: var(--gs-surface-2);
+  color: var(--gs-text);
+  border: 1px solid var(--gs-border);
+  border-radius: 6px;
+  padding: 8px;
+  font: inherit;
+}
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+label {
+  display: block;
+  margin: 8px 0 4px;
+}
+.choice {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.tabs button {
+  background: transparent;
+  color: var(--gs-text-muted);
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+}
+.tabs button.on {
+  color: var(--gs-text);
+  border-bottom-color: var(--gs-accent);
+}
+.muted {
+  color: var(--gs-text-muted);
+}
+.pad {
+  padding: 16px;
+}
+.ok {
+  color: var(--gs-success);
+}
+.warn {
+  color: var(--gs-warn);
+}
+.alert {
+  color: var(--gs-danger);
+}
+.brief {
+  white-space: pre-wrap;
+  background: var(--gs-surface-2);
+  padding: 12px;
+  border-radius: 6px;
+  max-height: 60vh;
+  overflow: auto;
+}
+.chat-log {
+  max-height: 60vh;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+}
+.msg {
+  white-space: pre-wrap;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--gs-surface-2);
+  margin: 4px 0;
+}
+.msg.user {
+  align-self: flex-end;
+  background: #1d2b45;
+}
+.msg.system {
+  color: var(--gs-text-muted);
+  font-size: 0.9em;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+td,
+th {
+  border-bottom: 1px solid var(--gs-border);
+  padding: 6px;
+  text-align: left;
+}
+fieldset {
+  border: 1px solid var(--gs-border);
+  border-radius: 6px;
+  margin: 8px 0;
+}

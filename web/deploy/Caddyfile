@@ -1,0 +1,25 @@
+# Web Studio W1 (MOD-WEB-31; FR-WEB-46: HTTPS + HSTS, CSP chặn inline script, header bảo mật).
+# Máy chủ poc: Caddy chính đã có TLS; khối này chạy sau nó (reverse_proxy tới :8443) hoặc tự đặt GS_SITE=studio.example.
+{
+	admin off
+}
+
+{$GS_SITE} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' http://127.0.0.1:47615 http://localhost:47615; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com"
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+	handle {
+		root * /srv/app
+		try_files {path} /index.html
+		file_server
+	}
+}

@@ -1,0 +1,20 @@
+{
+  "name": "@gamestudio/web-shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "DTO, mã lỗi, ma trận quyền và giao thức cầu nối dùng chung cho Web Studio (MOD-WEB-01…03, DDD-08).",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

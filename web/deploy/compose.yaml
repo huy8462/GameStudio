@@ -1,0 +1,74 @@
+# Web Studio W1 (MOD-WEB-31; DDD-08 §10; ADR-032). Chạy: docker compose --env-file .env up -d --build
+# Bí mật chỉ qua .env (không commit): POSTGRES_PASSWORD, OIDC_CLIENT_SECRET, GEMINI_API_KEY, ELEVENLABS_API_KEY, GS_GATEWAY_TOKEN_API.
+# Claude không chạy trên máy chủ (ADR-035): soạn game qua cầu nối gs-bridge trên máy người dùng.
+name: gamestudio
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: gamestudio
+      POSTGRES_USER: gs
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?đặt trong .env}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    networks: [data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U gs -d gamestudio']
+      interval: 5s
+      retries: 20
+
+  api:
+    build: { context: ../.., dockerfile: web/deploy/Dockerfile.node }
+    restart: unless-stopped
+    command: ['node', 'web/api/dist/main.js']
+    environment:
+      DATABASE_URL: postgres://gs:${POSTGRES_PASSWORD}@db:5432/gamestudio
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?vd https://studio.example}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      GS_TEMPLATE_DIR: games/_template/data
+      AI_GATEWAY_URL: http://ai-gateway:8081
+      GS_GATEWAY_TOKEN_API: ${GS_GATEWAY_TOKEN_API:?đặt trong .env}
+      PORT: '8080'
+    depends_on: { db: { condition: service_healthy } }
+    networks: [data, app]
+
+  ai-gateway:
+    build: { context: ../.., dockerfile: web/deploy/Dockerfile.node }
+    restart: unless-stopped
+    command: ['node', 'web/ai-gateway/dist/main.js']
+    environment:
+      DATABASE_URL: postgres://gs:${POSTGRES_PASSWORD}@db:5432/gamestudio
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY:-}
+      GS_GATEWAY_TOKEN_API: ${GS_GATEWAY_TOKEN_API}
+      PORT: '8081'
+    depends_on: { api: { condition: service_started } }
+    networks: [data, app]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ['${GS_HTTP_PORT:-8443}:8443']
+    environment:
+      GS_SITE: ${GS_SITE:-:8443}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - appdist:/srv/app:ro
+    depends_on: [api, app-dist]
+    networks: [app]
+
+  # Chép bản build SPA vào volume cho Caddy phục vụ (không có bí mật trong bản build, kiểm bằng scan:keys).
+  app-dist:
+    build: { context: ../.., dockerfile: web/deploy/Dockerfile.node }
+    command: ['sh', '-c', 'rm -rf /out/* && cp -r web/app/dist/. /out/']
+    volumes: [appdist:/out]
+
+networks:
+  data: { internal: true }
+  app: {}
+
+volumes:
+  pgdata: {}
+  appdist: {}

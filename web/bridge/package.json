@@ -1,0 +1,28 @@
+{
+  "name": "@gamestudio/web-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cầu nối cục bộ Claude Code cho Web Studio: nghe 127.0.0.1, ghép đôi, kiểm Origin, chạy claude -p (ADR-035, CR-13 IF-WEB-07).",
+  "type": "module",
+  "bin": {
+    "gs-bridge": "./dist/main.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@gamestudio/intake": "workspace:*",
+    "@gamestudio/web-shared": "workspace:*"
+  }
+}

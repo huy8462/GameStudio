@@ -1,0 +1,39 @@
+{
+  "name": "@gamestudio/web-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "API Web Studio: Fastify + PostgreSQL 17 + Drizzle (MOD-WEB-05…19, DDD-08; ADR-028, ADR-030, ADR-035).",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "drizzle"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/main.js",
+    "db:generate": "drizzle-kit generate"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.1",
+    "@fastify/cookie": "11.1.5",
+    "@gamestudio/intake": "workspace:*",
+    "@gamestudio/schema": "workspace:*",
+    "@gamestudio/web-shared": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "fastify": "5.12.8",
+    "openid-client": "6.9.1",
+    "pg": "8.23.1",
+    "ulid": "3.0.2"
+  },
+  "devDependencies": {
+    "@types/pg": "8.23.1",
+    "drizzle-kit": "0.31.11"
+  }
+}

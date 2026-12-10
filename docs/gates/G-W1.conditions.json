@@ -1,0 +1,11 @@
+[
+  { "id": "c1", "desc": "FR-WEB-01…05: mời, đăng nhập Google chỉ email đã mời + xác minh, khoá/mở khoá, vai trò, kiểm quyền mọi endpoint + test ma trận (AC-08-01, AC-08-05)", "kind": "auto" },
+  { "id": "c2", "desc": "FR-WEB-08…11: thư viện, trạng thái game, chat lưu lịch sử/tìm, chat gọi game-intake (qua cầu nối theo ADR-035, CR-13)", "kind": "auto" },
+  { "id": "c3", "desc": "SRS-01 qua web: tạo được game mới từ chat (E2E trình duyệt thật)", "kind": "auto" },
+  { "id": "c4", "desc": "FR-WEB-42, 43: cổng AI giữ khoá ở máy chủ (chỉ Gemini/ElevenLabs), giới hạn tần suất, ghi sử dụng; giao diện chỉ có/không", "kind": "auto" },
+  { "id": "c5", "desc": "FR-WEB-46, 47, 49, FR-DEV-06: CSRF, CSP/HSTS, không chạy mã người dùng/AI, kiểm toán; quét frontend không có khoá; rà soát bảo mật ngắn", "kind": "auto" },
+  { "id": "c6", "desc": "Kiểm thử: lint, tsc, depcruise, test web; migration trên PostgreSQL 17 thật", "kind": "auto" },
+  { "id": "m1", "desc": "Claude Code thật qua gs-bridge trên máy Huy: tạo một game từ mô tả", "kind": "manual" },
+  { "id": "m2", "desc": "Dựng Compose trên máy chủ poc + Google OAuth client + tên miền (OIT-W1-03)", "kind": "manual" },
+  { "id": "m3", "desc": "Duyệt CR-13", "kind": "manual" }
+]

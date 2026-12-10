@@ -52,6 +52,21 @@ module.exports = {
       from: { path: '^web/worker/' },
       to: { path: '^web/api/' },
     },
+    {
+      name: 'server-no-claude-cli',
+      comment:
+        'ADR-035, CR-13: máy chủ (api, worker, ai-gateway) không chạy Claude Code; chỉ web/bridge trên máy người dùng.',
+      severity: 'error',
+      from: { path: '^web/(api|worker|ai-gateway)/' },
+      to: { path: ['@gamestudio/intake/node', '^engine/intake/src/llm/(claude-cli|handoff)', '^web/bridge/'] },
+    },
+    {
+      name: 'app-only-shared',
+      comment: 'DDD-08: web/app không tới web/bridge (mã Node); nói chuyện với cầu nối qua HTTP 127.0.0.1.',
+      severity: 'error',
+      from: { path: '^web/app/' },
+      to: { path: '^web/bridge/' },
+    },
   ],
   options: {
     doNotFollow: { path: 'node_modules' },
