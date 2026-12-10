@@ -105,6 +105,9 @@ describe('link chơi thử', () => {
     expect(p.status).toBe(302);
     expect(String(p.headers['location'])).toContain(`manifest=%2Fplay%2F${PUB1}%2Fmanifest.json`);
     expect((await t.req('GET', `/play/${PUB1}/manifest.json`)).status).toBe(200);
+    // T-0098: đường packager có '@' (placement/assets/<id>@<n>/) phục vụ được.
+    await t.d.objects.put(`public/play/${PUB1}/zones/z1/placement/assets/khoi@2/collider.json`, '{}');
+    expect((await t.req('GET', `/play/${PUB1}/zones/z1/placement/assets/khoi@2/collider.json`)).status).toBe(200);
     await t.d.objects.put(`public/play/${PUB1}/x.html`, '<script>alert(1)</script>');
     expect((await t.req('GET', `/play/${PUB1}/x.html`)).status).toBe(404); // NFR-WEB-09: không HTML cùng nguồn
   });

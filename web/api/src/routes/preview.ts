@@ -17,7 +17,8 @@ import type { GameRow, SessionUser } from '../http/types.js';
 import { latestBuild } from '../services/jobs.js';
 
 const TTL_MS = 24 * 3600_000;
-const SEG = /^[A-Za-z0-9._-]+$/;
+// T-0098: cho '@' như khoá ObjectStore (đường asset của packager: placement/assets/<id>@<n>/collider.json).
+const SEG = /^[A-Za-z0-9._@-]+$/;
 const TYPES: Record<string, string> = {
   json: 'application/json',
   js: 'application/javascript',
