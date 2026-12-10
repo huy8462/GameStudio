@@ -9,6 +9,9 @@ export { planStaleFs, type PlanStaleFsOptions, type StalePlan } from './orchestr
 export { briefStatus, checkEngineVersion } from './build-cmd/guards.js';
 export { ENGINE_VERSION } from './engine-version.js';
 export { impactFor } from './data-version/impact-for.js';
+// W4 (T-0092): kiểm gói nhập bằng ĐÚNG logic `engine import` (FR-WEB-66, PSC-WEB-22), không ghi gì.
+export { readSource, type SourceFile, type Problem } from './import/unpack.js';
+export { checkImport, type ImportReport } from './import/checks.js';
 
 /** Thư mục đầu ra packager mới nhất (gói chơi được: manifest.json + dữ liệu zone) trong build/, hoặc null. */
 export function packagerOutDir(buildDir: string): string | null {

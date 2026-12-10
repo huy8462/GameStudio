@@ -86,7 +86,8 @@ describe('lệnh cố định', () => {
     ]);
     expect(commandFor('build', { stale: true }, '/g')).toEqual(['build', '--game', '/g', '--json', '--stale']);
     expect(() => commandFor('build', { zone: 'z1;rm -rf /' }, '/g')).toThrow();
-    expect(() => commandFor('publish', {}, '/g')).toThrow();
+    expect(commandFor('publish', {}, '/g')).toEqual(['publish', '--game', '/g', '--json']);
+    expect(() => commandFor('asset', {}, '/g')).toThrow();
     expect(outcomeOf(0, false)).toBe('ok');
     expect(outcomeOf(4, false)).toBe('fail_data');
     expect(outcomeOf(5, false)).toBe('fail_env');
@@ -154,8 +155,8 @@ describe('worker', () => {
     expect(await job('j-cancel')).toMatchObject({ status: 'DaHuy', result: 'cancelled' });
   });
 
-  it('loại chưa hỗ trợ (publish) → fail_data; worker chết → lease hết hạn → về Cho', async () => {
-    await addJob('j-pub', 'publish', { id: 'g1' }, { params: {} });
+  it('loại chưa hỗ trợ (asset) → fail_data; worker chết → lease hết hạn → về Cho', async () => {
+    await addJob('j-pub', 'asset', { id: 'g1' }, { params: {} });
     await w.drain();
     expect(await job('j-pub')).toMatchObject({ status: 'Loi', result: 'fail_data' });
     await addJob('j-dead', 'build', { id: 'g1' });

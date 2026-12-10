@@ -10,3 +10,6 @@ export * from './editor/ops.js';
 export * from './editor/core.js';
 export * from './editor/geometry.js';
 export * from './editor/balance.js';
+export * from './editor/env-fields.js';
+export * from './w4/publish.js';
+export * from './w4/packages.js';

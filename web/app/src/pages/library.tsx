@@ -80,9 +80,14 @@ export function LibraryPage({ me }: { me: Me }) {
           ))}
         </div>
         {can(me.role, null, 'game.create') && (
-          <a className="btn" href="#/tao">
-            Tạo game
-          </a>
+          <span className="row">
+            <a className="btn ghost" href="#/nhap">
+              Nhập gói
+            </a>
+            <a className="btn" href="#/tao">
+              Tạo game
+            </a>
+          </span>
         )}
       </div>
       {msg && <p className="alert">{msg}</p>}

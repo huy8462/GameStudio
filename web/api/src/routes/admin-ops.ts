@@ -2,7 +2,7 @@
 // EP-WEB-47 kiểm toán (lọc, CSV), EP-WEB-48 danh sách game, EP-WEB-51 thông báo hệ thống.
 // FR-WEB-06, 07, 48, 51…54, 58. T-0078.
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import { and, desc, eq, gte, ilike, isNull, lt, lte } from 'drizzle-orm';
+import { and, desc, eq, gte, ilike, isNull, lt, lte, sql } from 'drizzle-orm';
 
 import { AppError, JOB_TYPES, type AnnouncementView, type JobType } from '@gamestudio/web-shared';
 
@@ -155,7 +155,14 @@ export function adminOpsRoutes(app: FastifyInstance, d: AppDeps, lat: Latency): 
     if (q.status === 'DangLam' || q.status === 'LuuTru' || q.status === 'DaXoa') cond.push(eq(games.status, q.status));
     if (q.before) cond.push(lt(games.updatedAt, new Date(q.before)));
     const rows = await d.db
-      .select({ g: games, ownerName: users.name, bytes: storageUsage.bytes })
+      .select({
+        g: games,
+        ownerName: users.name,
+        bytes: storageUsage.bytes,
+        // W4 (T-0090): số bản xuất bản chưa gỡ, số link còn mở.
+        pubs: sql<number>`(select count(*)::int from publications p where p.game_id = ${games.id} and p.taken_down_at is null)`,
+        links: sql<number>`(select count(*)::int from share_links l where l.game_id = ${games.id} and l.revoked_at is null)`,
+      })
       .from(games)
       .leftJoin(users, eq(users.id, games.ownerId))
       .leftJoin(storageUsage, eq(storageUsage.gameId, games.id))
@@ -171,8 +178,8 @@ export function adminOpsRoutes(app: FastifyInstance, d: AppDeps, lat: Latency): 
       currentVersion: r.g.currentVersion,
       updatedAt: r.g.updatedAt.toISOString(),
       bytes: r.bytes ?? 0,
-      publications: 0, // W4
-      openLinks: 0, // W4
+      publications: r.pubs,
+      openLinks: r.links,
     }));
     const last = items.at(-1);
     return rows.length > 50 && last ? { items, next: last.updatedAt } : { items };

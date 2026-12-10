@@ -46,7 +46,8 @@ export const changeProposals = pgTable(
   (t) => [index('proposals_game').on(t.gameId, t.createdAt)],
 );
 
-export const ASSET_STATUS = ['ChoDuyet', 'DaDuyet', 'TuChoi'] as const;
+/** W4 thêm NgungDung (FR-AST-38; CR-16). */
+export const ASSET_STATUS = ['ChoDuyet', 'DaDuyet', 'TuChoi', 'NgungDung'] as const;
 
 /** TBL-WEB-16 rút gọn (CR-15): asset theo game cho SCR-AST-01/02; job asset (worker) hoặc nhập ghi hàng ChoDuyet. */
 export const assets = pgTable(
@@ -71,6 +72,11 @@ export const assets = pgTable(
     images: jsonb('images').notNull().default([]),
     /** Biến thể nhỏ trong safeRanges (FR-AST-35: được "Duyệt cả lưới"). */
     minorVariant: boolean('minor_variant').notNull().default(false),
+    /** W4 kho chung (FR-AST-36): tag phong cách, khoá thư mục tệp trong kho, sha256 gộp, thay thế khi NgungDung. */
+    tags: jsonb('tags').notNull().default([]),
+    objectKey: text('object_key'),
+    sha256: text('sha256'),
+    replacementRef: text('replacement_ref'),
     createdAt: ts('created_at').notNull().defaultNow(),
     updatedAt: ts('updated_at').notNull().defaultNow(),
   },

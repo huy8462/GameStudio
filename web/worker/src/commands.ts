@@ -38,9 +38,11 @@ export function commandFor(type: JobType, p: JobParams, gameDir: string): string
       return ['qa', '--game', gameDir, '--visual', '--json', ...zoneTier({ ...(p.tier ? { tier: p.tier } : {}) })];
     case 'upgrade':
       return ['upgrade', '--game', gameDir, '--no-apply', '--json'];
+    case 'publish':
+      return ['publish', '--game', gameDir, '--json']; // W4 T-0089: QA nhẹ chạy sau trong publish.ts
     default:
-      // publish, export, import, asset: W3–W4 (CR-14); purge chạy trong worker, không gọi engine.
-      throw new UnsupportedJob(`job ${type} chưa hỗ trợ ở W2`);
+      // export, purge chạy trong worker (không gọi engine); import kiểm ở api (CR-16); asset: chưa hỗ trợ (CR-16).
+      throw new UnsupportedJob(`job ${type} chưa hỗ trợ`);
   }
 }
 

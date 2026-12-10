@@ -28,7 +28,7 @@ export class RateLimiter {
     const { cap, perS } = LIMITS[kind];
     const t = this.now();
     const cur = this.b.get(key) ?? { tokens: cap, at: t };
-    cur.tokens = Math.min(cap, cur.tokens + ((t - cur.at) / 1000) * perS);
+    cur.tokens = Math.min(cap, cur.tokens + (Math.max(0, t - cur.at) / 1000) * perS); // đồng hồ lùi: không trừ
     cur.at = t;
     if (cur.tokens < 1) {
       this.b.set(key, cur);

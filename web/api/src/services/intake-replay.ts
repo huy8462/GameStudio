@@ -6,6 +6,7 @@ import {
   analyze,
   answer,
   MemoryIntakeStore,
+  reverseBrief,
   RelayLlmClient,
   type Answers,
   type Deps,
@@ -28,6 +29,8 @@ export interface StoredInput {
   description: string;
   language: 'vi' | 'en';
   images: IntakeImageIn[];
+  /** W4 (FR-INT-32, FR-WEB-67; T-0092): suy brief nháp từ dữ liệu game đã nhập, qua cầu nối như tiếp nhận. */
+  reverse?: { gameId: string; data: Record<string, unknown> };
 }
 export interface Round {
   answers: Answers;
@@ -51,18 +54,20 @@ export async function replay(d: AppDeps, row: Row): Promise<{ r: Result<Step>; d
     existingGameIds: (await d.db.select({ id: games.id }).from(games)).map((g) => g.id),
   };
   const input = row.input as StoredInput;
-  let r = await analyze(
-    {
-      description: input.description,
-      language: input.language,
-      images: input.images.map((i) => ({
-        name: i.name,
-        mime: i.mime,
-        bytes: new Uint8Array(Buffer.from(i.base64, 'base64')),
-      })),
-    },
-    deps,
-  );
+  let r: Result<Step> = input.reverse
+    ? await reverseBrief(input.reverse.data, { gameId: input.reverse.gameId, language: input.language }, deps)
+    : await analyze(
+        {
+          description: input.description,
+          language: input.language,
+          images: input.images.map((i) => ({
+            name: i.name,
+            mime: i.mime,
+            bytes: new Uint8Array(Buffer.from(i.base64, 'base64')),
+          })),
+        },
+        deps,
+      );
   for (const round of row.rounds as Round[]) {
     if (!r.ok || r.value.session.status !== 'ChoTraLoi') break;
     r = await answer(row.id, round.answers, deps, { useDefaults: round.useDefaults });

@@ -16,6 +16,8 @@ const TYPES = [
   'proposal.created',
   'asset.pending',
   'asset.reviewed',
+  'publication.changed',
+  'members.changed',
 ];
 
 export function useEvents(gameId: string | null, on: (e: GsEvent) => void): void {

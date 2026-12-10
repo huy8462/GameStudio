@@ -96,6 +96,7 @@ export function ProgressPanel({
         )}
         {r?.flags.canNangCap && <li>Cần nâng cấp engine/schema</li>}
       </ul>
+      {canBuild && <ReverseBrief base={base} />}
       {canBuild && (
         <div className="row">
           <button
@@ -171,5 +172,31 @@ export function ProgressPanel({
         </div>
       )}
     </div>
+  );
+}
+
+/** FR-WEB-67 / FR-INT-32 (W4, T-0092): game nhập chưa có brief → suy brief nháp qua cầu nối, xác nhận ở trang Tạo game. */
+function ReverseBrief({ base }: { base: string }) {
+  const [st, setSt] = useState('');
+  useEffect(() => {
+    api<{ status: string }>('GET', `${base}/brief/state`).then(
+      (r) => setSt(r.status),
+      () => undefined,
+    );
+  }, [base]);
+  if (st !== 'ChuaCo') return null;
+  return (
+    <p className="alert">
+      Game chưa có brief: build bị chặn đến khi xác nhận.{' '}
+      <button
+        onClick={() =>
+          void api<{ sessionId: string }>('POST', `${base}/brief/reverse`).then(
+            (r) => (location.hash = `#/tao/${r.sessionId}`),
+          )
+        }
+      >
+        Suy brief nháp
+      </button>
+    </p>
   );
 }

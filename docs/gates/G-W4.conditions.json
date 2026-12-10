@@ -1,0 +1,14 @@
+[
+  { "id": "c1", "desc": "FR-WEB-37, 38, 39, 64 + FR-AST-30: xuất bản (provenance, QA nhẹ, chưa đạt + xác nhận, bản mới không ghi đè, thay đổi so với bản trước, credit)", "kind": "auto" },
+  { "id": "c2", "desc": "FR-WEB-36, 55, 65 + AC-08-06: link chơi thử (hạn, đăng nhập, thu hồi, cố định/mới nhất, chuyển link), kiểm duyệt", "kind": "auto" },
+  { "id": "c3", "desc": "FR-WEB-35, 59: chia sẻ Sửa/Xem có hiệu lực ngay, chuyển chủ", "kind": "auto" },
+  { "id": "c4", "desc": "FR-WEB-34, 66, 67, 69 + FR-INT-32: xuất gói, nhập gói (mới, vào game có sẵn), brief suy ngược", "kind": "auto" },
+  { "id": "c5", "desc": "FR-AST-36…38 + FR-WEB-57: kho asset chung, dùng lại bằng tham chiếu, Ngừng dùng, quản trị", "kind": "auto" },
+  { "id": "c6", "desc": "FR-WEB-29 + FR-WLD-36, 38: JSON thô kiểm schema, form môi trường có giới hạn và loại ảnh hưởng", "kind": "auto" },
+  { "id": "c7", "desc": "NFR-WEB-09: rà soát OWASP, quét phụ thuộc, quét bí mật; không còn lỗi mức cao", "kind": "auto" },
+  { "id": "c8", "desc": "Kiểm thử: lint, tsc, depcruise, test web; giao diện tsc + vite build", "kind": "auto" },
+  { "id": "m1", "desc": "Unity: EditMode + build WebGL (mang từ G-W3 m1); chép player vào public/engine/0.1.0", "kind": "manual" },
+  { "id": "m2", "desc": "Trên poc: xuất bản game thật → link 7 ngày mở trên A56; link thu hồi → trang Link không còn hiệu lực", "kind": "manual" },
+  { "id": "m3", "desc": "Game thứ hai trên Web Studio (CR-12): BO-01, 02, 03; BO-09 thời gian", "kind": "manual" },
+  { "id": "m4", "desc": "Duyệt CR-16 (và CR-13…15, ADR-039 nếu chưa); quét ZAP trên poc nếu muốn", "kind": "manual" }
+]

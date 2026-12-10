@@ -290,3 +290,4 @@ export const auditLog = pgTable(
 
 export * from './schema-w2.js';
 export * from './schema-w3.js';
+export * from './schema-w4.js';

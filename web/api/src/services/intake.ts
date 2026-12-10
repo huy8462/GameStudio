@@ -23,6 +23,8 @@ import {
   type Row,
   type StoredInput,
 } from './intake-replay.js';
+import { confirmReverse } from './intake-reverse.js';
+import { readHead } from './versions.js';
 import { recordBridgeUsage } from './usage.js';
 import type { Ctx } from './users.js';
 
@@ -133,6 +135,30 @@ export async function startIntake(
   return step(d, row, u);
 }
 
+/** FR-INT-32 / FR-WEB-67: suy brief nháp từ dữ liệu game (game nhập chưa có brief) qua cầu nối Claude Code. */
+export async function startReverse(d: AppDeps, u: SessionUser, gameId: string): Promise<IntakeStepView> {
+  const head = await readHead(d.db, gameId);
+  const id = d.newId();
+  const input: StoredInput = {
+    description: `Suy brief cho ${gameId}`,
+    language: 'vi',
+    images: [],
+    reverse: { gameId, data: head.data },
+  };
+  await d.db.insert(intakeSessions).values({
+    id,
+    ownerId: u.id,
+    status: 'ChoCauNoi',
+    input,
+    rounds: [],
+    createdAt: new Date(d.now()),
+    updatedAt: new Date(d.now()),
+  });
+  await say(d, id, gameId, 'system', 'Suy brief nháp từ dữ liệu game (cần cầu nối Claude Code).', u.id);
+  const row = (await d.db.select().from(intakeSessions).where(eq(intakeSessions.id, id)))[0] as Row;
+  return step(d, row, u);
+}
+
 export async function answerIntake(
   d: AppDeps,
   u: SessionUser,
@@ -211,6 +237,7 @@ export async function confirmIntake(
 ): Promise<{ gameId: string; version: 1; fastJobId?: string }> {
   const row = await loadOwned(d, u, sid);
   if (row.status !== 'ChoXacNhan') throw new AppError('ERR-INT-08');
+  if ((row.input as StoredInput).reverse) return confirmReverse(d, u, row, ctx);
   await checkGameQuota(d, u.id);
   const { r, deps } = await replay(d, row);
   if (!r.ok || r.value.session.status !== 'ChoXacNhan') throw new AppError('ERR-INT-08');

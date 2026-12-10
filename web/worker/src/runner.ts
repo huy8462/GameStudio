@@ -9,9 +9,10 @@ import { dirname, join, relative } from 'node:path';
 import type { JobSnapshot, JobStepProgress } from '@gamestudio/web-shared';
 import type { ObjectStore } from '@gamestudio/web-shared/node';
 
-import { packagerOutDir } from '@gamestudio/cli/lib';
+import { ENGINE_VERSION, packagerOutDir } from '@gamestudio/cli/lib';
 
 import { commandFor, outcomeOf, UnsupportedJob } from './commands.js';
+import { afterPublish, restorePrevious, runExport } from './publish.js';
 import { finish, heartbeatJob, setProgress, setStorage, type JobRow, type SqlClient } from './queue.js';
 import { runEngine } from './run-engine.js';
 
@@ -105,6 +106,10 @@ export async function runJob(w: WorkerDeps, j: JobRow): Promise<string> {
       await purge(w, j);
       return await finish(w.db, j, { outcome: 'ok' });
     }
+    if (j.type === 'export') {
+      const snap0 = (await w.objects.getSnapshot(j.snapshot_ref)) as JobSnapshot;
+      return await finish(w.db, j, { outcome: 'ok', outputRef: await runExport(w, j, snap0, ENGINE_VERSION) });
+    }
     let argv: string[];
     try {
       argv = commandFor(j.type, j.params ?? {}, gameDir);
@@ -115,6 +120,7 @@ export async function runJob(w: WorkerDeps, j: JobRow): Promise<string> {
     mkdirSync(gameDir, { recursive: true });
     writeGame(gameDir, snap);
     await w.objects.getDir(`private/cache/${j.game_id}/build`, join(gameDir, 'build'));
+    if (j.type === 'publish') await restorePrevious(w, j, gameDir);
     if ((await heartbeatJob(w.db, j.id)).cancel) abort.abort();
 
     const run = await runEngine({
@@ -148,6 +154,7 @@ export async function runJob(w: WorkerDeps, j: JobRow): Promise<string> {
         await w.objects.remove(`private/builds/${j.game_id}/${old}`);
     }
     if (outcome === 'ok' && j.type === 'upgrade') await saveCandidate(w, j, run.report);
+    if (outcome === 'ok' && j.type === 'publish') outputRef = await afterPublish(w, j, gameDir, work, run.report);
     const bytes =
       (await w.objects.bytes(`private/builds/${j.game_id}`)) + (await w.objects.bytes(`private/cache/${j.game_id}`));
     await setStorage(w.db, j.game_id, bytes);
