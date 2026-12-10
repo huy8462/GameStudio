@@ -61,7 +61,7 @@ export function verifyPreview(secret: string, token: string, now: number): Previ
 }
 
 /** Gửi một tệp của kho; tệp *.br/*.gz giữ nén, khai content-encoding. Đường dẫn con kiểm từng đoạn. */
-async function sendObject(d: AppDeps, reply: FastifyReply, base: string, rest: string): Promise<FastifyReply> {
+export async function sendObject(d: AppDeps, reply: FastifyReply, base: string, rest: string): Promise<FastifyReply> {
   const parts = rest.split('/').filter(Boolean);
   if (parts.length === 0 || parts.length > 12 || !parts.every((p) => SEG.test(p) && p !== '..' && p !== '.'))
     throw new AppError('ERR-GEN-404');
@@ -159,7 +159,7 @@ export function previewRoutes(app: FastifyInstance, d: AppDeps): void {
     return reply.code(204).send();
   });
 
-  app.get('/engine/*', { config: { action: 'public' } }, async (req, reply) =>
+  app.get('/engine/*', { config: { action: 'public', rate: 'read' } }, async (req, reply) =>
     sendObject(d, reply, 'public/engine', (req.params as { '*': string })['*']),
   );
 }

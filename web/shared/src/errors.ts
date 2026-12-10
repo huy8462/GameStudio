@@ -19,6 +19,8 @@ export const ERRORS = {
   'ERR-WEB-10': { http: 422, messageVi: 'Còn <n> asset thiếu nguồn gốc.' },
   'ERR-WEB-11': { http: 202, messageVi: 'Máy build đang bảo trì, job sẽ chạy khi sẵn sàng.' },
   'ERR-WEB-12': { http: 413, messageVi: 'Tệp không hợp lệ.' },
+  // W4 (T-0092): SRS-08 v1.2.
+  'ERR-WEB-14': { http: 422, messageVi: 'Không nhập được gói: <lyDo>.' },
   'ERR-WEB-13': {
     http: 409,
     messageVi: 'Không thể khoá hoặc hạ vai trò quản trị cuối cùng hay chính bạn.',

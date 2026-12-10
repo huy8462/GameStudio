@@ -1,5 +1,5 @@
 // Engine giả cho test worker (T-0075): hành vi theo data/game.json trường "fake" ({exit, sleepMs}).
-import { mkdirSync, readFileSync, writeFileSync, cpSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync, cpSync } from 'node:fs';
 import { join } from 'node:path';
 
 const [cmd, ...rest] = process.argv.slice(2);
@@ -58,6 +58,45 @@ if (cmd === 'upgrade') {
   writeFileSync(join(ws, 'data/game.json'), JSON.stringify(gj));
   console.log(JSON.stringify({ schema: 'upgrade/1', candidateDir: ws }));
   process.exit(0);
+}
+if (cmd === 'publish') {
+  // W4: bản trước ở publish/<n>/ → n+1; thay đổi = 1 khi có bản trước.
+  const prev = (() => {
+    try {
+      return Math.max(
+        0,
+        ...readdirSync(join(game, 'publish'))
+          .map(Number)
+          .filter((x) => x > 0),
+      );
+    } catch {
+      return 0; // chưa có bản trước
+    }
+  })();
+  const n = prev + 1;
+  const dir = join(game, 'publish', String(n));
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'manifest.json'), JSON.stringify({ schema: 'manifest/1' }));
+  writeFileSync(join(dir, '.source-data.json.zst'), 'nguon');
+  const publish = {
+    schema: 'publish/1',
+    gameId: g.id,
+    publishVersion: n,
+    ...(prev ? { previousVersion: prev } : {}),
+    engineVersion: '0.1.0',
+    dataVersion: 1,
+    notMet: false,
+    changes: prev ? [{ kind: 'npc', id: 'a', op: 'sua' }] : [],
+  };
+  writeFileSync(join(dir, 'publish.json'), JSON.stringify(publish));
+  console.log(JSON.stringify({ exit: 0, message: 'ok', publish }));
+  process.exit(fake.publishExit ?? 0);
+}
+if (cmd === 'qa') {
+  console.log(
+    JSON.stringify({ result: fake.qa ?? 'pass', views: fake.qa === 'fail' ? [{ id: 'v1', status: 'fail' }] : [] }),
+  );
+  process.exit(fake.qaExit ?? 0);
 }
 console.error(`lệnh lạ ${cmd}`);
 process.exit(5);

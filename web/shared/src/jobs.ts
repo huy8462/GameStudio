@@ -19,6 +19,11 @@ export interface JobParams {
   stale?: boolean;
   skipBake?: boolean;
   baseVersion?: number;
+  /** W4 publish: xuất bản kể cả khi QA "chưa đạt" (FR-WEB-37); credits dựng ở api (FR-AST-30). */
+  acceptNotMet?: boolean;
+  credits?: unknown;
+  /** W4 export: phiên bản dữ liệu xuất (mặc định head). */
+  exportVersion?: number;
 }
 
 /** Trạng thái từng bước (FR-WEB-14): chờ, đang chạy %, xong, lỗi. */

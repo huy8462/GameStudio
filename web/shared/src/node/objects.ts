@@ -73,6 +73,27 @@ export class ObjectStore {
     return true;
   }
 
+  /** Mọi tệp dưới khoá thư mục, đường dẫn tương đối '/' (sắp xếp; rỗng nếu không có). W4 export/kho asset. */
+  async files(key: string): Promise<string[]> {
+    const out: string[] = [];
+    const walk = async (abs: string, rel: string): Promise<void> => {
+      let names: string[];
+      try {
+        names = (await readdir(abs)).sort();
+      } catch {
+        return;
+      }
+      for (const n of names) {
+        const a = join(abs, n);
+        const r = rel ? `${rel}/${n}` : n;
+        if ((await stat(a)).isDirectory()) await walk(a, r);
+        else out.push(r);
+      }
+    };
+    await walk(this.path(key), '');
+    return out;
+  }
+
   /** Tên con trực tiếp của khoá thư mục (rỗng nếu không có). */
   async list(key: string): Promise<string[]> {
     try {

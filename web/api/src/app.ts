@@ -16,6 +16,8 @@ import { editorRoutes } from './routes/editor.js';
 import { gameRoutes } from './routes/games.js';
 import { previewRoutes } from './routes/preview.js';
 import { jobRoutes } from './routes/jobs.js';
+import { libraryRoutes } from './routes/library.js';
+import { publishRoutes } from './routes/publish.js';
 import { versionRoutes } from './routes/versions.js';
 
 export async function buildApp(d: AppDeps, opts: { logger?: boolean } = {}): Promise<FastifyInstance> {
@@ -84,5 +86,7 @@ export async function buildApp(d: AppDeps, opts: { logger?: boolean } = {}): Pro
   versionRoutes(app, d);
   previewRoutes(app, d);
   editorRoutes(app, d);
+  publishRoutes(app, d);
+  libraryRoutes(app, d);
   return app;
 }

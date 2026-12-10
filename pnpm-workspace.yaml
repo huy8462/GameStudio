@@ -11,3 +11,6 @@ allowBuilds:
   esbuild: true
 minimumReleaseAgeExclude:
   - dependency-cruiser@18.9.0
+# NFR-WEB-09 (T-0095): vá cross-spawn (GHSA cao/nghiêm trọng, chỉ công cụ dev qua eslint) không đổi major.
+overrides:
+  'cross-spawn@>=7.0.0 <7.1.2': '7.1.2'

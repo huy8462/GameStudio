@@ -11,6 +11,7 @@ import { AdminPage } from './pages/admin.js';
 import { AnnouncementBar, NotificationBell } from './pages/notifications.js';
 import { BridgePanel } from './pages/bridge-panel.js';
 import { CreatePage } from './pages/create.js';
+import { ImportPage } from './pages/import-page.js';
 import { LibraryPage } from './pages/library.js';
 import { LoginPage } from './pages/login.js';
 import './styles.css';
@@ -38,6 +39,11 @@ function App() {
 
   if (hash.startsWith('#/login') || me === null) return <LoginPage />;
   if (me === undefined) return <p className="muted pad">Đang tải…</p>;
+  const next = sessionStorage.getItem('gs_next');
+  if (next && /^\/p\/[A-Za-z0-9_-]{22}$/.test(next)) {
+    sessionStorage.removeItem('gs_next');
+    location.href = next;
+  }
 
   const [, page = '', arg = '', sub = ''] = hash.split('/');
   const logout = async () => {
@@ -73,6 +79,7 @@ function App() {
             <GamePage gameId={decodeURIComponent(arg)} tab={sub} />
           </Suspense>
         )}
+        {page === 'nhap' && <ImportPage />}
         {page === 'tai-khoan' && <AccountPage />}
         {page === 'cau-noi' && <BridgePanel />}
         {page === 'quan-tri' && me.role === 'admin' && <AdminPage meId={me.id} />}

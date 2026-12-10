@@ -10,6 +10,9 @@ export function LoginPage() {
   const [email, setEmail] = useState('');
   const [msg, setMsg] = useState('');
   const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  // W4 (FR-WEB-36 requireLogin): quay lại link chơi thử sau khi đăng nhập (chỉ đường dẫn /p/<token>).
+  const next = new URLSearchParams(location.search).get('next');
+  if (next && /^\/p\/[A-Za-z0-9_-]{22}$/.test(next)) sessionStorage.setItem('gs_next', next);
   const dev = async () => {
     try {
       await api('POST', '/api/auth/dev', { email });

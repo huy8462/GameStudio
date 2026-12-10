@@ -33,7 +33,8 @@ export interface CheckOptions {
 /** Schema dữ liệu engine hiện đọc (SCH-GEN-01…03 bản 1). */
 export const SCHEMA_VERSION = 1;
 const TOP_DIRS = new Set(['data', 'assets', 'scripts', 'qa', 'brief']);
-const TOP_FILES = /^(game-brief\.md|style-bible\.md|handoff\.md|README\.md|\.gitignore)$/;
+// manifest-goi.json: gói xuất từ Web Studio (FR-WEB-34, T-0092) nhập lại bằng CLI.
+const TOP_FILES = /^(game-brief\.md|style-bible\.md|handoff\.md|README\.md|\.gitignore|manifest-goi\.json)$/;
 const EXT_OK = /\.(json|md|txt|glb|gltf|bin|png|jpe?g|webp|ktx2|hdr|ogg|mp3|wav|m4a|csv)$/i;
 const SCRIPT_EXT = /\.(ts|js|mjs)$/i;
 const MAX_SCHEMA_PROBLEMS = 20;

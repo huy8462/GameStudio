@@ -51,7 +51,16 @@ export async function invalidateStatus(db: Db, gameId: string): Promise<void> {
 
 export interface NotifyInput {
   userId: string;
-  kind: 'job_done' | 'job_failed' | 'shared' | 'asset_review' | 'quota_warn' | 'quota_block' | 'admin_job';
+  kind:
+    | 'job_done'
+    | 'job_failed'
+    | 'shared'
+    | 'asset_review'
+    | 'quota_warn'
+    | 'quota_block'
+    | 'admin_job'
+    | 'moderation'
+    | 'owner_transfer';
   gameId?: string | null;
   payload: Record<string, unknown>;
   groupKey: string;

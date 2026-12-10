@@ -18,6 +18,7 @@ import {
   trashGame,
   type LibraryFilter,
 } from '../services/games.js';
+import { notifyShared } from '../services/sharing.js';
 import {
   answerIntake,
   confirmIntake,
@@ -93,7 +94,9 @@ export function gameRoutes(app: FastifyInstance, d: AppDeps): void {
         throw new AppError('ERR-GEN-400', { chiTiet: 'userId, perm' });
       return { userId: m.userId, perm: m.perm as 'sua' | 'xem' | null };
     });
-    return { members: await setMembers(d, me(req), game(req), members, ctx(req)) };
+    const out = await setMembers(d, me(req), game(req), members, ctx(req));
+    await notifyShared(d, game(req), members); // FR-WEB-35 (W4, T-0091)
+    return { members: out };
   });
 
   app.get('/api/games/:id/chat', { config: { action: 'game.view', ...G } }, async (req) => {
