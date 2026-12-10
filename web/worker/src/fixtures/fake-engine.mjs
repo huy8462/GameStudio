@@ -28,6 +28,11 @@ if (cmd === 'build') {
     console.error('ERR-INT-06 chưa xác nhận brief');
     process.exit(3);
   }
+  // Như engine thật: bỏ bake mà chưa có bake cũ → packager thiếu đầu vào, thoát 4 (T-0096). Worker chỉ giữ cờ khi có bake.
+  if (rest.includes('--skip-bake')) {
+    console.error("bước phụ thuộc 'lighting.bake@z1' chưa build");
+    process.exit(4);
+  }
   let hits;
   try {
     hits = JSON.parse(readFileSync(join(game, 'build/cache/index.json'), 'utf8')).entries.length;

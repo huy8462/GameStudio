@@ -9,7 +9,7 @@ import { dirname, join, relative } from 'node:path';
 import type { JobSnapshot, JobStepProgress } from '@gamestudio/web-shared';
 import type { ObjectStore } from '@gamestudio/web-shared/node';
 
-import { ENGINE_VERSION, packagerOutDir } from '@gamestudio/cli/lib';
+import { ENGINE_VERSION, hasCachedStep, packagerOutDir } from '@gamestudio/cli/lib';
 
 import { commandFor, outcomeOf, UnsupportedJob } from './commands.js';
 import { afterPublish, restorePrevious, runExport } from './publish.js';
@@ -121,6 +121,15 @@ export async function runJob(w: WorkerDeps, j: JobRow): Promise<string> {
     writeGame(gameDir, snap);
     await w.objects.getDir(`private/cache/${j.game_id}/build`, join(gameDir, 'build'));
     if (j.type === 'publish') await restorePrevious(w, j, gameDir);
+    // T-0096 (CR-17): bỏ bake chỉ khi đã có bake cũ trong cache; build đầu (vd đường nhanh sau intake) mà bỏ bake thì
+    // packager thiếu đầu vào lighting.bake → thoát 4. Khi đó chạy cả bake.
+    if (
+      argv.includes('--skip-bake') &&
+      !hasCachedStep(join(gameDir, 'build'), 'lighting.bake', (j.params ?? {}).zone)
+    ) {
+      argv = argv.filter((a) => a !== '--skip-bake');
+      w.log({ jobId: j.id }, 'chưa có bake cũ: build kèm bake');
+    }
     if ((await heartbeatJob(w.db, j.id)).cancel) abort.abort();
 
     const run = await runEngine({

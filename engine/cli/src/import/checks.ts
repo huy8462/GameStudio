@@ -23,6 +23,27 @@ export interface ImportReport {
   brief?: Omit<ReverseReport, 'warnings'>;
 }
 
+const ENGINE_ASSET = /^assets\/[a-z0-9_-]+\/([a-z0-9][a-z0-9-]*)\/v([1-9]\d*)\/.+$/;
+
+/** Tệp mô tả trong assets/ (không phải asset): provenance kèm tệp, provenance/<id>@<n>.json, registry.json. */
+export function isAssetMeta(k: string): boolean {
+  return k.endsWith('.provenance.json') || k === 'assets/registry.json' || /^assets\/provenance\/[^/]+\.json$/.test(k);
+}
+
+/** Bố cục engine assets/<loại>/<id>/v<n>/<tệp> → {id, version}, hoặc null. */
+export function engineAssetOf(k: string): { id: string; version: number } | null {
+  const m = ENGINE_ASSET.exec(k);
+  return m ? { id: m[1] as string, version: Number(m[2]) } : null;
+}
+
+/** Khoá tệp provenance của một asset trong gói (SRS-04 §6.1 hoặc bố cục engine), null nếu thiếu. */
+export function provenanceKeyOf(k: string, files: ReadonlyMap<string, unknown>): string | null {
+  if (files.has(`${k}.provenance.json`)) return `${k}.provenance.json`;
+  const e = engineAssetOf(k);
+  const p = e ? `assets/provenance/${e.id}@${e.version}.json` : null;
+  return p && files.has(p) ? p : null;
+}
+
 export interface CheckOptions {
   into?: string;
   engineVersion: string;
@@ -108,8 +129,9 @@ export function checkImport(
   }
 
   // Asset + provenance (SRS-04 §6.1: mỗi tệp kèm <tệp>.provenance.json; thiếu → chờ duyệt, không chặn).
-  const assets = keys.filter((k) => k.startsWith('assets/') && !k.endsWith('.provenance.json'));
-  const missing = assets.filter((a) => !files.has(`${a}.provenance.json`));
+  // T-0096 (CR-17): nhận cả bố cục engine tự ghi: assets/<loại>/<id>/v<n>/* + assets/provenance/<id>@<n>.json.
+  const assets = keys.filter((k) => k.startsWith('assets/') && !isAssetMeta(k));
+  const missing = assets.filter((a) => provenanceKeyOf(a, files) === null);
   const count = (dir: string): number => Object.keys(data).filter((k) => k.startsWith(`entities/${dir}/`)).length;
   const zones = obj(data['world.json'])['zones'];
   return {

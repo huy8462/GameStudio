@@ -58,3 +58,5 @@ __pycache__/
 
 # T-0022: mã build-time của Unity player (git trên Windows không phân biệt hoa thường nên build/ chặn cả thư mục này).
 !engine/unity/Assets/GameStudio/Build/
+# Studio chạy cục bộ (pglite, kho đối tượng, player chép vào) — T-0096
+.data/

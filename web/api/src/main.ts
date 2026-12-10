@@ -78,4 +78,5 @@ if (env('GS_INPROC_WORKER') === '1') {
   await w.start();
 }
 const app = await buildApp(d, { logger: true });
-await app.listen({ host: '0.0.0.0', port: Number(env('PORT') ?? 8080) });
+// T-0096 (NFR-WEB-09): chạy cục bộ (đăng nhập dev có thể bật) chỉ nghe 127.0.0.1, không lộ ra mạng; HOST ghi đè.
+await app.listen({ host: env('HOST') ?? (local ? '127.0.0.1' : '0.0.0.0'), port: Number(env('PORT') ?? 8080) });
