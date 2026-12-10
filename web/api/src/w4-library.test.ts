@@ -19,7 +19,7 @@ let ad: { id: string; cookie: string };
 const TPL = join(import.meta.dirname, '../../../games/_template/data');
 const tpl = (f: string) => JSON.parse(readFileSync(join(TPL, f), 'utf8')) as Record<string, unknown>;
 
-function pkg(gameId: string, o: { brief?: boolean; title?: string } = {}): Buffer {
+function pkg(gameId: string, o: { brief?: boolean; title?: string; engine?: boolean } = {}): Buffer {
   const files = ['world.json', 'budgets.json', 'palette.json'].map((f) => ({
     path: `data/${f}`,
     body: Buffer.from(JSON.stringify(tpl(f))),
@@ -34,6 +34,25 @@ function pkg(gameId: string, o: { brief?: boolean; title?: string } = {}): Buffe
     path: 'assets/da/1/da.glb.provenance.json',
     body: Buffer.from(JSON.stringify({ origin: 'polyhaven', license: 'CC0' })),
   });
+  if (o.engine) {
+    // Bố cục engine tự ghi (T-0096): assets/models/<id>/v<n>/*, provenance/<id>@<n>.json, registry.json; hash.txt PSC-INT-09.
+    const j = (v: unknown) => Buffer.from(JSON.stringify(v));
+    files.push(
+      { path: 'assets/models/khoi/v2/lod0.glb', body: Buffer.from([7]) },
+      { path: 'assets/models/khoi/v2/lod1.glb', body: Buffer.from([8]) },
+      {
+        path: 'assets/provenance/khoi@2.json',
+        body: j({ schema: 'provenance/1', assetId: 'khoi', type: 'generator' }),
+      },
+      {
+        path: 'assets/registry.json',
+        body: j({ assets: [{ id: 'khoi', version: 2, kind: 'model', license: 'own' }] }),
+      },
+      { path: 'brief/v1/brief.json', body: Buffer.from('{"title":"Gói"}') },
+      { path: 'brief/v1/game-brief.md', body: Buffer.from('# Gói') },
+      { path: 'brief/v1/hash.txt', body: Buffer.from(`sha256:${'c'.repeat(64)}\n`) },
+    );
+  }
   if (o.brief)
     files.push(
       { path: 'brief/v1/brief.json', body: Buffer.from('{"title":"Gói"}') },
@@ -200,6 +219,26 @@ describe('nhập gói', () => {
     expect((await t.req('POST', '/api/games/goi-moi/import', b.cookie, { importToken: v.importToken })).status).toBe(
       404,
     );
+  });
+
+  it('gói do engine dựng: provenance/<id>@<n>.json + registry đủ, hash.txt PSC-INT-09 → DaXacNhan (T-0096)', async () => {
+    const up = await upload(a.cookie, pkg('goi-engine', { engine: true }));
+    const v = (await t.req('POST', '/api/games/import/validate', a.cookie, { uploadId: up })).json() as {
+      importToken: string;
+      missingProvenance: string[];
+      counts: { assets: number };
+    };
+    expect(v.missingProvenance).toEqual(['assets/cay/1/cay.glb']);
+    expect(v.counts.assets).toBe(4); // cay, da, 2 tệp của khoi; registry/provenance không tính là asset
+    const r = await t.req('POST', '/api/games/import', a.cookie, { importToken: v.importToken });
+    expect(r.json()).toMatchObject({ gameId: 'goi-engine', briefStatus: 'DaXacNhan', pendingAssets: 1 });
+    const st = (await t.d.db.select().from(assets)).filter((x) => x.gameId === 'goi-engine');
+    expect(st.map((x) => `${x.assetId}@${x.version}:${x.status}:${x.kind}`).sort()).toEqual([
+      'cay@1:ChoDuyet:glb',
+      'da@1:DaDuyet:glb',
+      'khoi@2:DaDuyet:model',
+    ]);
+    expect(await t.d.objects.size(`private/assets/goi-engine/khoi/2/lod1.glb`)).toBe(1);
   });
 
   it('tệp tải lên sai: phần rỗng → ERR-WEB-12; zip hỏng → result chan', async () => {

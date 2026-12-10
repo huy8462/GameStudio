@@ -10,5 +10,5 @@
   { "id": "m1", "desc": "Unity: EditMode + build WebGL (mang từ G-W3 m1); chép player vào public/engine/0.1.0", "kind": "manual" },
   { "id": "m2", "desc": "Trên poc: xuất bản game thật → link 7 ngày mở trên A56; link thu hồi → trang Link không còn hiệu lực", "kind": "manual" },
   { "id": "m3", "desc": "Game thứ hai trên Web Studio (CR-12): BO-01, 02, 03; BO-09 thời gian", "kind": "manual" },
-  { "id": "m4", "desc": "Duyệt CR-16 (và CR-13…15, ADR-039 nếu chưa); quét ZAP trên poc nếu muốn", "kind": "manual" }
+  { "id": "m4", "desc": "Duyệt CR-16, CR-17 (và CR-13…15, ADR-039 nếu chưa); quét ZAP trên poc nếu muốn", "kind": "manual" }
 ]

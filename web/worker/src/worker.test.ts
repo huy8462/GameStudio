@@ -134,6 +134,30 @@ describe('worker', () => {
     expect(await job('j-data')).toMatchObject({ status: 'Loi', result: 'fail_data', attempt: 0 });
   });
 
+  it('bỏ bake khi chưa có bake cũ → worker chạy kèm bake; có bake cũ → giữ --skip-bake (T-0096)', async () => {
+    await objects.remove('private/cache/g1/build');
+    await addJob('j-nobake', 'build', { id: 'g1' }, { params: { zone: 'z1', tier: 'vua', skipBake: true } });
+    await w.drain();
+    expect(await job('j-nobake')).toMatchObject({ status: 'Xong', result: 'ok' });
+    const at = '2026-12-10T00:00:00.000Z';
+    const idx = [
+      {
+        step: 'lighting.bake',
+        zone: 'z1',
+        tier: 'vua',
+        inputHash: `sha256:${'a'.repeat(64)}`,
+        outputHash: `sha256:${'b'.repeat(64)}`,
+        at,
+        durationS: 1,
+        ok: true,
+      },
+    ];
+    await objects.put('private/cache/g1/build/cache/index.json', Buffer.from(JSON.stringify(idx)));
+    await addJob('j-skip', 'build', { id: 'g1' }, { params: { zone: 'z1', tier: 'vua', skipBake: true } });
+    await w.drain();
+    expect(await job('j-skip')).toMatchObject({ status: 'Loi', result: 'fail_data' }); // cờ được giữ: engine giả thoát 4
+  });
+
   it('lỗi môi trường (thoát 5) → về Cho trễ 30 s, tối đa 2 lần rồi Loi fail_env', async () => {
     await addJob('j-env', 'build', { id: 'g1', fake: { exit: 5 } });
     await w.drain();

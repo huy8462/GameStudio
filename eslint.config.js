@@ -10,6 +10,8 @@ export default tseslint.config(
       '**/dist/**',
       // Đầu ra build của game (games/<id>/build) bỏ qua; engine/build là mã nguồn bước build, phải lint (T-0010).
       '**/cache/**',
+      // Studio chạy cục bộ: pglite, kho đối tượng, player Unity chép vào (T-0096).
+      '**/.data/**',
       // Thư mục Unity tự sinh và bản build player (T-0022).
       'engine/unity/Library/**',
       'engine/unity/Temp/**',
