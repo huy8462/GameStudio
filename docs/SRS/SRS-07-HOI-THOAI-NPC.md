@@ -3,8 +3,8 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | SRS-07 |
-| Phiên bản | 1.0 |
-| Ngày | 22/11/2026 |
+| Phiên bản | 1.1 |
+| Ngày | 10/12/2026 |
 | Tài liệu cha | SRS-00 `SRS-00-TONG-QUAN.md` |
 | BRD nguồn | BRD-07 v0.1; BRD-00 v0.5 mục 7.10.2, 7.10.6 (BR-26 phần hội thoại, BR-57, BR-60, BR-84…89, BR-102 phần hội thoại, BR-115 phần hội thoại) |
 | Quyết định | QĐ-14: hội thoại là kịch bản tĩnh, có thể do AI sinh khi chạy tuỳ nhu cầu từng game/NPC; gọi AI qua cổng AI ở backend giữ khoá |
@@ -141,7 +141,7 @@ Toàn bộ logic dựng prompt, lọc, cache, hạn mức chạy ở backend (c�
 | FR-DLG-22 | Giới hạn: `maxOutputTokens` mỗi lượt (mặc định 150), token mỗi phiên chơi (mặc định 20.000), chi phí/ngày mỗi game và mỗi chủ game (quản trị đặt, SRS-08 FR-WEB-06) | BR-88.2 | M | E6 |
 | FR-DLG-23 | Cache câu trả lời theo khoá (NPC, mốc, câu hỏi chuẩn hoá) cho lựa chọn gợi ý; TTL 7 ngày; không cache câu gõ tự do | BR-88.3 | S | E6 |
 | FR-DLG-24 | Mặc định dùng mô hình nhỏ, nhanh cho trò chuyện (cấu hình ở cổng AI); mô hình lớn chỉ khi NPC khai báo `modelTier: "large"` và quản trị cho phép | BR-88.4 | M | E6 |
-| FR-DLG-25 | Báo cáo chi phí hội thoại theo ngày, game, NPC trên Web Studio (SCR-WEB-12) | BR-88.5 | M | W2 |
+| FR-DLG-25 | Báo cáo chi phí hội thoại theo ngày, game, NPC trên Web Studio (SCR-WEB-12). **v1.1 (CR-14): không áp dụng** vì ADR-035 bỏ hội thoại AI; chi phí AI (Gemini, ElevenLabs) xem ở SCR-WEB-15 theo FR-WEB-48 | BR-88.5 | M | Không áp dụng |
 | FR-DLG-26 | Không gửi dữ liệu cá nhân người chơi tới dịch vụ AI: không IP, không định danh thiết bị; câu gõ tự do được che email, số điện thoại trước khi gửi | QT-07-04 | M | E6 |
 
 ### 4.6 Giọng nói
@@ -307,3 +307,4 @@ Người chơi không thấy mã lỗi; chỉ thấy câu dự phòng trong vai.
 |---|---|---|---|
 | 0.1 | 22/11/2026 | Claude | Bản đầu từ BRD-07 v0.1 |
 | 1.0 | 22/11/2026 | Claude | Huy duyệt; chấp nhận các giá trị "(đề xuất)" và đề xuất của Open item làm giá trị nền; đổi trạng thái sang Đã duyệt |
+| 1.1 | 10/12/2026 | Claude | CR-14 (Huy duyệt 10/12/2026): FR-DLG-25 không áp dụng (ADR-035), bỏ khỏi G-W2 |

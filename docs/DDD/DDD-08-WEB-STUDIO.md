@@ -3,8 +3,8 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | DDD-08 |
-| Phiên bản | 1.1 |
-| Ngày | 26/11/2026 |
+| Phiên bản | 1.2 |
+| Ngày | 10/12/2026 |
 | Tài liệu cha | DDD-00 `DDD-00-TONG-QUAN.md` |
 | TSD nguồn | TSD-08 v1.4 (IF-WEB-01…06, SCH-WEB-01…11, ALG-WEB-01…19, TST-WEB-01…17) |
 | SRS nguồn | SRS-08 v1.3 (FR-WEB-01…69, NFR-WEB-01…09; CR-01 làm tiếp/cập nhật/nhập game) |
@@ -45,7 +45,7 @@ Quy ước chung: khoá chính ULID (`text`, 26 ký tự) trừ bảng có khoá
 | MOD-WEB-16 | `web/api/src/routes/admin/*.ts` | EP-WEB-33…37, EP-WEB-44…51 |
 | MOD-WEB-17 | `web/api/src/services/{versions.ts, locks.ts, jobs.ts, publish.ts, notifications.ts, audit.ts, object-store.ts, storage-usage.ts, game-facts.ts}` | Nghiệp vụ; route chỉ gọi service |
 | MOD-WEB-18 | `web/api/src/db/{schema/*.ts, client.ts, migrations/*.sql}`, `drizzle.config.ts` | Lược đồ mục 4.2, pool 20, migration mở rộng-trước |
-| MOD-WEB-19 | `web/api/src/events/{hub.ts, outbox.ts, listen.ts}` | `LISTEN gs_events` → SSE hub (PSC-WEB-15) |
+| MOD-WEB-19 | `web/api/src/services/events.ts`, `web/api/src/routes/jobs.ts` (`/api/events`) | `events_outbox` + SSE đọc theo nhịp 1 s (PSC-WEB-15; v1.2, ADR-039) |
 | MOD-WEB-20 | `web/app/src/{main.tsx, router.tsx, query-client.ts, api/client.ts, api/sse.ts}` | TanStack Router/Query, client REST có `x-request-id`, nối SSE |
 | MOD-WEB-21 | `web/app/src/editor/{store.ts, undo.ts, autosave.ts, merge.ts, selectors.ts}` | Store Zustand editor (DTO-WEB-08), hoàn tác, lưu tự động, hợp nhất khi 409 |
 | MOD-WEB-22 | `web/app/src/preview/{editor-bridge.ts, unity-loader.ts, preview-frame.tsx, player-loading.tsx, tier-sim.tsx, qr.tsx, stats-overlay.tsx}` | `EditorBridge` (IF-WEB-05) gọi Unity player qua `SendMessage` và nhận sự kiện `gs:*` từ `.jslib` (CR-02); nạp player một lần mỗi phiên trang, màn chờ tải player có tiến độ, khung xem trước, giả lập tier, QR |
@@ -55,11 +55,11 @@ Quy ước chung: khoá chính ULID (`text`, 26 ký tự) trừ bảng có khoá
 | MOD-WEB-26 | `web/ai-gateway/src/{server.ts, auth-service.ts, routes/internal/{llm.ts, image.ts, audio.ts}}` | EP-WEB-40…42; xác thực token dịch vụ |
 | MOD-WEB-27 | `web/ai-gateway/src/providers/{anthropic.ts, gemini.ts, elevenlabs.ts}` | Bọc SDK, chuẩn hoá `usage`, lọc lỗi nhà cung cấp |
 | MOD-WEB-28 | `web/ai-gateway/src/{pricing.ts, ratelimit.ts, usage.ts, quota.ts, config-cache.ts}` | Tính chi phí, `rate_buckets`, ghi `usage_records`/`llm_calls`, đọc `ai_config` |
-| MOD-WEB-29 | `web/worker/src/{main.ts, doctor.ts, heartbeat.ts, handlers/{build, qa, bake, asset, publish, export, import, purge}.ts}` | Nhận job pg-boss, nhịp `worker_status` |
+| MOD-WEB-29 | `web/worker/src/{main.ts, worker.ts, queue.ts, runner.ts, run-engine.ts, commands.ts}` | Nhận job trên bảng `jobs` (`FOR UPDATE SKIP LOCKED`, lease), `engine doctor --role worker`, nhịp `worker_status` (v1.2, ADR-039) |
 | MOD-WEB-30 | `web/worker/src/{sandbox.ts, workdir.ts, progress.ts, commands.ts}` | `execFile` danh sách lệnh cố định, thư mục tạm, đọc tiến độ JSON (PSC-WEB-03) |
 | MOD-WEB-31 | `web/deploy/{compose.yaml, compose.studio-test.yaml, Caddyfile, Dockerfile.node, Dockerfile.worker, egress/squid.conf}` | Triển khai (mục 10) |
 | MOD-WEB-32 | `web/deploy/backup/{pg-dump.sh, restic-objects.sh, restore-drill.md}` | Sao lưu/khôi phục (SEQ-WEB-06) |
-| MOD-WEB-33 | `web/api/src/cron.ts` | Lịch pg-boss: `purge.games` 02:00, `cleanup.builds`, `cleanup.outbox`, `cleanup.notifications`, `dlg.purge` |
+| MOD-WEB-33 | `web/worker/src/worker.ts` (`housekeeping`) | Mỗi phút: quét job mất lease, tạo job `purge` cho game thùng rác > 30 ngày, dọn outbox > 1 giờ (v1.2, ADR-039; thay lịch pg-boss) |
 | MOD-WEB-34 | `web/api/src/services/{admin-overview.ts, admin-system.ts, moderation.ts, announcements.ts, owner-transfer.ts}` | Nghiệp vụ quản trị mở rộng SRS-08 v1.1 (PSC-WEB-16…18) |
 | MOD-WEB-35 | `web/api/src/routes/{status.ts, import.ts, upgrade.ts}`, `web/api/src/services/{status-sources-db.ts, status-cache.ts, stale-plan.ts, import-checks.ts, upgrade-candidates.ts, link-retarget.ts}` | CR-01: EP-WEB-52…56; `StatusSources` từ CSDL + kho đối tượng, đệm `game_status_cache` (PSC-WEB-19…23) |
 | MOD-WEB-36 | `web/worker/src/handlers/{upgrade.ts, import-check.ts}`, `handlers/build.ts` (nhánh `stale`), `handlers/publish.ts` (nhánh `changes`) | Job `upgrade` khe nặng (`engine upgrade --no-apply --json`), job nhẹ kiểm nhập (`engine import --json` trên bản tạm) |
@@ -221,7 +221,7 @@ Panel chuyên biệt đăng ký vào `panel-registry.ts`: `{id, title, icon, whe
 | TBL-WEB-02 | `invitations` | `id PK`, `email citext not null`, `role`, `quota_init jsonb`, `invited_by text FK users`, `status check in (ChuaDung,DaDung,DaHuy)`, `created_at` | unique partial `(email) WHERE status='ChuaDung'` |
 | TBL-WEB-03 | `sessions` | `id_hash bytea PK` (SHA-256), `user_id FK`, `created_at`, `last_seen_at`, `expires_at`, `ip inet`, `ua text`, `revoked_at null` | `(user_id)`; `last_seen_at` ghi tối đa 1 lần/phút |
 | TBL-WEB-04 | `games` | `id PK`, `name text ≤ 80`, `owner_id FK users`, `status check in (DangLam,LuuTru,DaXoa)`, `deleted_at null`, `current_version int`, `thumb_ref text`, `features jsonb`, `created_at`, `updated_at` | `(owner_id, status)` |
-| TBL-WEB-05 | `game_versions` | `game_id FK`, `n int`, `author_id`, `at`, `source check in (chat,editor,json,restore,import,upgrade)` (v0.3 thêm `upgrade`), `summary`, `data_hash bytea`, `name text null`, `starred bool`, `prev_n int`, `kind check in (full,patch)`, `blob_ref text null`, `patch jsonb null`, `patch_bytes int` | PK `(game_id, n)`; trigger `deny_update` trừ `name`, `starred`, và `patch` khi gộp mốc (cột `merge_open bool`) |
+| TBL-WEB-05 | `game_versions` | `game_id FK`, `n int`, `author_id`, `at`, `source check in (chat,editor,json,restore,import,upgrade)` (v0.3 thêm `upgrade`), `summary`, `data_hash bytea`, `name text null`, `starred bool`, `prev_n int`, `kind check in (full,patch)`, `blob_ref text null`, `patch jsonb null`, `patch_bytes int`, `data jsonb null` (v1.2, CR-14: mốc `full` giữ dữ liệu ngay trong hàng, `blob_ref` để trống) | PK `(game_id, n)`; trigger `deny_update` trừ `name`, `starred`, và `patch` khi gộp mốc (cột `merge_open bool`) |
 | TBL-WEB-06 | `game_heads` | `game_id PK FK`, `version int`, `data jsonb`, `data_hash bytea`, `bytes int` | Đọc nhanh bản mới nhất |
 | TBL-WEB-07 | `game_members` | `game_id FK`, `user_id FK`, `perm check in (chu,sua,xem)`, `added_by`, `added_at` | PK `(game_id, user_id)`; unique partial `(game_id) WHERE perm='chu'`; `(user_id)` |
 | TBL-WEB-08 | `edit_locks` | `game_id PK`, `user_id`, `session_id bytea`, `acquired_at`, `heartbeat_at`, `last_activity_at`, `grace_session_id bytea null`, `grace_until null` | Ân hạn 10 s sau cướp khoá |
@@ -229,9 +229,9 @@ Panel chuyên biệt đăng ký vào `panel-registry.ts`: `{id, title, icon, whe
 | TBL-WEB-10 | `brief_versions` | `game_id`, `n int`, `brief jsonb`, `brief_md text`, `status check in (ChoXacNhan,DaXacNhan,ThayThe)`, `confirmed_by null`, `confirmed_at null` | PK `(game_id, n)` |
 | TBL-WEB-11 | `change_proposals` | `id PK`, `game_id`, `author_kind check in (ai,user)`, `base_version`, `ops jsonb`, `summary`, `status` (SRS-01 mục 6.4), `decided_by`, `decided_at`, `applied_version null`, `major bool` | `(game_id, created_at desc)` |
 | TBL-WEB-12 | `chat_messages` | `id PK`, `game_id`, `author_id null`, `kind check in (user,ai,proposal,job,system)`, `body text`, `ref_id null`, `created_at`, `tsv tsvector generated (to_tsvector('simple', unaccent(body)))` | `(game_id, id desc)`; GIN `(tsv)` |
-| TBL-WEB-13 | `jobs` | `id PK`, `game_id`, `type check in (build,qa,bake,asset,publish,export,import,purge,upgrade)` (v0.3 thêm `upgrade`; `import` có `params.mode in (check,apply)`; `build` có `params.stale`), `params jsonb`, `status check in (Cho,DangChay,Xong,Loi,DaHuy)`, `result check in (ok,fail_data,fail_env,cancelled) null`, `progress jsonb`, `requested_by`, `worker_id null`, `attempt int`, `estimate_s int`, `data_version int`, `cache_hits int`, `boss_id uuid`, `created_at`, `started_at`, `finished_at` | `(game_id, created_at desc)`, `(requested_by) WHERE status in ('Cho','DangChay')` |
+| TBL-WEB-13 | `jobs` | `id PK`, `game_id`, `type check in (build,qa,bake,asset,publish,export,import,purge,upgrade)` (v0.3 thêm `upgrade`; `import` có `params.mode in (check,apply)`; `build` có `params.stale`), `params jsonb`, `status check in (Cho,DangChay,Xong,Loi,DaHuy)`, `result check in (ok,fail_data,fail_env,cancelled) null`, `progress jsonb`, `requested_by`, `worker_id null`, `attempt int`, `estimate_s int`, `data_version int`, `cache_hits int`, `priority int`, `singleton_key text`, `run_after timestamptz`, `lease_until timestamptz null`, `cancel_requested bool` (v1.2, ADR-039 thay `boss_id`), `created_at`, `started_at`, `finished_at` | `(game_id, created_at desc)`, `(requested_by) WHERE status in ('Cho','DangChay')`, unique `(singleton_key) WHERE status in ('Cho','DangChay')` |
 | TBL-WEB-14 | `job_reports` | `job_id FK`, `step text`, `report jsonb` (`report/1`) | PK `(job_id, step)` |
-| TBL-WEB-15 | `events_outbox` | `id bigserial PK`, `channel text` (`game:<id>`, `user:<id>`, `job:<id>`), `payload jsonb`, `at` | `(channel, id)`; xoá > 1 giờ |
+| TBL-WEB-15 | `events_outbox` | `id bigserial PK`, `channel text` (`game:<id>`, `user:<id>`, `job:<id>`), `type text` (v1.2), `payload jsonb`, `at` | `(channel, id)`; xoá > 1 giờ |
 | TBL-WEB-16 | `worker_status` | `worker_id PK`, `host`, `doctor jsonb`, `ready bool`, `slots jsonb`, `heartbeat_at`, `version` | Quá 90 s không nhịp → coi như chết |
 | TBL-WEB-17 | `publications` | `id PK`, `public_id text unique` (ULID dùng trong URL), `game_id`, `n int`, `data_version`, `publish_json jsonb`, `not_met bool`, `has_dialogue_ai bool`, `url`, `created_by`, `created_at`, `taken_down_at null`, `taken_down_by null`, `takedown_reason text null` (v0.2), `previous_id FK publications null`, `changes jsonb not null default '[]'` (≤ 200 mục, `changes_more int`) (v0.3) | unique `(game_id, n)`; `(game_id, n desc) WHERE taken_down_at IS NULL AND not_met = false` cho link `moiNhat` |
 | TBL-WEB-18 | `share_links` | `id PK`, `publication_id FK`, `token_hash bytea unique`, `token_hint char(4)`, `expires_at null`, `require_login bool`, `created_by`, `created_at`, `revoked_at null`, `revoked_by null`, `revoke_reason text null` (v0.2), `last_used_at`, `mode check in (coDinh,moiNhat) default 'coDinh'`, `game_id` (v0.3, để chuyển mọi link của game) | `(game_id, mode)` |
@@ -378,7 +378,7 @@ sequenceDiagram
 ```
 
 ### SEQ-WEB-03 Job build
-`POST jobs` → `createJob` (quyền, hạn mức, `estimateS`, `singletonKey`) → `INSERT jobs` + `boss.send('job.build', payload, {priority, singletonKey})` → worker `work('job.build')` (khe nặng) → `UPDATE jobs SET status='DangChay'` → workdir + snapshot + cache → `execFile('engine', ['build', '--zone', z, '--tier', t, '--json'])` → mỗi dòng tiến độ → `progress.ts` gộp 1 lần/giây → `UPDATE jobs.progress` + `NOTIFY` → kết thúc: tải `build/` lên `private/builds/<gameId>/<buildId>/`, `job_reports`, `storage_usage`, `notifications` → SSE `job.done`.
+`POST jobs` → `createJob` (quyền, hạn mức, `estimateS`, `singletonKey`) → `INSERT jobs` (v1.2, ADR-039: không pg-boss) → worker nhận bằng `SKIP LOCKED` (khe nặng) → `UPDATE jobs SET status='DangChay'` → workdir + snapshot + cache → `execFile('engine', ['build', '--zone', z, '--tier', t, '--json'])` → mỗi dòng tiến độ → `progress.ts` gộp 1 lần/giây → `UPDATE jobs.progress` + `events_outbox` → kết thúc: tải `build/` lên `private/builds/<gameId>/<buildId>/`, `job_reports`, `storage_usage`, `notifications` → SSE `job.done`.
 
 ### SEQ-WEB-04 Xuất bản và link
 `POST publish` → job `publish` (PSC-WEB-09) → `publications` (+ `not_met`) → SPA hiện MSG-WEB-03 nếu `not_met` → xác nhận → chủ game tạo link `POST links` → token hiện một lần → người chơi `GET /p/{token}` → trang chơi → (game có NPC AI) EP-DLG-01 (DDD-07).
@@ -486,18 +486,20 @@ createJob(u, gameId, req):
   est = median(last 20 jobs same type & zone).durationS ?? DEFAULT_EST[type]
   prio = req.type=='bake' ? 0 : 100 - min(99, floor(est/60)); fast-path → 100
   key = `${gameId}:${type}:${zone??'*'}:${dataHash}`
-  tx: INSERT jobs; bossId = boss.send(`job.${type}`, payload, {priority: prio, singletonKey: key, retryLimit: 0})
+  tx: INSERT jobs(priority=prio, singleton_key=key, run_after=now())   # trùng key đang chờ/chạy → trả job cũ (v1.2, ADR-039)
   if !anyWorkerReady(): warning ERR-WEB-11
 worker:
-  boss.work('job.build|bake|asset', {batchSize:1, teamSize:1}, run)     # khe nặng
-  boss.work('job.qa|publish|export|import|purge', {batchSize:1, teamSize:1}, run)   # khe nhẹ
+  claim(types) = UPDATE jobs SET status=DangChay, worker_id, lease_until=now()+120 s WHERE id = (SELECT id FROM jobs
+    WHERE status=Cho AND run_after<=now() AND type=ANY(types) ORDER BY priority DESC, created_at FOR UPDATE SKIP LOCKED LIMIT 1)
+  vòng khe nặng: claim(build|bake|asset); vòng khe nhẹ: claim(qa|publish|export|import|purge|upgrade)
+  mỗi 30 s: gia hạn lease, đọc cancel_requested → SIGTERM, SIGKILL sau 20 s
 run(p):
   UPDATE jobs SET status=DangChay, worker_id, started_at
   dir = /work/<jobId>; restoreSnapshot(p.snapshotRef → dir/games/<id>/data); link cache private/cache/<gameId>
   argv = COMMANDS[p.type](p.params)                    # đã kiểm schema; không shell
   code = runEngine(argv, dir, line => progress.push(line), abort.signal)
   outcome = code==0 ? ok : code==4 ? fail_data : (code==130||aborted) ? cancelled : fail_env
-  if outcome==fail_env and p.attempt < 2: requeue(delay = [30,120][p.attempt]) ; return
+  if outcome==fail_env and p.attempt < 2: UPDATE jobs SET status=Cho, run_after=now()+[30,120][p.attempt] s ; return
   upload outputs; INSERT job_reports; update storage_usage; notify; rm -rf dir
 fast path sau confirm: createJob(type=build, zone=first, tier=vua, skipBake=true, prio=100)
 ```
@@ -652,21 +654,23 @@ store.onServerVersion(e):
 
 ### PSC-WEB-14 Xem trước trên điện thoại (ALG-WEB-14)
 ```
-qr(gameId, buildId): t = jwt.sign({aud:'preview', gameId, buildId}, key(preview), 24h)
-  url = `${PUBLIC_ORIGIN}/preview/${gameId}?t=${t}`; perf link thêm `&perf=1&route=<id>&pt=${jwt(aud:'perf')}`
-  vẽ bằng `qrcode` phía client
-authz/object(uri, t): nếu uri ∈ private/builds/<gameId>/<buildId>/** và verify(t).gameId,buildId khớp → 204
-simulateTier: CSS khung 412×915 + safe-area giả (env(safe-area-inset-*) qua biến CSS) + bridge.simulateTier(t)
-overlay: bridge.stats() mỗi 500 ms, tô đỏ chỉ số vượt budgets[t]
+v1.2 (CR-14 mục 6, 7): qr(gameId, buildId): t = HMAC-SHA256(GS_PREVIEW_SECRET, {gameId, buildId, exp=24h}) (không JWT)
+  url = `${PUBLIC_ORIGIN}/m/${t}` → 302 tới /engine/<ver>/index.html?manifest=/api/preview/${t}/…&perfpost=/api/preview/${t}/perf
+  vẽ bằng `qrcode-generator` phía client
+tệp gói: api phục vụ /api/preview/<t>/* và /api/objects/builds/<gameId>/<buildId>/* (kiểm token hoặc quyền game.view; chặn `..`;
+  `.br`/`.gz` khai Content-Encoding; CORP same-origin) thay Caddy forward_auth
+perf: POST /api/preview/<t>/perf ≤ 64 KB → perf_samples (không ghi IP); token hết hạn → 410
+simulateTier: khung 412×915 + safe-area giả; đổi zone/tier/góc tải lại iframe; tua giờ + số đo gửi sống qua SendMessage
+overlay: StatsStream(500 ms) → gs:stats, tô đỏ chỉ số vượt budgets[t]
 ```
 
 ### PSC-WEB-15 Hub SSE (IF-WEB-02)
 ```
-outbox(channel, payload) trong cùng tx: INSERT events_outbox RETURNING id; NOTIFY gs_events, json{channel,id}
-listen: một kết nối pg riêng LISTEN gs_events → hub.dispatch(channel, id) → đọc payload (batch theo id) → gửi tới client đăng ký channel
-client nối: kiểm quyền game.view; đăng ký 'game:<id>', 'user:<me>'; nếu Last-Event-ID: đọc bù events_outbox WHERE id > last AND channel IN (...) (≤ 1 giờ)
-heartbeat ': ping' 20 s; user bị khoá → đóng; tối đa 6 kết nối/người
-mọi client đăng ký thêm kênh 'global' (sự kiện `announce`, v0.2)
+v1.2 (ADR-039): emit(channel, type, payload) trong cùng tx: INSERT events_outbox (không NOTIFY)
+client nối GET /api/events[?game=<id>]: kênh 'user:<me>' + 'game:<id>' (kiểm quyền game.view); thông báo hệ thống đọc GET /api/announcements
+vòng mỗi 1 s: SELECT … FROM events_outbox WHERE id > last AND channel IN (...) ORDER BY id LIMIT 200 → gửi `id:`, `event:`, `data:`
+Last-Event-ID: đọc bù từ id đó (outbox giữ 1 giờ); ?poll=1 trả JSON một lần cho client không giữ kết nối
+heartbeat ': ping' 20 s; quyền kiểm lúc nối; giới hạn kết nối/người và đóng khi khoá tài khoản chưa làm (OIT-W2-04)
 ```
 
 ### PSC-WEB-16 Bảo vệ quản trị (QT-WEB-09, v0.2)
@@ -810,13 +814,13 @@ accept(jobId): c = upgrade_candidates[jobId] (status cho); khoá đúng người
 | CFG-WEB-01 | `api` | `DATABASE_URL` (vai `gs_api`), `OBJECT_ROOT=/srv/gs-objects`, `PUBLIC_ORIGIN`, `ALLOWED_ORIGINS`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_REDIRECT_URI`, `JWT_KEYS_FILE` (kid `preview`, `perf`), `GATEWAY_URL=http://ai-gateway:8081`, `GS_GATEWAY_TOKEN_API`, `GS_API_TOKEN_GATEWAY`, `SESSION_IDLE_H=12`, `SESSION_ABS_D=7`, `PG_POOL=20`, `LOG_LEVEL=info`, `PORT=8080` | Thời hạn phiên theo OID-WEB-01 |
 | CFG-WEB-02 | `ai-gateway` | `DATABASE_URL` (vai `gs_gateway`), `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `ELEVENLABS_API_KEY` (từ `/etc/gamestudio/ai.env`, quyền 600), `JWT_KEYS_FILE` (kid `dlg`), `GS_GATEWAY_TOKEN_{API,WORKER,QA}` (nhận), `GS_API_TOKEN_GATEWAY` (gọi), `API_INTERNAL_URL=http://api:8080`, `HTTPS_PROXY` (egress-ai), `PORT=8081` | Khoá chỉ ở dịch vụ này |
 | CFG-WEB-03 | `worker` | `DATABASE_URL` (vai `gs_worker`), `OBJECT_ROOT`, `WORK_DIR=/work`, `GATEWAY_URL`, `GS_GATEWAY_TOKEN_WORKER`, `HEAVY_SLOTS=1`, `LIGHT_SLOTS=1`, `HTTPS_PROXY` (egress-data), `BLENDER_BIN`, `ENGINE_BIN=/opt/gamestudio/bin/engine` | 3 bản × (1 nặng + 1 nhẹ) |
-| CFG-WEB-04 | `caddy` + `app` | `Caddyfile`: site `{$PUBLIC_HOST}`; `encode zstd br`; `/assets/*` (SPA) `Cache-Control: public, max-age=31536000, immutable`; `/engine/*`, `/play/*` từ `public/`; `/objects/private/*` → `forward_auth api:8080 {uri /api/_authz/object}` rồi `file_server`; `/api/dialogue/*` → `ai-gateway:8081`; `/api/*`, `/p/*` → `api:8080` (`flush_interval -1` cho SSE); header bảo mật DDD-00 mục 9; app build-time `VITE_PUBLIC_ORIGIN` | — |
+| CFG-WEB-04 | `caddy` + `app` | `Caddyfile`: site `{$PUBLIC_HOST}`; `encode zstd br`; `/assets/*` (SPA) `Cache-Control: public, max-age=31536000, immutable`; v1.2 (CR-14): `/engine/*`, `/m/*` → `api:8080` (api đọc `public/engine/<ver>/`, tệp gói kiểm quyền/token trong api, không `forward_auth`); CSP riêng cho `/engine/*`, `/m/*` (`'wasm-unsafe-eval'`, script inline của mẫu player, `frame-ancestors 'self'`); mọi phản hồi `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Embedder-Policy: require-corp` (ADR-038); `/api/dialogue/*` → `ai-gateway:8081`; `/api/*`, `/p/*` → `api:8080` (`flush_interval -1` cho SSE); header bảo mật DDD-00 mục 9; app build-time `VITE_PUBLIC_ORIGIN` | — |
 | CFG-WEB-05 | Hạn mức, tần suất | Mặc định `quotas['*']`: 5 USD/ngày, 2 job, 20 GB, 20 game (OID-WEB-03); tần suất PSC-WEB-12 | Quản trị đổi trên SCR-WEB-11 |
 | CFG-WEB-06 | Lưu giữ | snapshot mỗi 20 phiên bản/256 KB (OID-WEB-02); build xem trước 5 bản/game; `events_outbox` 1 giờ; `notifications` 90 ngày; `audit_log` 1 năm; `idempotency_keys` 24 giờ; thùng rác 30 ngày | `web/api/src/config.ts` |
 | CFG-WEB-07 | Sao lưu | `RESTIC_REPOSITORY` (ngoài máy, OID-WEB-04), `RESTIC_PASSWORD_FILE` (Huy giữ bản gốc), lịch 01:00 hằng ngày / CN 03:00 | `web/deploy/backup/*.env` |
-| CFG-WEB-08 | `api` (CR-01) | Lịch pg-boss thêm `intake.expire` 02:15 hằng ngày (DDD-01 PSC-INT-12), `cleanup.imports` hằng giờ; `IMPORT_TOKEN_TTL_H=24`, `IMPORT_MAX_BYTES=2 GiB`, `STATUS_CACHE=on`, `PUBLICATION_REMIND_OVER=10`, ứng viên nâng cấp giữ 7 ngày (DDD đề xuất) | `web/api/src/config.ts`, `cron.ts` |
+| CFG-WEB-08 | `api` (CR-01) | Lịch (v1.2: trong vòng dọn của worker, ADR-039) thêm `intake.expire` 02:15 hằng ngày (DDD-01 PSC-INT-12), `cleanup.imports` hằng giờ; `IMPORT_TOKEN_TTL_H=24`, `IMPORT_MAX_BYTES=2 GiB`, `STATUS_CACHE=on`, `PUBLICATION_REMIND_OVER=10`, ứng viên nâng cấp giữ 7 ngày (DDD đề xuất) | `web/api/src/config.ts`, `cron.ts` |
 
-Thứ tự khởi động (FR-WEB-45): `postgres` healthy → `api migrate` (vai `gs_migrate`, Drizzle) → `api`, `ai-gateway` → `worker` (mỗi bản chạy `engine doctor --json`; `ready=false` thì không `boss.work`, vẫn nhịp `worker_status`). Ảnh `gs-worker` cài Blender 4.5 LTS và add-on theo `tools/versions.json` (DDD-09). Giám sát: `/healthz`, `/readyz` (CSDL, kho, hàng đợi); Uptime Kuma 60 s; histogram Fastify cho P95 (cửa sổ 1 giờ) hiển thị trên SCR-WEB-13.
+Thứ tự khởi động (FR-WEB-45): `postgres` healthy → `api migrate` (vai `gs_migrate`, Drizzle) → `api`, `ai-gateway` → `worker` (mỗi bản chạy `engine doctor --role worker --json`; `ready=false` thì không nhận job, vẫn nhịp `worker_status`). Ảnh `gs-worker` (`web/deploy/Dockerfile.worker`) cài Blender 5.2 LTS (ADR-034), KTX, ffmpeg, uv và add-on theo `tools/versions.json` (DDD-09). Giám sát: `/healthz`, `/readyz` (CSDL, kho, hàng đợi); Uptime Kuma 60 s; histogram Fastify cho P95 (cửa sổ 1 giờ) hiển thị trên SCR-WEB-13.
 
 ---
 
@@ -938,3 +942,4 @@ Thứ tự khởi động (FR-WEB-45): `postgres` healthy → `api migrate` (vai
 | 0.3 | 23/11/2026 | Claude | CR-01 theo SRS-08 v1.2 / TSD-08 v1.3: MOD-WEB-35…37, hành động `game.status`, `game.build_stale`, `game.upgrade`, `game.import_into`, `link.retarget`, DTO-WEB-16…18, TBL-WEB-34…36, cột mới ở TBL-WEB-05, 13, 17, 18, EP-WEB-16 (`dryRun`, `stale`), EP-WEB-52…56, SEQ-WEB-07…09, STM-WEB-06, 07, PSC-WEB-19…23 (ALG-WEB-15…19), ERR-WEB-14, 15, CFG-WEB-08, TC-WEB-22…26, OID-WEB-06, 07 |
 | 1.0 | 23/11/2026 | Huy | Duyệt bộ DDD (gồm phần CR-01 và EP-WEB-56); thay đổi sau đây theo change request |
 | 1.1 | 26/11/2026 | Claude | CR-02 (ADR-036) và POC-U1: MOD-WEB-22 và `createBridge` nhúng Unity player (`createUnityInstance`, `SendMessage`, sự kiện `gs:*`), giữ player khi đổi game, màn chờ tải player; `pick`, `stats` thành bất đồng bộ; EP-WEB-42 trả `audio/mpeg`, chuyển AAC ở bước `audio` (ADR-037) |
+| 1.2 | 10/12/2026 | Claude | CR-14 + ADR-039 (Huy duyệt 10/12/2026): MOD-WEB-19, 29, 33 (hàng đợi trên bảng `jobs`, SSE đọc outbox theo nhịp, lịch trong worker), TBL-WEB-05 (`data` cho mốc full), TBL-WEB-13 (cột hàng đợi thay `boss_id`), TBL-WEB-15 (`type`), SEQ-WEB-03, PSC-WEB-03, 14, 15, CFG-WEB-04 (api phục vụ `/engine`, `/m`; COOP/COEP; CSP player), thứ tự khởi động (doctor vai worker, Blender 5.2) |

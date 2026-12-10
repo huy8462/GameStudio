@@ -11,15 +11,15 @@ autoChecks:
   - { id: c7, result: dat, evidence: "web/deploy/backup/{pg-dump.sh,restic-objects.sh,restore-drill.md}; nhịp ops_heartbeats; admin-ops.test.ts cảnh báo backup_late. Chưa chạy trên máy chủ (m2)" }
   - { id: c8, result: dat, evidence: "lint 0 lỗi; tsc gốc + web/app sạch; depcruise 0 vi phạm (388 mô-đun); vitest web 88/88; pnpm test toàn repo 646 đạt, 6 lỗi môi trường cloud có từ trước (thiếu ktx, Blender), không liên quan W2" }
 manualChecks:
-  - { id: m1, desc: "Unity EditMode + build WebGL trên máy Huy; chép player vào public/engine/0.1.0" }
+  - { id: m1, desc: "Unity EditMode + build WebGL trên máy Huy; chép player vào public/engine/0.1.0", result: dat, evidence: "10/12 trên máy Huy (lượt chạy của W4 trên main đã gồm mã W2): EditMode 109/109 (gồm EditorBridgeTests), build WebGL Succeeded, player 9,28 MB ≤ 10, check-local DangChay, player chép vào kho Studio cục bộ public/engine/0.1.0 (G-W4 m1)" }
   - { id: m2, desc: "Compose trên máy chủ poc + Google OAuth + tên miền; Dockerfile.worker dựng được, doctor worker đạt" }
   - { id: m3, desc: "Mô tả → xem trước một zone trên web và điện thoại; số đo A56" }
-  - { id: m4, desc: "Duyệt CR-14, ADR-039" }
+  - { id: m4, desc: "Duyệt CR-14, ADR-039", result: dat, evidence: "Huy 10/12/2026 \"Làm luôn cho ca 4 việc trên\"; đã áp: DDD-08 1.2, TSD-08 1.5, TSD-00 1.6, SRS-08 1.4, SRS-07 1.1, SRS-00 1.7; truy vết sạch" }
 risks:
   - "Dockerfile.worker chưa dựng thử (Docker Hub 429 ở cloud): đường tải Blender/KTX/ffmpeg hoặc cài add-on có thể cần sửa lần đầu."
   - "SSE đọc outbox mỗi 1 s mỗi kết nối: ổn ở ≤ 20 người; nhiều hơn thì gom một vòng đọc chung."
   - "Xem trước đổi zone/tier tải lại iframe (vài giây); bay tự do để W3 (CR-14 mục 4, 5)."
-proposal: "Đề xuất QUA G-W2 khi m1…m3 đạt và Huy duyệt CR-14 + ADR-039. FR-DLG-25 đề xuất bỏ khỏi G-W2 (không áp dụng theo ADR-035)."
+proposal: "Đề xuất QUA G-W2 khi m2, m3 đạt (m1, m4 đã đạt 10/12). FR-DLG-25 đã bỏ khỏi G-W2 (CR-14, SRS-00 1.7)."
 status: cho_huy
 ---
 
