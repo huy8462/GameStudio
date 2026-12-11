@@ -76,6 +76,10 @@ namespace GameStudio
             var objs = MiniJson.Arr(doc != null && doc.TryGetValue("objects", out var ov) ? ov : null);
             if (assets == null || objs == null) return;
             var byRef = new Dictionary<string, Kind>();
+            // Sửa lỗi A56 "table index is out of bounds" (G-W4, PSC-CHR-07): Kind chỉ vào `kinds` khi đã đủ đối tượng. Trước đây
+            // Kind vào `kinds` ngay sau LOD rồi `await` LOD kế; Tick gọi Refresh giữa chừng tạo Cond rỗng (All.Count = 0), sau đó
+            // đọc Cond[i] vượt mảng; WebGL không kiểm biên ngầm nên gọi delegate rác (call_indirect hỏng).
+            var fresh = new List<Kind>();
             var keys = new List<string>(assets.Keys);
             keys.Sort(System.StringComparer.Ordinal);
             foreach (var key in keys)
@@ -88,7 +92,7 @@ namespace GameStudio
                 if (!string.IsNullOrEmpty(l1)) k.Lod1 = await LoadLod(ctx.Zones.Url($"zones/{zone}/placement/{l1}"));
                 if (k.Lod0 == null) { ctx.Log.Warn("placement: không nạp được " + key); continue; }
                 byRef[key] = k;
-                kinds.Add(k);
+                fresh.Add(k);
                 var col = MiniJson.Str(f, "collider");
                 if (!string.IsNullOrEmpty(col)) colliderOf[key] = MiniJson.Obj(MiniJson.Parse(ctx.Zones.Text($"zones/{zone}/placement/{col}") ?? "{}"));
             }
@@ -110,6 +114,7 @@ namespace GameStudio
                 k.Scl.Add(s);
                 Objects++;
             }
+            kinds.AddRange(fresh);
             nextClassify = 0;
             stateVersion = -1; // đánh giá visibleIf cho đối tượng mới nạp
             Refresh(false); // T-0065: collider đúng trạng thái trước khi NavSystem thu nguồn (trước đây đua với khung đầu)
@@ -153,11 +158,13 @@ namespace GameStudio
             foreach (var k in kinds)
             {
                 int n = k.All.Count;
-                if (k.Cond == null)
+                if (k.Cond == null || k.Cond.Length != n)
                 {
-                    k.Cond = new CompiledExpr[n];
-                    k.Shown = new bool[n];
-                    for (int i = 0; i < n; i++)
+                    // Giữ phần đã biên dịch; phần mới (đối tượng thêm sau, vd PlacementSystem.Edit) biên dịch thêm.
+                    int old = k.Cond?.Length ?? 0;
+                    System.Array.Resize(ref k.Cond, n);
+                    System.Array.Resize(ref k.Shown, n);
+                    for (int i = old; i < n; i++)
                     {
                         k.Shown[i] = true;
                         if (!string.IsNullOrEmpty(k.CondSrc[i])) k.Cond[i] = st.Compile(k.CondSrc[i], "bố trí " + k.Ref, out _);
