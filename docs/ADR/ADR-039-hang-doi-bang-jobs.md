@@ -3,10 +3,10 @@
 | Mục | Nội dung |
 |---|---|
 | Mã | ADR-039 |
-| Trạng thái | Đề xuất (chờ Huy duyệt cùng G-W2) |
+| Trạng thái | Đã chốt (Huy, 10/12/2026: "Làm luôn cho ca 4 việc trên", gồm duyệt CR-14 và ADR-039) |
 | Ngày | 09/12/2026 |
-| Người chốt | Huy (chờ) |
-| Nguồn | W2 (T-0074), CR-14, DDD-08 MOD-WEB-19, 21, 29, 33; PSC-WEB-15 |
+| Người chốt | Huy |
+| Nguồn | W2 (T-0074), CR-14, DDD-08 MOD-WEB-19, 29, 33; PSC-WEB-03, 15 |
 | Thay thế | ADR-028 phần "hàng đợi pg-boss" và "tiến độ qua `LISTEN/NOTIFY` → SSE". Fastify, PostgreSQL 17, Drizzle giữ nguyên |
 
 ## Bối cảnh và lý do

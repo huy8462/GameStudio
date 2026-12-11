@@ -3,8 +3,8 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | TSD-00 |
-| Phiên bản | 1.5 |
-| Ngày | 26/11/2026 |
+| Phiên bản | 1.6 |
+| Ngày | 10/12/2026 |
 | Chủ sở hữu / người duyệt | Huy |
 | Người soạn | Claude |
 | Nguồn | SRS-00 v0.1 và SRS-01…09 v0.1 (328 FR); BRD-00 v0.5, BRD-01…09 v0.1; `GAME-ENGINE-WEB3D-BRIEF.md` bản 6 |
@@ -77,7 +77,7 @@ flowchart LR
         API[web/api: Fastify]
         GW[web/ai-gateway: Fastify, giữ khoá]
         WK[web/worker x N: engine CLI + Blender]
-        PG[(PostgreSQL 17: dữ liệu + hàng đợi pg-boss)]
+        PG[(PostgreSQL 17: dữ liệu + hàng đợi bảng jobs)]
         FS[(Kho đối tượng: thư mục /srv/gs-objects, giao diện S3-like)]
         CADDY --> APP
         CADDY --> API
@@ -131,7 +131,7 @@ sequenceDiagram
     participant A as web/api (hoặc CLI)
     participant I as @gamestudio/intake
     participant G as ai-gateway
-    participant Q as Hàng đợi (pg-boss)
+    participant Q as Hàng đợi (bảng jobs, ADR-039)
     participant W as Worker
     participant O as Kho đối tượng
     participant P as Khung xem trước (Unity player)
@@ -147,7 +147,7 @@ sequenceDiagram
     W->>O: lấy snapshot dữ liệu theo version
     W->>W: engine build --zone z1 (đồ thị bước, cache theo hash)
     W->>O: glTF/KTX2/âm thanh, manifest.json, report/*.json
-    W->>A: tiến độ (NOTIFY) → SSE
+    W->>A: tiến độ (events_outbox) → SSE
     P->>O: tải manifest + zone
     U->>A: Sửa runtime (PATCH baseVersion)
     A-->>P: dữ liệu runtime mới (áp nóng ≤ 2 s)
@@ -204,7 +204,7 @@ flowchart LR
 | TD-10 | Địa hình | Python: `numpy`, `rasterio` (GeoTIFF COG), `pyproj` (UTM), `shapely`, `numba` (xói mòn, chế độ một luồng, tất định); DEM từ **Copernicus GLO-30 trên AWS Open Data** (COG công khai); OSM qua **Overpass API** có cache, dự phòng trích từ **Geofabrik** (`osmium`) | Đủ cho bbox ≤ 4 km²; COG đọc theo cửa sổ | GDAL toàn phần trong TS; dịch vụ tile thương mại | ADR-025 |
 | TD-11 | Bake ánh sáng | **Blender Cycles CPU** bake lightmap + AO vào UV2, khử nhiễu OpenImageDenoise, mã hoá **RGBM 8 bit** rồi nén KTX2 UASTC **CR-02 (ADR-036):** giữ bake Blender; hiển thị lightmap RGBM bằng shader URP riêng ở UV2, không dùng lightmapper Unity. | Không có GPU (CH-07); RGBM chạy mọi thiết bị | Lightmapper WebGL tự viết (chất lượng thấp), HDR KTX2 (hỗ trợ thiết bị không đều) | ADR-026, ADR-036 |
 | TD-12 | Frontend Web Studio | **React 19 + Vite + TypeScript**, TanStack Query (dữ liệu máy chủ), Zustand (trạng thái editor + hoàn tác), **Tailwind CSS + Radix UI**, **@xyflow/react** (sơ đồ hành vi, cây thoại), Monaco (JSON thô W4); khung xem trước nhúng trực tiếp `@gamestudio/engine` (không dùng react-three-fiber) **CR-02 (ADR-036):** khung xem trước nhúng Unity player (`createUnityInstance`); `EditorBridge` gọi `SendMessage` và nhận sự kiện qua `.jslib`; gizmo, chọn, vẽ địa hình làm trong player. | Xem trước phải là đúng engine xuất bản (FR-WEB-16) | Vue/Svelte (Claude Code quen React hơn trong scaffold), R3F (tạo lớp engine thứ hai) | ADR-027, ADR-036 |
-| TD-13 | Backend | **Fastify** (Node 24, TS) cho `web/api` và `web/ai-gateway`; **PostgreSQL 17** + **Drizzle ORM** (migration SQL có phiên bản); hàng đợi **pg-boss** (không cần Redis); tiến độ qua `LISTEN/NOTIFY` → SSE | Dùng lại gói TS của engine (intake, schema, expr, impact); một CSDL cho ≤ 20 người, ≤ 5 job | Python API (phải viết lại intake), Redis + BullMQ (thêm dịch vụ) | ADR-028 |
+| TD-13 | Backend | **Fastify** (Node 24, TS) cho `web/api` và `web/ai-gateway`; **PostgreSQL 17** + **Drizzle ORM** (migration SQL có phiên bản); hàng đợi **pg-boss** (v1.6: thay bằng bảng `jobs`, ADR-039) (không cần Redis); tiến độ qua `LISTEN/NOTIFY` → SSE | Dùng lại gói TS của engine (intake, schema, expr, impact); một CSDL cho ≤ 20 người, ≤ 5 job | Python API (phải viết lại intake), Redis + BullMQ (thêm dịch vụ) | ADR-028 |
 | TD-14 | Kho đối tượng | Giao diện `ObjectStore` (get/put/list/presign); cài đặt **thư mục cục bộ** `/srv/gs-objects` do Caddy phục vụ tĩnh; có thể đổi sang S3/MinIO bằng cấu hình | Một máy chủ; ít dịch vụ; GĐ-WEB-02 cho phép | MinIO ngay từ W1 (thêm vận hành) | ADR-029 |
 | TD-15 | Xác thực | Google OIDC (`openid-client`), phiên **opaque** lưu trong PostgreSQL (cookie `HttpOnly; Secure; SameSite=Lax`), không JWT cho người dùng web; JWT HS256 chỉ cho token phiên chơi hội thoại và token đo | Khoá tài khoản huỷ phiên ≤ 1 phút (FR-WEB-03) | JWT phiên người dùng (khó thu hồi) | ADR-030 |
 | TD-16 | Dịch vụ AI | SDK chính thức `@anthropic-ai/sdk`; mặc định `claude-opus-5-5` cho tiếp nhận/đề xuất thay đổi/viết nháp kịch bản, `claude-haiku-5-5` cho hội thoại NPC (mô hình nhỏ, OI-DLG-04); đầu ra JSON bằng **structured outputs** (`output_config.format`); `@google/genai` cho Gemini; ElevenLabs qua REST; mô hình theo loại việc cấu hình được trên SCR-WEB-13 | Mô hình mạnh nhất cho phần cần suy luận, mô hình nhỏ cho phần đông lượt | Gọi trực tiếp từ client (vi phạm QT-GEN-04) | ADR-031 |
@@ -508,3 +508,4 @@ NFR chung (SRS-00) sang TSD:
 | 1.3 | 25/11/2026 | Claude | CR-02 (Huy yêu cầu 25/11/2026: chỉ dùng Unity thay Three.js; Huy duyệt phân tích, chọn "player chung + dữ liệu", ADR-036): danh mục TSD-04, 06; bảng tầng (runtime C#), sơ đồ xem trước, nguyên tắc 2; TD-02, 03, 04, 05, 09, 11, 12, 18 ghi phần thay bởi ADR-036; cây thư mục `engine/unity`; đồ thị gói; luật lint; ngân sách 7.2, 7.3, 7.4 |
 | 1.4 | 26/11/2026 | Claude | POC-U1 (docs/POC/POC-U1.md): §7.4 Unity player ≤ 10 MB Brotli, tới điều khiển được ≤ 20 s lần đầu, ≤ 10 s khi đã cache player; Huy chốt 26/11/2026 |
 | 1.5 | 26/11/2026 | Claude | CR-02 phần còn lại sau POC-U1: mục 11 lộ trình E2…E6, W2, W3 theo Unity player và việc rút ra từ POC-U1; TST-GEN-04; danh mục TSD-07 |
+| 1.6 | 10/12/2026 | Claude | CR-14 (Huy duyệt 10/12/2026) + ADR-039: hàng đợi trên bảng `jobs` thay pg-boss, tiến độ qua `events_outbox` (sơ đồ 2.1, trình tự 2.3); TD-13 xem ADR-039 |
