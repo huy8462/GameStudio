@@ -1,7 +1,7 @@
-# Bàn giao W2 (09/12/2026: chờ Huy duyệt G-W2)
+# Bàn giao W2 (cập nhật 10/12/2026: PR 4 đã gộp; CR-14, ADR-039 đã duyệt và áp; G-W2 còn m2, m3)
 
-Đọc kèm: `docs/gates/G-W2.md`, `docs/CR/CR-14-W2-LECH-TAI-LIEU.md`, `docs/ADR/ADR-039-hang-doi-bang-jobs.md` (đều chờ
-duyệt), phiếu `docs/tickets/T-0073…T-0080.md`, `web/README.md`, `web/worker/README.md`, `web/deploy/README.md`.
+Đọc kèm: `docs/gates/G-W2.md`, `docs/CR/CR-14-W2-LECH-TAI-LIEU.md`, `docs/ADR/ADR-039-hang-doi-bang-jobs.md` (đã
+duyệt 10/12), phiếu `docs/tickets/T-0073…T-0080.md`, `web/README.md`, `web/worker/README.md`, `web/deploy/README.md`.
 
 ## Trạng thái repo
 
@@ -32,7 +32,8 @@ duyệt), phiếu `docs/tickets/T-0073…T-0080.md`, `web/README.md`, `web/worke
 
 ## Việc còn lại (mang sang W3)
 
-- Cổng: m1 Unity trên máy Huy, m2 máy chủ poc + OAuth + tên miền + dựng `Dockerfile.worker`, m3 đích trên web + A56, m4 duyệt.
+- Cổng: m1 đạt (EditMode 109/109, build 9,28 MB, 10/12), m4 đạt (CR-14, ADR-039 đã áp). Còn m2 máy chủ poc + OAuth + tên
+  miền + dựng `Dockerfile.worker`, m3 đích trên web + A56 (cần Studio mở ra ngoài, tức m2).
 - W3 nhận: bay tự do/chế độ biên tập (MOD-RTM-16), gộp mốc 60 s + khoá sửa, đề xuất `ChoDuyet/HetHan`, job `asset`.
 - W4 nhận: `publish`/`export`/`import`, `share_links`, `publications`, cảnh báo `link_open_long`.
-- Sau duyệt CR-14: sửa DDD-08, SRS-08, SRS-09, SRS-00 §4.3, TSD-00 theo CR-14 mục 2.
+- OIT-W2-04: SSE chưa giới hạn kết nối/người, chưa đóng khi khoá tài khoản.

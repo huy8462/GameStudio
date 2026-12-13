@@ -3,8 +3,8 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | SRS-00 |
-| Phiên bản | 1.6 |
-| Ngày | 09/12/2026 |
+| Phiên bản | 1.7 |
+| Ngày | 10/12/2026 |
 | Chủ sở hữu / người duyệt | Huy (đã duyệt 22/11/2026) |
 | Người soạn | Claude |
 | BRD nguồn | BRD-00 `BRD-TONG-QUAN.md` v1.1; BRD-01…09; BRD-10 (CR-01); `GAME-ENGINE-WEB3D-BRIEF.md` bản 6 |
@@ -208,7 +208,7 @@ Chat → `ChangeProposal` (SRS-01) → người dùng duyệt → `PATCH` dữ l
 | E7 | G-E7 | Tối ưu theo tier; SRS-05 FR-CHR-22 | BO-04, BO-05 trên A56 |
 | E8 | G-E8 | Điều kiện G-E7; tài liệu làm game mới bằng dữ liệu (CR-12: game thứ hai dời sang G-W4) | Điều kiện G-E7 đạt; hướng dẫn `docs/huong-dan/LAM-GAME-MOI.md` |
 | W1 | G-W1 | SRS-08 FR-WEB-01…05, 08…11, 42, 43, 46, 47, 49; SRS-01 qua web; SRS-09 FR-DEV-06 | AC-08-01, 05; quét frontend không có khoá |
-| W2 | G-W2 | SRS-08 FR-WEB-06, 07, 14, 16, 18…20, 31…33, 40, 41, 44, 45, 48, 50…54, 58, 60…63, 68; SRS-01 FR-INT-34; SRS-07 FR-DLG-25 | Mô tả → xem trước một zone trên web và điện thoại; AC-08-07, 08 |
+| W2 | G-W2 | SRS-08 FR-WEB-06, 07, 14, 16, 18…20, 31…33, 40, 41, 44, 45, 48, 50…54, 58, 60…63, 68; SRS-01 FR-INT-34 (CR-14: bỏ SRS-07 FR-DLG-25, không áp dụng theo ADR-035) | Mô tả → xem trước một zone trên web và điện thoại; AC-08-07, 08 |
 | W3 | G-W3 | SRS-08 FR-WEB-12, 13, 15, 17, 21…28, 30; SRS-01 FR-INT-23…26, 33; SRS-03 FR-AST-34; SRS-05 FR-CHR-42…44; SRS-06 FR-CBT-28; SRS-07 FR-DLG-29…31; SRS-02 FR-WLD-37 | AC-08-02…04; BO-09 phần thời gian |
 | W4 | G-W4 | SRS-08 FR-WEB-29, 34…39, 55…57, 59, 64…67, 69; SRS-01 FR-INT-32 (web); SRS-02 FR-WLD-36, 38; SRS-03 FR-AST-30, 36…38 | AC-08-06; rà soát bảo mật NFR-WEB-09; BO-09; game thứ hai trên Web Studio, BO-01, 02, 03 (CR-12) |
 
@@ -568,3 +568,4 @@ Thuật ngữ chung ở BRD-00 mục 16. Bổ sung:
 | 1.4 | 26/11/2026 | Claude | POC-U1 (docs/POC/POC-U1.md): NFR-GEN-02 (lần đầu ≤ 20 s, đã cache ≤ 10 s, Unity player ≤ 10 MB Brotli), CH-03, đóng OI-GEN-05; danh mục SRS-04 v1.3; Huy chốt 26/11/2026 |
 | 1.5 | 26/11/2026 | Claude | CR-02 phần còn lại sau POC-U1: định dạng âm thanh AAC (ADR-037) ở mục định dạng; danh mục SRS-03 v1.1, SRS-04 v1.4, SRS-05 v1.1, SRS-09 v1.3 |
 | 1.6 | 09/12/2026 | Claude | CR-12 (Huy duyệt 09/12/2026): §4.3 dòng E8 (điều kiện G-E7 + tài liệu làm game mới; game thứ hai, BO-01, 02, 03 phần E8 dời sang G-W4), OI-GEN-01 |
+| 1.7 | 10/12/2026 | Claude | CR-14 (Huy duyệt 10/12/2026): §4.3 dòng W2 bỏ FR-DLG-25 (hội thoại NPC chỉ kịch bản tĩnh, ADR-035) |

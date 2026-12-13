@@ -3,7 +3,7 @@
 | Mục | Nội dung |
 |---|---|
 | Mã | ADR-028 |
-| Trạng thái | Đã chốt |
+| Trạng thái | Đã chốt; phần hàng đợi pg-boss và `LISTEN/NOTIFY` bị ADR-039 thay (10/12/2026) |
 | Ngày | 22/11/2026 |
 | Người chốt | Huy |
 | Nguồn | TD-13, TSD-00 mục 3 |

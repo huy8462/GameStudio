@@ -122,7 +122,7 @@ function Workspace({
         </header>
         <EditorTopBar />
         <ChatPane gameId={g.id} summary={summary} onOpenAssets={() => setTab('asset')} />
-        <section className="card center">
+        <section className="card preview-col">
           <PreviewPanel gameId={g.id} editing={ed.canEdit} onBridge={ed.setBridge} onDropAsset={dropAsset} />
         </section>
         <aside className="card side">

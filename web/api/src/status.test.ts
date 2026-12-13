@@ -1,12 +1,17 @@
 // T-0077: tiến độ (FR-WEB-61, FR-INT-34), Build phần thay đổi dryRun (FR-WEB-63), "Đang dở" (FR-WEB-60), cờ nâng cấp
 // (FR-WEB-68). Dùng step.json thật của engine/build/steps và mẫu games/_template.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+
+import { planStaleFs } from '@gamestudio/cli/lib';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { briefVersions } from './db/schema.js';
+import { briefVersions, jobs } from './db/schema.js';
 import { createGame } from './services/games.js';
+import { readHead } from './services/versions.js';
 import { seedUser, startTestApp, type TestApp } from './test-helpers.js';
 
 let t: TestApp;
@@ -76,5 +81,64 @@ describe('tiến độ', () => {
     writeFileSync(join(dir, 'index.json'), JSON.stringify({ schema: 'cache-index/1', entries: [] }));
     const s = (await t.req('GET', '/api/games/g1/status', chu.cookie)).json() as { cached: boolean };
     expect(s.cached).toBe(false);
+  });
+
+  it('ngay sau build tier vừa (data/ dạng worker): không còn bước cũ', async () => {
+    const d3 = { ...data, 'dialogue/a.json': { schema: 'x', nodes: [] } };
+    await t.d.db.transaction(async (tx) => {
+      await createGame(tx as never, t.d, chu.id, { id: 'g3', name: 'G3', data: d3, source: 'import', summary: '' });
+      await tx.insert(briefVersions).values({ gameId: 'g3', n: 1, brief: {}, briefMd: '#', status: 'DaXacNhan' });
+    });
+    // Giả lập worker build xong: thư mục như runner.ts (JSON thụt 2 + '\n'), dựng chỉ mục từng tầng với tier 'vua'.
+    const g = mkdtempSync(join(tmpdir(), 'gs-w-'));
+    // Như worker: dữ liệu lấy từ bản đầu (jsonb đổi thứ tự khoá), không từ đối tượng gốc.
+    for (const [k, v] of Object.entries((await readHead(t.d.db, 'g3')).data)) {
+      mkdirSync(dirname(join(g, 'data', k)), { recursive: true });
+      writeFileSync(join(g, 'data', k), JSON.stringify(v, null, 2) + '\n');
+    }
+    const entries: object[] = [];
+    const idx = join(g, 'build', 'cache', 'index.json');
+    mkdirSync(dirname(idx), { recursive: true });
+    for (let i = 0; i < 50; i++) {
+      writeFileSync(idx, JSON.stringify(entries));
+      const p = planStaleFs({ gameDir: g, stepsDir: t.d.config.stepsDir ?? '', tier: 'vua' });
+      if (!p.ok) throw new Error(p.error.message);
+      const ready = p.value.items.filter((x) => x.inputHash !== '');
+      if (p.value.items.length === 0) break;
+      for (const x of ready)
+        entries.push({
+          step: x.step,
+          ...(x.zone ? { zone: x.zone } : {}),
+          tier: 'vua',
+          inputHash: x.inputHash,
+          outputHash: `sha256:${createHash('sha256').update(x.key).digest('hex')}`,
+          at: '2026-12-13T00:00:00Z',
+          durationS: 1,
+          ok: true,
+        });
+    }
+    await t.d.objects.put('private/cache/g3/build/cache/index.json', readFileSync(idx));
+    rmSync(g, { recursive: true, force: true });
+    const now = new Date(t.clock.t);
+    await t.d.db.insert(jobs).values({
+      id: 'b3',
+      gameId: 'g3',
+      type: 'build',
+      params: { zone: 'z1', tier: 'vua' },
+      status: 'Xong',
+      result: 'ok',
+      requestedBy: chu.id,
+      dataVersion: 1,
+      dataHash: 'h',
+      snapshotRef: 's',
+      startedAt: now,
+      finishedAt: now,
+    });
+    const s = (await t.req('GET', '/api/games/g3/status', chu.cookie)).json() as {
+      report: { zones: { staleSteps: string[] }[]; stage: string };
+    };
+    expect(entries.length).toBeGreaterThan(3);
+    expect(s.report.zones.flatMap((z) => z.staleSteps)).toEqual([]);
+    expect(s.report.stage).not.toBe('CanBuild');
   });
 });

@@ -3,8 +3,8 @@
 | Mục | Nội dung |
 |---|---|
 | Mã tài liệu | SRS-08 |
-| Phiên bản | 1.3 |
-| Ngày | 23/11/2026 |
+| Phiên bản | 1.4 |
+| Ngày | 10/12/2026 |
 | Tài liệu cha | SRS-00 `SRS-00-TONG-QUAN.md` |
 | BRD nguồn | BRD-08 v0.1; BRD-10 (v1.2); BRD-00 v0.5 mục 4.1b, 7.11 (BR-90…118) |
 | Quyết định | QĐ-15: GameStudio có giao diện web riêng; CH-23 đã chốt: chỉ nhóm nội bộ được mời; QĐ-07 dùng nội bộ |
@@ -217,7 +217,7 @@ Ngoại lệ: gói không phải game hoặc không migrate được → ERR-WEB
 | FR-WEB-16 | Khung xem trước dùng đúng phiên bản engine runtime của bản xuất bản; nạp bản build mới nhất của game | BR-97, BR-97.1 | M | W2 |
 | FR-WEB-17 | Thay đổi dữ liệu thuộc nhóm "chỉ runtime" (SRS-04 mục 6.2) áp nóng không tải lại trang; thay đổi cần build gắn nhãn "cần build" trên đối tượng và trên nút Build kèm số thay đổi chờ | BR-98, BR-98.1, BR-98.2 | M | W3 |
 | FR-WEB-18 | Chế độ xem: bay tự do, người chơi, góc chuẩn QA (chọn từ danh sách); chọn zone; tua giờ trong game | BR-97.2 | M | W2 |
-| FR-WEB-19 | Mã QR và link mở bản xem trước trên điện thoại (token xem trước hạn 24 giờ); link có tham số đo thì gửi số đo về API-WEB-60 (SRS-04 UC-QA-03) | BR-100, BR-100.1 | S | W2 |
+| FR-WEB-19 | Mã QR và link mở bản xem trước trên điện thoại (token xem trước hạn 24 giờ); link có tham số đo thì gửi số đo về API-WEB-60 (SRS-04 UC-QA-03); v1.4 (CR-14): link dạng `/m/<token>` không cần đăng nhập, số đo gửi `POST /api/preview/<token>/perf` | BR-100, BR-100.1 | S | W2 |
 | FR-WEB-20 | Giả lập tier và khung điện thoại (412 × 915, safe area); lớp phủ fps, draw call, tri, bộ nhớ so ngân sách tier đang giả lập, tô đỏ khi vượt | BR-99, BR-99.1 | S | W2 |
 
 ### 5.5 Editor chung
@@ -608,3 +608,4 @@ Trạng thái job: `Cho → DangChay → Xong | Loi | DaHuy`; `Loi` do môi trư
 | 1.1 | 23/11/2026 | Claude | Change request Huy duyệt 23/11/2026 (UIUX-04 FRP-ADM-01…11): thêm UC-WEB-09, FR-WEB-51…59, QT-WEB-09, SCR-WEB-15…18, MSG-WEB-05, API-WEB-75…82, ERR-WEB-13, thực thể `Announcement`; mở rộng quyền Quản trị (mục 3), FR-WEB-03, 38, 48, 49 |
 | 1.2 | 23/11/2026 | Claude | CR-01 (Huy yêu cầu 23/11/2026: luồng xây dựng cho game đang làm dở hoặc đã có): thêm UC-WEB-10…12, FR-WEB-60…69 (mục 5.10), QT-WEB-10, 11, SCR-WEB-19, MSG-WEB-06, API-WEB-83…86, ERR-WEB-14, 15, `ImportCheck`, chế độ link `coDinh`/`moiNhat`; mở rộng mục 3.2, FR-WEB-31, 40, API-WEB-30; AC-CR01-07…11, OI-WEB-10, 11; Huy duyệt 23/11/2026 (giá trị "(đề xuất)" mới được chấp nhận làm giá trị nền) |
 | 1.3 | 25/11/2026 | Claude | CR-02 (runtime Unity, ADR-036): khung xem trước nhúng Unity player thay `@gamestudio/engine`; FR-WEB-16 giữ nguyên ý (cùng phiên bản player với bản xuất bản) |
+| 1.4 | 10/12/2026 | Claude | CR-14 (Huy duyệt 10/12/2026): FR-WEB-19 link điện thoại `/m/<token>` và nơi nhận số đo |
