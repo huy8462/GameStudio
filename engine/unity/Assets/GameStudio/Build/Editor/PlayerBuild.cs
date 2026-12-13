@@ -45,7 +45,11 @@ namespace GameStudio.Build
         public static void Build()
         {
             Prepare();
-            var outDir = Path.GetFullPath(OutDir);
+            // Chẩn đoán lỗi wasm (vd "table index is out of bounds" trên A56): GS_BUILD_SYMBOLS=1 build ra Build/player-sym
+            // kèm tệp symbols.json ngoài (wasm không đổi chỉ số hàm), để đổi số hàm trong stack ra tên. Không dùng để xuất bản.
+            bool sym = Environment.GetEnvironmentVariable("GS_BUILD_SYMBOLS") == "1";
+            PlayerSettings.WebGL.debugSymbolMode = sym ? WebGLDebugSymbolMode.External : WebGLDebugSymbolMode.Off;
+            var outDir = Path.GetFullPath(sym ? OutDir + "-sym" : OutDir);
             if (Directory.Exists(outDir)) Directory.Delete(outDir, true);
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {

@@ -22,6 +22,8 @@ import { versionRoutes } from './routes/versions.js';
 
 export async function buildApp(d: AppDeps, opts: { logger?: boolean } = {}): Promise<FastifyInstance> {
   const app = Fastify({
+    // T-0098: token xem trước trên điện thoại /m/<token> dài ~150 ký tự (mặc định Fastify 100 → 414).
+    maxParamLength: 512,
     logger: opts.logger
       ? { redact: ['req.headers.cookie', 'req.headers.authorization', 'res.headers["set-cookie"]'] }
       : false,
