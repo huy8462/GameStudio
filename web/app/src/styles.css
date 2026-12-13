@@ -374,6 +374,17 @@ fieldset {
 .workspace.w3 > .editor-top {
   grid-column: 1 / -1;
 }
+/* Cột xem trước: bám đầu cột, khung player giữ trên màn khi cuộn panel (G-W2 m3: trước đây dùng nhầm .center của
+   trang đăng nhập, min-height 100vh + căn giữa nên khung bị đẩy xuống). */
+.workspace.w3 > .preview-col {
+  align-self: start;
+}
+@media (min-width: 1201px) {
+  .workspace.w3 > .preview-col {
+    position: sticky;
+    top: 8px;
+  }
+}
 @media (max-width: 1200px) {
   .workspace.w3 {
     grid-template-columns: 1fr;

@@ -1,6 +1,9 @@
 // Tiến độ game và Build phần thay đổi (MOD-WEB-36; FR-WEB-60…63, 68; FR-INT-34; PSC-WEB-19, 20; EP-WEB-52). T-0077.
 // Dùng ĐÚNG mã của `engine status`/`build --stale` (planStaleFs + computeStatus, DDD-00 PSC-GEN-05): dựng thư mục tạm
 // từ game_heads + chỉ mục cache của worker (private/cache/<gameId>/build/cache/index.json); nguồn đếm lấy từ CSDL.
+// Thư mục tạm phải giống hệt thư mục worker build (inputHash băm byte tệp data/ và assets/, tier của nút): ghi JSON
+// cùng định dạng runner.ts, chép assets/ bằng restoreAssets, tier lấy từ lần build thành công gần nhất. Lệch một trong
+// ba thì mọi bước báo cũ ngay sau build (lỗi thấy ở G-W2 m3, 10/12/2026).
 import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -11,6 +14,7 @@ import { and, desc, eq, inArray, max, sql } from 'drizzle-orm';
 import { checkEngineVersion, planStaleFs } from '@gamestudio/cli/lib';
 import { computeStatus, summarizeVi, type StatusReport } from '@gamestudio/status';
 import type { DryRunRes, TierId } from '@gamestudio/web-shared';
+import { restoreAssets } from '@gamestudio/web-worker';
 
 import type { Db } from '../db/client.js';
 import { briefVersions, gameStatusCache, intakeSessions, jobs } from '../db/schema.js';
@@ -32,14 +36,26 @@ async function materialize(d: AppDeps, gameId: string, data: Record<string, unkn
     if (!DATA_KEY.test(k) || k.split('/').includes('..')) continue;
     const p = join(dir, 'data', k);
     mkdirSync(dirname(p), { recursive: true });
-    writeFileSync(p, JSON.stringify(v));
+    writeFileSync(p, JSON.stringify(v, null, 2) + '\n'); // cùng định dạng worker (runner.ts writeGame)
   }
+  await restoreAssets(d.objects, gameId, join(dir, 'assets'));
   const idx = await d.objects.get(`private/cache/${gameId}/build/cache/index.json`);
   if (idx) {
     mkdirSync(join(dir, 'build', 'cache'), { recursive: true });
     writeFileSync(join(dir, 'build', 'cache', 'index.json'), idx);
   }
   return { dir };
+}
+
+/** Tier của lần build thành công gần nhất (null nếu build không nêu tier); chưa build thì null. */
+async function lastBuildTier(db: Db, gameId: string): Promise<TierId | undefined> {
+  const r = await db
+    .select({ tier: sql<string | null>`${jobs.params}->>'tier'` })
+    .from(jobs)
+    .where(and(eq(jobs.gameId, gameId), eq(jobs.type, 'build'), eq(jobs.result, 'ok')))
+    .orderBy(desc(jobs.finishedAt))
+    .limit(1);
+  return (r[0]?.tier ?? undefined) as TierId | undefined;
 }
 
 function plan(d: AppDeps, dir: string, tier?: TierId) {
@@ -57,7 +73,7 @@ export async function dryRunStale(d: AppDeps, gameId: string, tier?: TierId): Pr
   const head = await readHead(d.db, gameId);
   const m = await materialize(d, gameId, head.data);
   try {
-    const p = plan(d, m.dir, tier);
+    const p = plan(d, m.dir, tier ?? (await lastBuildTier(d.db, gameId)));
     const total = p.items.reduce((t, s) => t + s.estS, 0);
     return {
       steps: p.items.map((s) => ({ step: s.step, zone: s.zone, tier: s.tier, reason: s.reason, estS: s.estS })),
@@ -122,7 +138,7 @@ export async function getStatus(d: AppDeps, gameId: string): Promise<StatusView>
   const m = await materialize(d, gameId, head.data);
   let report: StatusReport;
   try {
-    const p = plan(d, m.dir);
+    const p = plan(d, m.dir, await lastBuildTier(d.db, gameId));
     const seen = new Set<string>();
     const qaReports: { zone: string; result: 'pass' | 'fail'; buildHash: string }[] = [];
     for (const q of src.qa) {
