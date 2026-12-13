@@ -17,7 +17,8 @@ import type { GameRow, SessionUser } from '../http/types.js';
 import { latestBuild } from '../services/jobs.js';
 
 const TTL_MS = 24 * 3600_000;
-const SEG = /^[A-Za-z0-9._-]+$/;
+// T-0098: cho '@' như khoá ObjectStore (đường asset của packager: placement/assets/<id>@<n>/collider.json).
+const SEG = /^[A-Za-z0-9._@-]+$/;
 const TYPES: Record<string, string> = {
   json: 'application/json',
   js: 'application/javascript',
@@ -144,7 +145,8 @@ export function previewRoutes(app: FastifyInstance, d: AppDeps): void {
     });
     return reply.redirect(`/engine/${engineVer()}/index.html?${q.toString()}`, 302);
   });
-  app.get('/api/preview/:token/*', { config: { action: 'public' } }, async (req, reply) => {
+  // T-0098: player tải ~300 tệp mỗi lần mở → nhóm 'read' như /play, /engine (nhóm mặc định 30/phút → 429).
+  app.get('/api/preview/:token/*', { config: { action: 'public', rate: 'read' } }, async (req, reply) => {
     const c = claims(req);
     return sendObject(d, reply, `private/builds/${c.g}/${c.b}`, (req.params as { '*': string })['*']);
   });

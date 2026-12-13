@@ -74,6 +74,9 @@ describe('xem trước', () => {
     expect(m.status).toBe(302);
     expect(String(m.headers['location'])).toContain(`perfpost=%2Fapi%2Fpreview%2F${encodeURIComponent(token)}%2Fperf`);
     expect((await t.req('GET', `/api/preview/${token}/manifest.json`)).status).toBe(200);
+    // T-0098: player tải hàng trăm tệp mỗi lần mở: nhóm rate 'read', không 429 sau 40 lượt; token dài không 414.
+    for (let i = 0; i < 40; i++) expect((await t.req('GET', `/api/preview/${token}/manifest.json`)).status).toBe(200);
+    expect((await t.req('GET', `/m/${'a'.repeat(150)}`)).status).not.toBe(414);
     expect(
       (
         await t.req('POST', `/api/preview/${token}/perf`, undefined, {
